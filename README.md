@@ -6,7 +6,7 @@ Raye Linux Security is built on Raye Linux (Ubuntu 26.04 LTS, no Snap) and adds 
 security workstation needs: auditing and network tools, forensics, hardening, and a
 clean way to keep all of it up to date through Raye Update.
 
-## How it is built
+## How it is built >
 
 This edition does not fork Raye. It adds to it:
 
