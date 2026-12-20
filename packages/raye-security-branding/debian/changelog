@@ -1,0 +1,9 @@
+raye-security-branding (1.0) resolute; urgency=medium
+
+  * Initial Raye Shade branding add-on for the official Raye Linux 3.0
+    base: Plymouth boot screen with the supplied no-background logo and
+    Raye Shade wording, GRUB theme, SDDM sign-in theme, desktop icons,
+    wallpapers and add-on edition metadata. Leaves raye-release's official
+    identity files untouched and is removable.
+
+ -- Vivihi01 <285834645+Vivihi01@users.noreply.github.com>  Sat, 19 Dec 2026 14:00:00 +0000

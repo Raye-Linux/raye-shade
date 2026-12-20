@@ -1,0 +1,54 @@
+#!/bin/sh
+set -e
+# Raye Shade sign-in and boot theme add-on. All paths are prefixed with
+# DPKG_ROOT when dpkg installs into another root; tools that act on a
+# target system are run inside that root. No raye-release file is touched.
+root="${DPKG_ROOT:-}"
+
+root_path() {
+    printf '%s%s' "$root" "$1"
+}
+
+in_target() {
+    if [ -n "$root" ]; then
+        chroot "$root" "$@"
+    else
+        "$@"
+    fi
+}
+
+case "$1" in
+configure)
+    # The Raye Shade boot screen is an add-on, installed at priority 300,
+    # above Raye's 200. Removing the package drops it back to Raye's theme.
+    if [ -n "$root" ]; then
+        update-alternatives --root "$root" --install \
+            /usr/share/plymouth/themes/default.plymouth default.plymouth \
+            /usr/share/plymouth/themes/raye-shade/raye-shade.plymouth 300
+    else
+        update-alternatives --install \
+            /usr/share/plymouth/themes/default.plymouth default.plymouth \
+            /usr/share/plymouth/themes/raye-shade/raye-shade.plymouth 300
+    fi
+
+    if [ -x "$(root_path /usr/sbin/update-initramfs)" ] && \
+            ls "$(root_path /boot)"/initrd.img-* >/dev/null 2>&1; then
+        in_target /usr/sbin/update-initramfs -u || true
+    fi
+
+    # GRUB reads the add-on theme from /boot, which stays readable when the
+    # rest of the disk is encrypted. Raye's /boot/grub/themes/raye is never
+    # touched; only our own raye-shade copy is refreshed.
+    if [ -d "$(root_path /boot/grub)" ] && \
+            [ -d "$(root_path /usr/share/grub/themes/raye-shade)" ]; then
+        rm -rf "$(root_path /boot/grub/themes/raye-shade)"
+        mkdir -p "$(root_path /boot/grub/themes/raye-shade)"
+        cp -r "$(root_path /usr/share/grub/themes/raye-shade)/." \
+            "$(root_path /boot/grub/themes/raye-shade)/"
+    fi
+    if [ -e "$(root_path /boot/grub/grub.cfg)" ]; then
+        in_target update-grub || true
+    fi
+    ;;
+esac
+#DEBHELPER#

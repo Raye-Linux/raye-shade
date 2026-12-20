@@ -1,0 +1,24 @@
+#!/bin/sh
+set -e
+# Remove only the Raye Shade add-on's own /boot theme copy. Raye's
+# /boot/grub/themes/raye and raye-release's identity files are untouched.
+root="${DPKG_ROOT:-}"
+
+root_path() {
+    printf '%s%s' "$root" "$1"
+}
+
+if [ "$1" = remove ] || [ "$1" = purge ] || \
+        [ "$1" = abort-install ] || [ "$1" = disappear ]; then
+    if [ -d "$(root_path /boot/grub/themes/raye-shade)" ]; then
+        rm -rf "$(root_path /boot/grub/themes/raye-shade)"
+    fi
+    if [ -e "$(root_path /boot/grub/grub.cfg)" ]; then
+        if [ -n "$root" ]; then
+            chroot "$root" update-grub || true
+        else
+            update-grub || true
+        fi
+    fi
+fi
+#DEBHELPER#
