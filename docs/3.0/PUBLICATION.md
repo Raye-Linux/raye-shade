@@ -3,6 +3,8 @@
 **Publication date:** 2026-12-20
 **Target repository:** https://github.com/Raye-Linux/raye-shade
 **Integration branch:** `dev` (feature branch `feat/complete-raye-shade-3.0-source`)
+**Source publication commit:** `58001b633fde231d6873ed03634088964f1fd777`
+**Pull request:** https://github.com/Raye-Linux/raye-shade/pull/8 (targets `dev`, open)
 
 ## 1. What was published
 
@@ -24,10 +26,15 @@ Preserved from `dev` without modification: `LICENSE` (GPL-3.0),
 `branding/` (logo + generator), `config/` (package list + preseed),
 `docs/PLAN.md`, `docs/UPSTREAM.md`, `image/` (build-packages.sh, README.md,
 overlay-hook.md), `packages/raye-security{,-audit,-defaults,-branding}` (1.0
-sources, assets, tests), `tests/test_overlay.py`. Modified on `dev`:
-`.gitignore` (added overlay/ISO build output ignores) and `README.md`.
-All existing commits and branch history are preserved; the publication is
-additive except those two files.
+sources, assets, tests) — 140 existing `dev` files in total. Modified relative
+to `dev`: `.gitignore` (added overlay/ISO build output ignores), `README.md`
+(3.0 entry point retaining the legacy add-on sections), and
+`tests/test_overlay.py` (old-brand assertions scoped to the legacy add-on
+paths while secret scanning remains repo-wide). All existing commits and
+branch history are preserved; nothing was deleted. Relative to `dev` (base
+`8b3947b4`), the source publication commit adds 18,119 files and modifies 3,
+for 18,262 tracked paths in total (13,002 regular files + 5,260 relative
+symlinks).
 
 ## 2. Intentionally excluded
 
@@ -77,8 +84,8 @@ Exact commands and suite details are in [`BUILD.md`](BUILD.md).
 - **Syntax checks:** 733 Python files parsed by `ast.parse` with 0 errors;
   495 shell scripts passed `bash -n` / `sh -n` with 0 errors (7 files over
   2 MB skipped).
-- **Repository audit:** 18,262 paths would be committed (13,002 regular files
-  and 5,260 relative symlinks, ~158 MB). No file reaches 5 MB (largest
+- **Repository audit:** 18,262 tracked paths in the publication commit
+  (13,002 regular files and 5,260 relative symlinks, ~158 MB). No file reaches 5 MB (largest
   4,049,488-byte cursor files; well under the 20 MB check). All symlinks use
   relative targets, resolve inside the repository, and none are broken. No
   nested `.git`; no `.deb`, buildinfo, changes, cache or generated ISO artifacts
@@ -153,9 +160,22 @@ Unresolved functional/test items carried over from 3.0 verification:
 ## 6. Publication record
 
 - Repository: `https://github.com/Raye-Linux/raye-shade`
-- Base branch: `dev` (existing history, `docs/PLAN.md`, `docs/UPSTREAM.md`,
-  legacy 1.0 package sources, `image/`, `branding/`, `config/`, `tests/` and
-  `LICENSE` preserved)
+- Base branch: `dev` at `8b3947b47347615d44832b7c18d8849003909709` (existing
+  history, `docs/PLAN.md`, `docs/UPSTREAM.md`, legacy 1.0 package sources,
+  `image/`, `branding/`, `config/`, `tests/` and `LICENSE` preserved)
 - Publication branch: `feat/complete-raye-shade-3.0-source`
-- Pull request: targeting `dev` (URL and commit SHAs recorded in the project
-  documentation after the push and PR creation)
+- Source publication commit: `58001b633fde231d6873ed03634088964f1fd777` —
+  `Publish complete Raye Shade 3.0 source`
+- Pull request: https://github.com/Raye-Linux/raye-shade/pull/8 — targets
+  `dev`, opened 2026-12-20, **open and not merged** (no auto-merge)
+- Change counts vs. `dev`: 18,119 added, 3 modified (`.gitignore`, `README.md`,
+  `tests/test_overlay.py`), 0 deleted, 140 existing files unchanged; 18,262
+  tracked paths total (13,002 regular files + 5,260 relative symlinks)
+- Follow-up documentation commit on the same feature branch: updates this
+  publication record (source commit SHA and PR URL) and the project docs
+  folder; it does not change any source code or packaging.
+
+The full verification logs and a publication record are also stored in the
+workstation project documentation folder at
+`RayeShade_Project_Docs/reports/source_publication_2026-12-20/` and
+`RayeShade_Project_Docs/PUBLICATION.md`.
