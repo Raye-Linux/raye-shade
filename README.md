@@ -1,4 +1,4 @@
-# Raye Linux Security
+# Raye Shade
 
 The cybersecurity edition of Raye Linux. Work in progress.
 
