@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=Try Raye Shade
+Name[fr]=Essayer Raye Shade
+Name[es]=Probar Raye Shade
+Name[de]=Raye Shade testen
+Name[pt_BR]=Experimentar o Raye Shade
+Name[it]=Prova Raye Shade
+Name[uk]=Спробувати Raye Shade
+Comment=Raye Shade from the USB stick, without installing it
+Comment[fr]=Raye Shade depuis la clé USB, sans l'installer
+Comment[es]=Raye Shade desde la memoria USB, sin instalarlo
+Comment[de]=Raye Shade vom USB-Stick, ohne Installation
+Comment[pt_BR]=O Raye Shade a partir do pen drive, sem instalar
+Comment[it]=Raye Shade dalla chiavetta USB, senza installarlo
+Comment[uk]=Raye Shade із USB-накопичувача, без встановлення
+Exec=/usr/libexec/rift-try-session
+DesktopNames=KDE

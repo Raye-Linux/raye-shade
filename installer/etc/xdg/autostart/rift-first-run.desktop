@@ -1,0 +1,15 @@
+[Desktop Entry]
+# rift-first-run checks the user’s rift/welcome-done flag before opening.
+Type=Application
+Name=Raye Shade welcome
+Name[fr]=Bienvenue dans Raye Shade
+Name[es]=Bienvenida a Raye Shade
+Name[de]=Willkommen bei Raye Shade
+Name[pt_BR]=Boas-vindas ao Raye Shade
+Name[it]=Benvenuto in Raye Shade
+Name[uk]=Ласкаво просимо до Raye Shade
+Exec=/usr/bin/rift-first-run
+Icon=rift-eye
+NoDisplay=true
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2

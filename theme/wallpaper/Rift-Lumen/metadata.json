@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Raye Shade"
+            }
+        ],
+        "Id": "Rift-Lumen",
+        "License": "CC-BY-SA-4.0",
+        "Name": "Raye Shade Light",
+        "Name[fr]": "Raye Shade Clair"
+    }
+}

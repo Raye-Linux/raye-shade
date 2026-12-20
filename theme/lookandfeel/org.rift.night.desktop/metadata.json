@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "riftos"
+            }
+        ],
+        "Description": "The Raye Shade desktop, dark",
+        "Description[fr]": "Le bureau de Raye Shade, sombre",
+        "Id": "org.rift.night.desktop",
+        "License": "GPL-3.0-or-later",
+        "Name": "Raye Shade Night",
+        "Name[fr]": "Raye Shade Nuit",
+        "Version": "0.2"
+    },
+    "X-Plasma-APIVersion": "2"
+}

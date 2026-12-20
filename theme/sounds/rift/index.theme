@@ -1,0 +1,10 @@
+[Sound Theme]
+Name=Raye Shade
+Comment=The sounds of Raye Shade
+Comment[fr]=Les sons de Raye Shade
+Inherits=freedesktop
+Directories=stereo
+Example=theme-demo
+
+[stereo]
+OutputProfile=stereo

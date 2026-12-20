@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=Raye Shade Setup
+Name[fr]=Installation de Raye Shade
+Name[es]=Instalación de Raye Shade
+Name[de]=Raye Shade-Setup
+Name[pt_BR]=Instalação do Raye Shade
+Name[it]=Installazione di Raye Shade
+Name[uk]=Встановлення Raye Shade
+Comment=Install Raye Shade on this PC
+Comment[fr]=Installer Raye Shade sur ce PC
+Comment[es]=Instala Raye Shade en este PC
+Comment[de]=Raye Shade auf diesem PC installieren
+Comment[pt_BR]=Instalar o Raye Shade neste PC
+Comment[it]=Installa Raye Shade su questo PC
+Comment[uk]=Встановити Raye Shade на цей ПК
+Exec=/usr/libexec/rift-setup-session
+DesktopNames=KDE

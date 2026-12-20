@@ -260,20 +260,19 @@ def test_branding_master_and_generator_use_raye_shade_identity():
 
 
 def test_plan_and_readme_describe_raye_shade_on_raye_linux_3_0():
-    for rel in ("README.md", "docs/PLAN.md"):
-        text = flat(REPO / rel)
-        for phrase in (
-            "Raye Shade", "Cybersecurity Edition of Raye Linux",
-            "Raye Linux 3.0", "official", "raye-release",
-            "Origin: Raye", "Raye Update", "raye-theme 1.0.30",
-            "raye-shade", "incremental", "UPSTREAM.md",
-            "70-raye-shade-theme.cfg", "zz-raye-shade-branding.conf",
-        ):
-            assert phrase in text, (rel, phrase)
-        assert OLD_BRAND not in text, rel
-        assert OLD_OS_NAME not in text, rel
-        assert "proposal for review" not in text
+    legacy_phrases = (
+        "Raye Shade", "Cybersecurity Edition of Raye Linux",
+        "Raye Linux 3.0", "official", "raye-release",
+        "Origin: Raye", "Raye Update", "raye-theme 1.0.30",
+        "raye-shade", "incremental", "UPSTREAM.md",
+        "70-raye-shade-theme.cfg", "zz-raye-shade-branding.conf",
+    )
     plan = flat(REPO / "docs/PLAN.md")
+    for phrase in legacy_phrases:
+        assert phrase in plan, ("docs/PLAN.md", phrase)
+    assert OLD_BRAND not in plan
+    assert OLD_OS_NAME not in plan
+    assert "proposal for review" not in plan
     for phrase in (
         "raye-release` files", "never modified or diverted",
         "No base package version is pinned", "raye-shade-release",
@@ -282,6 +281,18 @@ def test_plan_and_readme_describe_raye_shade_on_raye_linux_3_0():
         "Raye-Linux/packages", "Decisions and open items",
     ):
         assert phrase in plan, phrase
+    # The complete 3.0 source publication extends README.md with provenance
+    # (which names the RiftOS upstream) while keeping the earlier add-on text.
+    readme = flat(REPO / "README.md")
+    for phrase in legacy_phrases + (
+        "complete Raye Shade 3.0 source",
+        "docs/3.0/ARCHITECTURE.md", "docs/3.0/BUILD.md",
+        "docs/3.0/PUBLICATION.md", "packaging/raye-iso",
+        "raye-security-branding 1.1",
+    ):
+        assert phrase in readme, ("README.md", phrase)
+    assert OLD_OS_NAME not in readme
+    assert "proposal for review" not in readme
 
 
 def test_repository_has_no_old_branding_or_secrets():
@@ -289,22 +300,49 @@ def test_repository_has_no_old_branding_or_secrets():
                 re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}"),
                 re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
                 re.compile(r"\bsk-[A-Za-z0-9]{20,}")]
+    # Old-brand checks cover the add-on sources authored for this repository.
+    # The imported RiftOS-derived 3.0 source tree and its documentation name
+    # the upstream for attribution, so they are outside this legacy check.
+    # Secret checks below still scan every text file in the repository.
+    legacy_roots = [REPO / rel for rel in (
+        "branding", "config", "docs/PLAN.md", "docs/UPSTREAM.md",
+        "image", "packages",
+    )]
+    skipped_suffixes = {
+        ".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".icns", ".svgz",
+        ".ttf", ".otf", ".woff", ".woff2", ".wav", ".ogg", ".mp3", ".flac",
+        ".so", ".o", ".a", ".bin", ".mo", ".qm", ".pdf", ".zip", ".gz",
+        ".xz", ".zst", ".deb", ".iso", ".qcow2", ".raw", ".img", ".cur",
+        ".ani", ".bmp", ".tiff", ".tif",
+    }
     scanned = 0
+    legacy_scanned = 0
     for path in REPO.rglob("*"):
-        if not path.is_file() or ".git" in path.parts or path.suffix == ".png":
+        if not path.is_file() or ".git" in path.parts:
             continue
         if "__pycache__" in path.parts or path.suffix == ".pyc":
             continue
         if path.name == "test_overlay.py":
             continue  # holds only concatenated self-checks, no literal brand
-        text = path.read_text(errors="ignore")
-        assert OLD_BRAND not in text, path
-        assert OLD_SLUG not in text.lower(), path
-        assert OLD_OS_NAME not in text, path
+        if path.suffix.lower() in skipped_suffixes or path.stat().st_size > 8_000_000:
+            continue
+        try:
+            data = path.read_bytes()
+        except OSError:
+            continue
+        if b"\0" in data[:4096]:
+            continue
+        text = data.decode("utf-8", errors="ignore")
+        scanned += 1
         for pattern in patterns:
             assert not pattern.search(text), (path, pattern.pattern)
-        scanned += 1
+        if any(path == root or root in path.parents for root in legacy_roots):
+            legacy_scanned += 1
+            assert OLD_BRAND not in text, path
+            assert OLD_SLUG not in text.lower(), path
+            assert OLD_OS_NAME not in text, path
     if (REPO / "packages/raye-security-branding").is_dir():
+        assert legacy_scanned > 50
         assert scanned > 50
     else:
-        assert scanned > 5  # standalone overlay/docs branch before package PRs merge
+        assert legacy_scanned > 5  # standalone overlay/docs branch before package PRs merge

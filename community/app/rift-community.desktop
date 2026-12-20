@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Raye Shade Community
+Name[fr]=Raye Shade Community
+GenericName=Chat
+GenericName[fr]=Discussion
+Comment=Chat with other Raye Shade users, with your Raye Shade account
+Comment[fr]=Discuter avec les autres utilisateurs de Raye Shade, avec votre compte Raye Shade
+Keywords=chat;community;friends;help;forum;
+Keywords[fr]=discussion;communauté;amis;aide;forum;
+Exec=rift-community-window
+Icon=rift-community
+Terminal=false
+Categories=Network;Chat;InstantMessaging;
+StartupNotify=true

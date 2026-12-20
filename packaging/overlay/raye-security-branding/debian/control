@@ -1,0 +1,19 @@
+Source: raye-security-branding
+Section: misc
+Priority: optional
+Maintainer: Raye Shade <maintainers@rayelinux.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Vcs-Git: https://github.com/Raye-Linux/raye-shade.git
+Vcs-Browser: https://github.com/Raye-Linux/raye-shade
+
+Package: raye-security-branding
+Architecture: all
+Depends: raye-release
+Description: Raye Shade identity marker and supplied visual source assets
+ Raye Shade, the Cybersecurity Edition of Raye Linux, built as an
+ integration layer on the official Raye Linux 3.0 base. This package
+ records the Raye Shade identity and ships the supplied official logo
+ and wallpaper source files without overriding the desktop theme
+ packages' boot, login or wallpaper configuration.
