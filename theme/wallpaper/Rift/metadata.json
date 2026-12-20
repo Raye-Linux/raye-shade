@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Raye Shade"
+            }
+        ],
+        "Id": "Rift",
+        "License": "CC-BY-SA-4.0",
+        "Name": "Raye Shade Dark",
+        "Name[fr]": "Raye Shade Sombre"
+    }
+}

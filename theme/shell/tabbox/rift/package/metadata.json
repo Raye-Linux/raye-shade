@@ -1,0 +1,20 @@
+{
+    "KPackageStructure": "KWin/WindowSwitcher",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "maintainers@rift.example",
+                "Name": "Raye Shade Maintainers"
+            }
+        ],
+        "Description": "Window thumbnails in rows on Raye Shade acrylic, with their name and a close button",
+        "Description[fr]": "Les aperçus des fenêtres en rangées sur l’acrylique Raye Shade, avec leur nom et un bouton pour les fermer",
+        "Icon": "preferences-system-windows-switcher-thumbnail-grid",
+        "Id": "rift",
+        "License": "GPL",
+        "Name": "Raye Shade",
+        "Name[fr]": "Raye Shade",
+        "Version": "1.0"
+    },
+    "X-Plasma-API": "declarativeappletscript"
+}

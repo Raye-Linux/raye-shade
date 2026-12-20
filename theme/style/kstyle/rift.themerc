@@ -1,0 +1,8 @@
+[Misc]
+Name=Raye Shade
+Name[fr]=Raye Shade
+ConfigPage=kstyle_config/riftstyleconfig
+Comment=Widget style for KDE Frameworks
+Comment[fr]=Style de composants graphiques pour KDE
+[KDE]
+WidgetStyle=Raye Shade

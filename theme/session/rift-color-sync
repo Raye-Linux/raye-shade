@@ -1,0 +1,88 @@
+#!/bin/sh
+# Keep GTK 3/4 apps in step with the active Raye Shade colour scheme.
+#
+# Settings switches Light/Dark with plasma-apply-lookandfeel, which changes
+# the KDE palette but does not touch an account's ~/.config/gtk-*.0 files
+# until KDE's gtkconfig service catches up.  Run at login from
+# rift-apps-look.sh and right after a theme switch from Rift Settings, this
+# writes the Breeze dark/light preference and the matching Raye Shade icon
+# theme, and tells libadwaita apps the colour scheme through GSettings.
+# An account that picked another GTK theme keeps it.
+set -u
+
+cfg=${XDG_CONFIG_HOME:-${HOME:-}/.config}
+[ -n "$cfg" ] && [ -d "$cfg" ] || exit 0
+
+# ColorScheme: the account's kdeglobals wins over each system config dir
+scheme=""
+dirs=$cfg
+[ -n "${XDG_CONFIG_DIRS:-}" ] && dirs="$dirs:$XDG_CONFIG_DIRS"
+old_ifs=$IFS
+IFS=:
+for d in $dirs; do
+    for f in "$d/kdeglobals" "$d/kdedefaults/kdeglobals"; do
+        [ -r "$f" ] || continue
+        value=$(sed -n 's/^[[:space:]]*ColorScheme[[:space:]]*=[[:space:]]*//p' "$f" | tail -n 1)
+        if [ -n "$value" ]; then
+            scheme=$value
+            break
+        fi
+    done
+    if [ -n "$scheme" ]; then
+        break
+    fi
+done
+IFS=$old_ifs
+
+dark=true
+gsettings_scheme=prefer-dark
+icon_theme=Rift-Dark
+case $scheme in
+    *Day* | *Light*)
+        dark=false
+        gsettings_scheme=default
+        icon_theme=Rift
+        ;;
+esac
+
+sync_ini() {
+    ini=$1
+    [ -e "$ini" ] || return 0
+    theme=$(sed -n 's/^[[:space:]]*gtk-theme-name[[:space:]]*=[[:space:]]*//p' "$ini" | tail -n 1)
+    case $theme in
+        "" | Breeze | Breeze-Dark) ;;
+        *) return 0 ;;  # the account chose another GTK theme: leave it alone
+    esac
+    grep -q '^\[Settings\]' "$ini" || printf '\n[Settings]\n' >> "$ini"
+    if [ -z "$theme" ]; then
+        sed -i '/^\[Settings\]/a gtk-theme-name=Breeze' "$ini"
+    fi
+    if grep -q '^gtk-application-prefer-dark-theme=' "$ini"; then
+        sed -i "s/^gtk-application-prefer-dark-theme=.*/gtk-application-prefer-dark-theme=$dark/" "$ini"
+    else
+        sed -i "/^\[Settings\]/a gtk-application-prefer-dark-theme=$dark" "$ini"
+    fi
+    current_icons=$(sed -n 's/^[[:space:]]*gtk-icon-theme-name[[:space:]]*=[[:space:]]*//p' "$ini" | tail -n 1)
+    case $current_icons in
+        "" | "Raye Shade-Dark" | "Raye Shade" | Rift | Rift-Dark)
+            if grep -q '^gtk-icon-theme-name=' "$ini"; then
+                sed -i "s/^gtk-icon-theme-name=.*/gtk-icon-theme-name=$icon_theme/" "$ini"
+            else
+                sed -i "/^\[Settings\]/a gtk-icon-theme-name=$icon_theme" "$ini"
+            fi
+            ;;
+    esac
+}
+
+for v in 3.0 4.0; do
+    dir=$cfg/gtk-$v
+    mkdir -p "$dir" 2>/dev/null || continue
+    ini=$dir/settings.ini
+    [ -e "$ini" ] || printf '[Settings]\ngtk-theme-name=Breeze\n' > "$ini" 2>/dev/null || continue
+    sync_ini "$ini"
+done
+
+if command -v gsettings >/dev/null 2>&1; then
+    gsettings set org.gnome.desktop.interface color-scheme "$gsettings_scheme" >/dev/null 2>&1 || :
+fi
+exit 0

@@ -1,0 +1,30 @@
+[kdeglobals][KDE]
+widgetStyle=Raye Shade
+
+[kdeglobals][General]
+ColorScheme=RiftNight
+
+[kdeglobals][Icons]
+Theme=Rift-Dark
+
+[kdeglobals][Sounds]
+Theme=rift
+
+[plasmarc][Theme]
+name=rift
+
+[kcminputrc][Mouse]
+cursorTheme=Rift
+cursorSize=24
+
+[kwinrc][org.kde.kdecoration2]
+library=org.rift.decoration
+theme=Raye Shade
+ButtonsOnLeft=
+ButtonsOnRight=IAX
+
+[KSplash]
+Theme=org.rift.night.desktop
+
+[Wallpaper]
+Image=Rift

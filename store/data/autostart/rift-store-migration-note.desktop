@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Raye Shade Store: what moved to packages
+Name[fr]=Raye Shade Store : ce qui est passé aux paquets
+Comment=Says once which apps now come from Raye Shade's packages
+Comment[fr]=Dit une fois quelles applis viennent maintenant des paquets de Raye Shade
+Exec=/usr/libexec/rift-store-migrate note
+Icon=org.rift.store
+NoDisplay=true
+X-KDE-autostart-phase=2
