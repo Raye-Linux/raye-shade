@@ -97,7 +97,7 @@ Recent=
 
 [Addons]
 # Built-in desktop add-ons, included in every normal installation.
-# Blue rounded-square outline on the grid cell a dragged icon lands in
+# Subtle 9 x 9 neutral placement grid around the grid cell a dragged icon lands in
 DesktopIconOutline=true
 # Wallpaper fade/zoom and taskbar reveal when the desktop appears
 DesktopEntryAnimations=true
