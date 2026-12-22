@@ -145,8 +145,9 @@ first-desktop service creates localized folders/Recycle Bin and runs first-run.
   (`extTop = extSize`) restores top edge/corner resizing; GTK 3/4 + libadwaita
   sync helper `/usr/libexec/rift-color-sync` installed from
   `theme/session/rift-color-sync`; `theme/tokens/accent.py` and color-sync
-  honour `kdedefaults/kdeglobals`; exact supplied Dark/Light WEBP wallpapers
-  in `Rift` (Dark) and `Rift-Lumen` (Light); 64-frame Plymouth morph animation
+  honour `kdedefaults/kdeglobals`; exact supplied Dark/Light PNG wallpapers
+  (`1671x941.png` in `Rift`, `1672x941.png` in `Rift-Lumen`);
+  64-frame Plymouth morph animation
   and smaller installer icon (`theme/art/installer_icon.py`).
 - **Shell (`theme/shell/`)**: QML/C++ plugin `org.rift.shell` and plasmoids
   (`org.rift.start`, `org.rift.taskbar`, `org.rift.quicksettings`,
@@ -187,7 +188,7 @@ first-desktop service creates localized folders/Recycle Bin and runs first-run.
 Supplied originals (exact copies kept in repo, no personal paths):
   packages/raye-security-branding/assets/... (earlier 1.0 add-on assets)
   packaging/overlay/raye-security-branding/payload/... (1.1 exact source assets)
-  theme/art/... source pipeline + supplied Dark/Light WEBP wallpapers
+  theme/art/... source pipeline + supplied Dark/Light PNG wallpapers
         │
         ▼
 theme/art scripts generate/derive:

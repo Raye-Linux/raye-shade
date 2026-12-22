@@ -329,8 +329,8 @@ bool AppearanceSettings::setMode(const QString &mode)
 
 void AppearanceSettings::applyWallpaper(const QString &id)
 {
-    // The theme owns its wallpaper: Dark is the supplied wallpaper-dark-mode.png
-    // (Rift) and Light the supplied wallpaper-light-mode.png (Rift-Lumen), on
+    // The theme owns its wallpaper: Dark is the supplied 1671x941.png
+    // (Rift) and Light the supplied 1672x941.png (Rift-Lumen), on
     // every desktop; with the Animated Wallpaper add-on on it is the matching
     // Rift motion file instead. plasma-apply-lookandfeel writes
     // kdeglobals/kdedefaults but does not tell a running Plasma shell to switch

@@ -30,8 +30,8 @@ OLD = {
 OLD_WALLPAPER = {
     # the old eye wallpaper files are gone; these are their old digests as a
     # sentinel: the supplied PNG wallpapers must not carry them
-    "wallpaper/Rift/contents/images/wallpaper-dark-mode.png": "15f449994ef55ca69f3963bd2644cd75db155a3dfd2ff8c6ce3d2e57696879d8",
-    "wallpaper/Rift-Lumen/contents/images/wallpaper-light-mode.png": "ea9d933f0b6b440bd17fb627342477ecd3fc8956abcb04af1f2b35aee524bac6",
+    "wallpaper/Rift/contents/images/1671x941.png": "15f449994ef55ca69f3963bd2644cd75db155a3dfd2ff8c6ce3d2e57696879d8",
+    "wallpaper/Rift-Lumen/contents/images/1672x941.png": "ea9d933f0b6b440bd17fb627342477ecd3fc8956abcb04af1f2b35aee524bac6",
     "assets/signin/rift-night-blur-1920.jpg": "b98ca14f57b4f265012b22ad138923d4a3efbbab7ef4299ff86cfe7cb882d0b1",
     "assets/signin/rift-night-blur-3840.jpg": "8c3444c2b698e991103b0ee7b509e73b8cae63ad68c23647cde35586ba4c93f8",
 }

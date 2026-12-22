@@ -78,12 +78,14 @@ and archive keyring remain authoritative.
    `ColorScheme` write via `rift-accent` after look-and-feel apply;
    `rift-color-sync` for GTK 3/4 + libadwaita; mode-aware Settings previews;
    fixed stale icon/cursor/Konsole profile names.
-3. **Exact supplied wallpapers** — Dark `wallpaper-dark-mode.webp` →
-   `theme/wallpaper/Rift/contents/images/1670x942.webp` (SHA-256
-   `3ca553c285e45beadda250fa80c6bfafd4b7d4bfc2b0f559b58783414a480017`);
-   Light `wallpaper-light-mode.webp` →
-   `theme/wallpaper/Rift-Lumen/contents/images/1670x942.webp` (SHA-256
-   `8ac3aae25b193043b7ab173855c90b7ba73036fb81d2393f6097a5fe1f2781d9`).
+3. **Exact supplied wallpapers** — Dark `wallpaper-dark-mode.png` →
+   `theme/wallpaper/Rift/contents/images/1671x941.png` (1671×941, SHA-256
+   `49db41b76f3dbdb4a9ec17aded10b704e5775dd43a4c66a9a6aebdbd70ebb2b4`);
+   Light `wallpaper-light-mode.png` →
+   `theme/wallpaper/Rift-Lumen/contents/images/1672x941.png` (1672×941, SHA-256
+   `86c83144293a57b1bdae1aed2e260330108dc734143eadca0f1d6c9f96febb49`).
+   Plasma requires `contents/images/<width>x<height>.<ext>` names for bundled
+   image wallpapers; descriptive filenames make the wallpaper render white.
 4. **Installer visuals** — Calamares sidebar logo reduced 22→18 px with
    aspect-preserving fit; `install-rift-os` app icon mark reduced to 84 %
    inside tile (`theme/art/installer_icon.py`).

@@ -589,7 +589,7 @@ TestCase {
     }
 
     function test_pictureFromConfig() {
-        var file = Qt.resolvedUrl("../../wallpaper/Rift/contents/images/wallpaper-dark-mode.png").toString()
+        var file = Qt.resolvedUrl("../../wallpaper/Rift/contents/images/1671x941.png").toString()
         var main = make({ themeConfig: { background: file } })
         compare(part(main, "lockView").picture.toString(), file)
         wait(300)

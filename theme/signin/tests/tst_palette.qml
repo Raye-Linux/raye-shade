@@ -46,8 +46,8 @@ TestCase {
 
     function test_pictures() {
         verify(RiftPalette.icon("power").toString().match(/assets\/signin\/icons\/power\.svg$/))
-        verify(RiftPalette.defaultPicture(1080).toString().match(/wallpaper-dark-mode\.png$/))
-        verify(RiftPalette.defaultPicture(2160).toString().match(/wallpaper-dark-mode\.png$/))
+        verify(RiftPalette.defaultPicture(1080).toString().match(/1671x941\.png$/))
+        verify(RiftPalette.defaultPicture(2160).toString().match(/1671x941\.png$/))
         verify(RiftPalette.defaultBlurred(1080).toString().match(/rift-night-blur-1920\.jpg$/))
         verify(RiftPalette.isDefaultPicture(RiftPalette.defaultPicture(1080)))
         verify(!RiftPalette.isDefaultPicture("file:///tmp/other.png"))

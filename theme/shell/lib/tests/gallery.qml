@@ -26,7 +26,7 @@ Window {
 
     Image {
         anchors.fill: parent
-        source: Qt.resolvedUrl("../../../wallpaper/Rift/contents/images/wallpaper-dark-mode.png")
+        source: Qt.resolvedUrl("../../../wallpaper/Rift/contents/images/1671x941.png")
         fillMode: Image.PreserveAspectCrop
         opacity: Tokens.night ? 0.85 : 0.35
     }
