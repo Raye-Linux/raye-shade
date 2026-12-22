@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 64 64" version="1.1" id="svg13" xml:space="preserve">
+<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 64 64" version="1.1" id="svg13" xml:space="preserve" color="#151515">
  <defs id="defs7">
-  <style id="current-color-scheme" type="text/css">.ColorScheme-Text{color:#161616}.ColorScheme-NegativeText{color:#C4264B}.ColorScheme-NeutralText{color:#945E00}.ColorScheme-PositiveText{color:#0E7A47}.ColorScheme-Highlight{color:#5c5c5c}</style>
+  <style id="current-color-scheme" type="text/css">.ColorScheme-Text{color:#151515}.ColorScheme-NegativeText{color:#000000}.ColorScheme-NeutralText{color:#4A4A52}.ColorScheme-PositiveText{color:#6E6F78}.ColorScheme-Highlight{color:#2B2B31}</style>
   <filter style="color-interpolation-filters:sRGB" id="filter2445" x="-0.012857143" y="-0.017142858" width="1.0257143" height="1.0390476">
    <feFlood result="flood" in="SourceGraphic" flood-opacity="0.498039" flood-color="rgb(255,255,255)" id="feFlood2443" />
    <feGaussianBlur result="blur" in="SourceGraphic" stdDeviation="0.300000" id="feGaussianBlur2443" />
@@ -16,10 +16,10 @@
    <feComposite result="comp2" operator="over" in="SourceGraphic" in2="comp1" id="feComposite4214" />
   </filter>
  </defs>
- <g id="g7" transform="matrix(1.1663283,0,0,1.1626649,-5.2061055,-6.9829914)" style="fill:none;stroke:currentColor;stroke-width:4.57995;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1" class="ColorScheme-Text">
-  <path style="opacity:1;fill:none;fill-opacity:1;stroke:currentColor;stroke-linecap:round;stroke-opacity:1" d="M 16.955518,51.017561 H 46.844882" id="path4" class="ColorScheme-Text" />
-  <path style="opacity:1;fill:none;fill-opacity:1;stroke:currentColor;stroke-linecap:round;stroke-opacity:1" d="M 31.999298,16.040445 V 43.413606" id="path5" class="ColorScheme-Text" />
-  <path style="opacity:1;fill:none;fill-opacity:1;stroke:currentColor;stroke-linecap:round;stroke-opacity:1" d="m 22.070089,33.386318 9.9258,10.027288" id="path6" class="ColorScheme-Text" />
-  <path style="opacity:1;fill:none;fill-opacity:1;stroke:currentColor;stroke-linecap:round;stroke-opacity:1" d="M 41.925097,33.386318 31.999298,43.413606" id="path7" class="ColorScheme-Text" />
+ <g id="g7" transform="matrix(1.1663283,0,0,1.1626649,-5.2061055,-6.9829914)" style="fill:none;stroke:#151515;stroke-width:4.57995;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1" class="ColorScheme-Text">
+  <path style="opacity:1;fill:none;fill-opacity:1;stroke:#151515;stroke-linecap:round;stroke-opacity:1" d="M 16.955518,51.017561 H 46.844882" id="path4" class="ColorScheme-Text" />
+  <path style="opacity:1;fill:none;fill-opacity:1;stroke:#151515;stroke-linecap:round;stroke-opacity:1" d="M 31.999298,16.040445 V 43.413606" id="path5" class="ColorScheme-Text" />
+  <path style="opacity:1;fill:none;fill-opacity:1;stroke:#151515;stroke-linecap:round;stroke-opacity:1" d="m 22.070089,33.386318 9.9258,10.027288" id="path6" class="ColorScheme-Text" />
+  <path style="opacity:1;fill:none;fill-opacity:1;stroke:#151515;stroke-linecap:round;stroke-opacity:1" d="M 41.925097,33.386318 31.999298,43.413606" id="path7" class="ColorScheme-Text" />
  </g>
 </svg>
