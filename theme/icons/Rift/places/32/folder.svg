@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 64 64" version="1.1" id="svg13" xml:space="preserve">
  <defs id="defs7">
   <linearGradient id="g2" gradientUnits="userSpaceOnUse" x1="0" y1="9" x2="0" y2="56">
-   <stop offset="0" stop-color="#515151" id="stop1" />
-   <stop offset="1" stop-color="#5d5d5d" id="stop2" />
+   <stop offset="0" stop-color="#6C6D76" id="stop1" />
+   <stop offset="1" stop-color="#85868F" id="stop2" />
   </linearGradient>
   <linearGradient id="linearGradient67" gradientUnits="userSpaceOnUse" gradientTransform="translate(148)" x1="0" y1="9" x2="0" y2="56">
-   <stop offset="0" stop-color="#515151" />
-   <stop offset="1" stop-color="#5d5d5d" />
+   <stop offset="0" stop-color="#6C6D76" />
+   <stop offset="1" stop-color="#85868F" />
   </linearGradient>
   <linearGradient id="linearGradient358" x1="160.201" y1="15.20101" x2="199.799" y2="54.798988" gradientUnits="userSpaceOnUse">
-   <stop style="stop-color:#8b8b8b;stop-opacity:1;" offset="0" />
-   <stop style="stop-color:#5c5c5c;stop-opacity:1;" offset="1" />
+   <stop style="stop-color:#46474F;stop-opacity:1;" offset="0" />
+   <stop style="stop-color:#0D0D10;stop-opacity:1;" offset="1" />
   </linearGradient>
   <filter style="color-interpolation-filters:sRGB" id="filter2403" x="-0.012857143" y="-0.017142858" width="1.0257143" height="1.0390476">
    <feFlood result="flood" in="SourceGraphic" flood-opacity="0.498039" flood-color="rgb(255,255,255)" id="feFlood2401" />

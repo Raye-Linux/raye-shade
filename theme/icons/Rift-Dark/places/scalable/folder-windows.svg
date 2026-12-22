@@ -1,1 +1,38 @@
-../../../Rift/places/scalable/folder-windows.svg
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" version="1.1" id="svg13" xml:space="preserve">
+ <defs id="defs7">
+  <linearGradient id="g2" gradientUnits="userSpaceOnUse" x1="0" y1="9" x2="0" y2="56">
+   <stop offset="0" stop-color="#25273A" id="stop1" />
+   <stop offset="1" stop-color="#33354A" id="stop2" />
+  </linearGradient>
+  <linearGradient id="linearGradient51" gradientUnits="userSpaceOnUse" x1="0" y1="9" x2="0" y2="56" gradientTransform="translate(1332)">
+   <stop offset="0" stop-color="#25273A" />
+   <stop offset="1" stop-color="#33354A" />
+  </linearGradient>
+  <linearGradient id="linearGradient369" x1="1336" y1="35" x2="1392" y2="35" gradientUnits="userSpaceOnUse">
+   <stop style="stop-color:#8D8FA8;stop-opacity:1;" offset="0" />
+   <stop style="stop-color:#3E4056;stop-opacity:1;" offset="1" />
+  </linearGradient>
+  <filter style="color-interpolation-filters:sRGB" id="filter2421" x="-0.012857143" y="-0.017142858" width="1.0257143" height="1.0390476">
+   <feFlood result="flood" in="SourceGraphic" flood-opacity="0.498039" flood-color="rgb(255,255,255)" id="feFlood2419" />
+   <feGaussianBlur result="blur" in="SourceGraphic" stdDeviation="0.300000" id="feGaussianBlur2419" />
+   <feOffset result="offset" in="blur" dx="0.000000" dy="0.200000" id="feOffset2419" />
+   <feComposite result="comp1" operator="out" in="flood" in2="offset" id="feComposite2420" />
+   <feComposite result="comp2" operator="atop" in="comp1" in2="SourceGraphic" id="feComposite2421" />
+  </filter>
+  <filter style="color-interpolation-filters:sRGB" id="filter4234" x="-0.034285714" y="-0.025531915" width="1.0685714" height="1.0897872">
+   <feFlood result="flood" in="SourceGraphic" flood-opacity="0.200000" flood-color="rgb(0,0,0)" id="feFlood4232" />
+   <feGaussianBlur result="blur" in="SourceGraphic" stdDeviation="0.500000" id="feGaussianBlur4232" />
+   <feOffset result="offset" in="blur" dx="0.000000" dy="0.900000" id="feOffset4232" />
+   <feComposite result="comp1" operator="in" in="flood" in2="offset" id="feComposite4233" />
+   <feComposite result="comp2" operator="over" in="SourceGraphic" in2="comp1" id="feComposite4234" />
+  </filter>
+ </defs>
+ <g id="g3720" style="filter:url(#filter4234)" transform="translate(-1332)">
+  <path d="m 1336,13 a 4,4 0 0 1 4,-4 h 16 l 8,4 h 24 a 4,4 0 0 1 4,4 v 35 a 4,4 0 0 1 -4,4 h -48 a 4,4 0 0 1 -4,-4 z" fill="url(#g2)" id="path8-44" style="fill:url(#linearGradient51)" />
+  <path id="path78" style="fill:url(#linearGradient369);filter:url(#filter2421)" d="m 1364,14 -8,4 h -20 v 7 21 6 a 4,4 0 0 0 4,4 h 48 a 4,4 0 0 0 4,-4 V 46 25 18 a 4,4 0 0 0 -4,-4 h -8 z" />
+  <g transform="matrix(2.2540881,0,0,2.2540881,1350.4755,24.638365)" opacity="0.8" id="g15-5" style="stroke-width:0.887277">
+   <path d="M 1.9999874,-0.28320313 A 0.65795241,0.65795241 0 0 0 1.3417843,0.375 v 2.2998047 a 0.65788662,0.65788662 0 0 0 0,9.766e-4 V 8.375 a 0.65795241,0.65795241 0 0 0 0.6582031,0.6582031 h 8 A 0.65795241,0.65795241 0 0 0 10.65819,8.375 V 2.6757813 a 0.65788662,0.65788662 0 0 0 0,-9.766e-4 V 0.375 A 0.65795241,0.65795241 0 0 0 9.9999874,-0.28320313 Z M 2.6581905,3.3320313 H 9.3417843 V 7.7167969 H 2.6581905 Z" style="baseline-shift:baseline;display:inline;overflow:visible;opacity:1;vector-effect:none;fill:#FEFEFE;stroke-width:0.887277;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1" id="path79" />
+   <path d="m 6,4.1171875 c -0.9958462,0 -1.9723496,0.4270242 -2.8964844,1.2089844 a 0.4580458,0.4580458 0 0 0 0,0.6992187 C 4.0276504,6.8073508 5.0041538,7.2324219 6,7.2324219 c 0.9958462,0 1.9723496,-0.4250711 2.8964844,-1.2070313 a 0.4580458,0.4580458 0 0 0 0,-0.6992187 C 7.9723496,4.5442117 6.9958462,4.1171875 6,4.1171875 Z M 5.3496094,5.2089844 A 0.8,0.8 0 0 0 5.2001953,5.6748047 0.8,0.8 0 0 0 5.3505859,6.1416016 C 5.0719142,6.0112339 4.7883686,5.830059 4.5078125,5.6757812 4.7882803,5.5215263 5.0710935,5.3398597 5.3496094,5.2089844 Z m 1.3007812,0 C 6.9289065,5.3398597 7.2117197,5.5215263 7.4921875,5.6757812 7.2116314,5.830059 6.9280858,6.0112339 6.6494141,6.1416016 A 0.8,0.8 0 0 0 6.7998047,5.6748047 0.8,0.8 0 0 0 6.6503906,5.2089844 Z" style="fill:#FEFEFE;stroke-width:0.875811" id="path80" />
+  </g>
+ </g>
+</svg>

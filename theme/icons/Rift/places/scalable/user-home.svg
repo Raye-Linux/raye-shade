@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" version="1.1" id="svg13" xml:space="preserve">
  <defs id="defs7">
   <linearGradient id="g2" gradientUnits="userSpaceOnUse" x1="0" y1="9" x2="0" y2="56">
-   <stop offset="0" stop-color="#515151" id="stop1" />
-   <stop offset="1" stop-color="#5d5d5d" id="stop2" />
+   <stop offset="0" stop-color="#6C6D76" id="stop1" />
+   <stop offset="1" stop-color="#85868F" id="stop2" />
   </linearGradient>
   <linearGradient id="linearGradient295" x1="11.791707" y1="15.791707" x2="55.208294" y2="59.208294" gradientUnits="userSpaceOnUse">
-   <stop style="stop-color:#8b8b8b;stop-opacity:1;" offset="0" />
-   <stop style="stop-color:#5c5c5c;stop-opacity:1;" offset="1" />
+   <stop style="stop-color:#46474F;stop-opacity:1;" offset="0" />
+   <stop style="stop-color:#0D0D10;stop-opacity:1;" offset="1" />
   </linearGradient>
   <filter style="color-interpolation-filters:sRGB;" id="filter2401" x="-0.012857143" y="-0.017142858" width="1.0257143" height="1.0390476">
    <feFlood result="flood" in="SourceGraphic" flood-opacity="0.498039" flood-color="rgb(255,255,255)" id="feFlood2400" />
@@ -368,7 +368,7 @@
   <path d="M4 13A4 4 0 0 1 8 9H24L32 13H56A4 4 0 0 1 60 17V52A4 4 0 0 1 56 56H8A4 4 0 0 1 4 52Z" fill="url(#g2)" id="path8" style="fill:url(#g2);fill-opacity:1" />
   <path id="path222" style="fill:url(#linearGradient295);fill-opacity:1;filter:url(#filter2453)" d="M 32 14 L 24 18 L 4 18 L 4 25 L 4 46 L 4 52 A 4 4 0 0 0 8 56 L 56 56 A 4 4 0 0 0 60 52 L 60 46 L 60 25 L 60 18 A 4 4 0 0 0 56 14 L 48 14 L 32 14 z " />
   <g transform="matrix(2.5954399,0,0,2.5954399,16.42736,22.528293)" opacity="0.8" id="g13" style="stroke-width:0.770583">
-   <path d="m 6.0110334,0.5672174 c -0.010422,-4.2897e-4 -0.020631,-5.226e-5 -0.031143,6.4872e-4 -0.069404,0.004759 -0.1369485,0.0354979 -0.1888101,0.0836997 L 1.8182824,4.3414718 C 1.6933235,4.4577725 1.685664,4.6485877 1.8014128,4.7742425 1.9180409,4.9005576 2.1094292,4.9075837 2.2354814,4.7904633 L 2.6254293,4.4284152 a 0.13501807,0.13501807 0 0 1 0.2277399,0.09992 v 3.8216194 c -1.1e-4,0.1717367 0.1365439,0.3083048 0.3081951,0.3081947 H 5.05206 5.05401 5.05596 C 5.226949,8.6577742 5.3623367,8.5214411 5.3622092,8.3499546 V 7.9081 6.3340342 A 0.13501807,0.13501807 0 0 1 5.4971586,6.1990771 H 6.502848 A 0.13501807,0.13501807 0 0 1 6.6378049,6.3340342 V 7.9081 8.3499546 c -1.272e-4,0.1717507 0.1365436,0.3083216 0.3081952,0.3081947 h 0.00195 1.8906958 C 9.0103836,8.6582594 9.1469512,8.5216045 9.1468412,8.3499546 V 4.5283352 a 0.13501807,0.13501807 0 0 1 0.2277362,-0.09992 L 9.7645259,4.7904633 C 9.8905906,4.9075949 10.08186,4.9006725 10.198594,4.7742427 10.314237,4.648703 10.306783,4.4559186 10.181726,4.3395255 L 6.2089272,0.65156545 C 6.1541673,0.60068916 6.0839955,0.57022008 6.0110334,0.5672174 Z" style="baseline-shift:baseline;display:inline;overflow:visible;opacity:1;vector-effect:none;fill:#ffffff;stroke-width:0.770583;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1" id="path20" />
+   <path d="m 6.0110334,0.5672174 c -0.010422,-4.2897e-4 -0.020631,-5.226e-5 -0.031143,6.4872e-4 -0.069404,0.004759 -0.1369485,0.0354979 -0.1888101,0.0836997 L 1.8182824,4.3414718 C 1.6933235,4.4577725 1.685664,4.6485877 1.8014128,4.7742425 1.9180409,4.9005576 2.1094292,4.9075837 2.2354814,4.7904633 L 2.6254293,4.4284152 a 0.13501807,0.13501807 0 0 1 0.2277399,0.09992 v 3.8216194 c -1.1e-4,0.1717367 0.1365439,0.3083048 0.3081951,0.3081947 H 5.05206 5.05401 5.05596 C 5.226949,8.6577742 5.3623367,8.5214411 5.3622092,8.3499546 V 7.9081 6.3340342 A 0.13501807,0.13501807 0 0 1 5.4971586,6.1990771 H 6.502848 A 0.13501807,0.13501807 0 0 1 6.6378049,6.3340342 V 7.9081 8.3499546 c -1.272e-4,0.1717507 0.1365436,0.3083216 0.3081952,0.3081947 h 0.00195 1.8906958 C 9.0103836,8.6582594 9.1469512,8.5216045 9.1468412,8.3499546 V 4.5283352 a 0.13501807,0.13501807 0 0 1 0.2277362,-0.09992 L 9.7645259,4.7904633 C 9.8905906,4.9075949 10.08186,4.9006725 10.198594,4.7742427 10.314237,4.648703 10.306783,4.4559186 10.181726,4.3395255 L 6.2089272,0.65156545 C 6.1541673,0.60068916 6.0839955,0.57022008 6.0110334,0.5672174 Z" style="baseline-shift:baseline;display:inline;overflow:visible;opacity:1;vector-effect:none;fill:#FEFEFE;stroke-width:0.770583;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1" id="path20" />
   </g>
  </g>
  <g transform="matrix(2,0,0,2,316,26.25)" opacity="0.8" id="g13-0" />

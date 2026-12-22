@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 64 64" version="1.1" id="svg13" xml:space="preserve">
  <defs id="defs7">
   <radialGradient id="radialGradient386" cx="1426" cy="20.030111" fx="1426" fy="20.030111" r="23.443399" gradientTransform="matrix(1,0,0,1.0024147,0,-0.0784777)" gradientUnits="userSpaceOnUse">
-   <stop style="stop-color:#8b8b8b;stop-opacity:1;" offset="0" />
-   <stop style="stop-color:#5c5c5c;stop-opacity:1;" offset="1" />
+   <stop style="stop-color:#46474F;stop-opacity:1;" offset="0" />
+   <stop style="stop-color:#0D0D10;stop-opacity:1;" offset="1" />
   </radialGradient>
   <filter style="color-interpolation-filters:sRGB" id="filter2409" x="-0.045930672" y="-0.032940733" width="1.0918613" height="1.0750317">
    <feFlood result="flood" in="SourceGraphic" flood-opacity="0.498039" flood-color="rgb(255,255,255)" id="feFlood2407" />
@@ -54,28 +54,28 @@
    <feComposite result="comp2" operator="over" in="SourceGraphic" in2="comp1" id="feComposite4236" />
   </filter>
   <radialGradient id="radialGradient1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1,0,0,1.0024147,0,-0.0784777)" cx="1426" cy="20.030111" fx="1426" fy="20.030111" r="23.443399">
-   <stop style="stop-color:#8b8b8b;stop-opacity:1;" offset="0" />
-   <stop style="stop-color:#5c5c5c;stop-opacity:1;" offset="1" />
+   <stop style="stop-color:#46474F;stop-opacity:1;" offset="0" />
+   <stop style="stop-color:#0D0D10;stop-opacity:1;" offset="1" />
   </radialGradient>
   <radialGradient id="radialGradient2" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1,0,0,1.0024147,0,-0.0784777)" cx="1426" cy="20.030111" fx="1426" fy="20.030111" r="23.443399">
-   <stop style="stop-color:#8b8b8b;stop-opacity:1;" offset="0" />
-   <stop style="stop-color:#5c5c5c;stop-opacity:1;" offset="1" />
+   <stop style="stop-color:#46474F;stop-opacity:1;" offset="0" />
+   <stop style="stop-color:#0D0D10;stop-opacity:1;" offset="1" />
   </radialGradient>
   <radialGradient id="radialGradient3" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1,0,0,1.0024147,0,-0.0784777)" cx="1426" cy="20.030111" fx="1426" fy="20.030111" r="23.443399">
-   <stop style="stop-color:#8b8b8b;stop-opacity:1;" offset="0" />
-   <stop style="stop-color:#5c5c5c;stop-opacity:1;" offset="1" />
+   <stop style="stop-color:#46474F;stop-opacity:1;" offset="0" />
+   <stop style="stop-color:#0D0D10;stop-opacity:1;" offset="1" />
   </radialGradient>
   <radialGradient id="radialGradient4" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1,0,0,1.0024147,0,-0.0784777)" cx="1426" cy="20.030111" fx="1426" fy="20.030111" r="23.443399">
-   <stop style="stop-color:#8b8b8b;stop-opacity:1;" offset="0" />
-   <stop style="stop-color:#5c5c5c;stop-opacity:1;" offset="1" />
+   <stop style="stop-color:#46474F;stop-opacity:1;" offset="0" />
+   <stop style="stop-color:#0D0D10;stop-opacity:1;" offset="1" />
   </radialGradient>
   <radialGradient id="radialGradient5" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1,0,0,1.0024147,0,-0.0784777)" cx="1426" cy="20.030111" fx="1426" fy="20.030111" r="23.443399">
-   <stop style="stop-color:#8b8b8b;stop-opacity:1;" offset="0" />
-   <stop style="stop-color:#5c5c5c;stop-opacity:1;" offset="1" />
+   <stop style="stop-color:#46474F;stop-opacity:1;" offset="0" />
+   <stop style="stop-color:#0D0D10;stop-opacity:1;" offset="1" />
   </radialGradient>
   <radialGradient id="radialGradient6" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1,0,0,1.0024147,0,-0.0784777)" cx="1426" cy="20.030111" fx="1426" fy="20.030111" r="23.443399">
-   <stop style="stop-color:#8b8b8b;stop-opacity:1;" offset="0" />
-   <stop style="stop-color:#5c5c5c;stop-opacity:1;" offset="1" />
+   <stop style="stop-color:#46474F;stop-opacity:1;" offset="0" />
+   <stop style="stop-color:#0D0D10;stop-opacity:1;" offset="1" />
   </radialGradient>
  </defs>
  <g id="g384" style="fill:url(#radialGradient386);filter:url(#filter4236)" transform="translate(-1406)">

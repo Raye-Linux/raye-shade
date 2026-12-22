@@ -1,5 +1,12 @@
 # Raye Shade upstream requirements
 
+> **Historical design document:** preserved for provenance only.
+> [`Vivihi01/security`](https://github.com/Vivihi01/security) is **ARCHIVED /
+> LEGACY / DEPRECATED** and was superseded by Raye Shade. The active Raye Shade
+> development repository and source of truth is
+> [`Raye-Linux/raye-shade`](https://github.com/Raye-Linux/raye-shade), not the
+> legacy repository. See [`PROJECT_INVENTORY.md`](PROJECT_INVENTORY.md).
+
 Raye Shade is the **Cybersecurity Edition of Raye Linux**, implemented as
 independent add-on packages for the official **Raye Linux 3.0** base. This
 file separates what is already complete inside `Raye-Linux/security`, what

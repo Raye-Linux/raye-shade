@@ -14,6 +14,16 @@ updates continue to arrive through Raye Update. Raye Shade adds its own
 identity, security tooling/defaults, desktop experience, theming and installer
 integration on top.
 
+## Repository status
+
+| Repository | Status | Role |
+|---|---|---|
+| [`Raye-Linux/raye-shade`](https://github.com/Raye-Linux/raye-shade) | **Active** | Active Raye Shade development repository and source of truth. |
+| [`Vivihi01/security`](https://github.com/Vivihi01/security) | **ARCHIVED / LEGACY / DEPRECATED** | Former cybersecurity-edition project, superseded by Raye Shade. Preserved for history only; do not use it for active development, as a source of truth for Raye Shade, or for new commits, features, or pull requests. |
+
+See [`docs/PROJECT_INVENTORY.md`](docs/PROJECT_INVENTORY.md) for the project
+repository inventory and status policy.
+
 ## How it is built >
 
 ```
@@ -32,7 +42,7 @@ Official Raye Linux 3.0 base (unchanged identity)
   raye-release, raye-archive-keyring, raye-system, raye-kernel, Ubuntu base
 ```
 
-Full details:
+Full details: >
 
 - [`docs/3.0/ARCHITECTURE.md`](docs/3.0/ARCHITECTURE.md) — layers, live boot
   and session flow, theme/shell architecture, branding/asset flow, build

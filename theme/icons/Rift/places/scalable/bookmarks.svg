@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" version="1.1" id="svg13" xml:space="preserve">
  <defs id="defs7">
   <linearGradient id="linearGradient384" x1="93.081345" y1="21.892727" x2="114.55306" y2="43.364445" gradientUnits="userSpaceOnUse">
-   <stop style="stop-color:#8b8b8b;stop-opacity:1;" offset="0" />
-   <stop style="stop-color:#5c5c5c;stop-opacity:1;" offset="1" />
+   <stop style="stop-color:#46474F;stop-opacity:1;" offset="0" />
+   <stop style="stop-color:#0D0D10;stop-opacity:1;" offset="1" />
   </linearGradient>
   <filter style="color-interpolation-filters:sRGB" id="filter2451" x="-0.063229455" y="-0.042485673" width="1.1264589" height="1.1093121">
    <feFlood result="flood" in="SourceGraphic" flood-opacity="0.498039" flood-color="rgb(255,255,255)" id="feFlood2449" />

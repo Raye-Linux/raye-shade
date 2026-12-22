@@ -1,5 +1,12 @@
 # Raye Shade — Plan
 
+> **Historical design document:** preserved for provenance only.
+> [`Vivihi01/security`](https://github.com/Vivihi01/security) is **ARCHIVED /
+> LEGACY / DEPRECATED** and was superseded by Raye Shade. The active Raye Shade
+> development repository and source of truth is
+> [`Raye-Linux/raye-shade`](https://github.com/Raye-Linux/raye-shade). See
+> [`PROJECT_INVENTORY.md`](PROJECT_INVENTORY.md).
+
 Status: **implemented in this repository** (`packages/`, `branding/`,
 `config/`, `image/`, `docs/`) as Raye Shade, the Cybersecurity Edition of
 Raye Linux on the official Raye Linux 3.0 base. New-image overlay support and
