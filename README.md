@@ -14,7 +14,7 @@ updates continue to arrive through Raye Update. Raye Shade adds its own
 identity, security tooling/defaults, desktop experience, theming and installer
 integration on top.
 
-## Raye Shade 3.0 architecture
+## How it is built >
 
 ```
 Raye Shade identity & security overlay
