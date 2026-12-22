@@ -19,7 +19,7 @@ import pytest
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 ICONS = os.path.join(REPO, "icons")
-THEMES = ("Raye Shade", "Raye Shade-Dark")
+THEMES = ("Rift", "Rift-Dark")
 # size folder -> pixels drawn
 SIZES = {"16": 16, "22": 22, "24": 24, "32": 32, "48": 48, "scalable": 64}
 

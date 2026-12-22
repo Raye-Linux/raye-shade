@@ -1,1 +1,2 @@
 usr/share/rift/tokens/accent.py usr/libexec/rift-accent
+usr/lib/systemd/system/rift-preload.service usr/lib/systemd/system/display-manager.service.wants/rift-preload.service

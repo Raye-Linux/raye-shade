@@ -66,7 +66,14 @@ FocusScope {
 
     // "lock", "signin", "welcome" or "black"
     property string view: "lock"
-    readonly property bool ready: !adapter.pending
+    // The screen is prepared before it is shown: the lock picture, the
+    // blurred sign-in/welcome picture and the secondary screens' picture are
+    // loaded before the lock view accepts any input or the Welcome frame can
+    // appear. Only the shared system pictures are loaded; no account data is
+    // read before sign-in.
+    readonly property bool visualsReady: lock.backdropReady && signInBackdrop.ready
+                                        && secondaryBackdrop.ready && status.backdropReady
+    readonly property bool ready: !adapter.pending && visualsReady
     readonly property bool askName: adapter.count === 0
 
     readonly property real pixelHeight: height * Screen.devicePixelRatio
@@ -74,6 +81,12 @@ FocusScope {
     // cannot be read)
     readonly property url picture: adapter.picture.toString() !== "" && pictureProbe.status !== Image.Error
                                    ? adapter.picture : RiftPalette.defaultPicture(pixelHeight)
+
+    function focusPreparedLock() {
+        if (root.visualsReady && root.owner && root.view === "lock")
+            lock.forceActiveFocus()
+    }
+    onVisualsReadyChanged: if (visualsReady) Qt.callLater(focusPreparedLock)
 
     readonly property string networkIcon: networkProbe.status === Loader.Ready
                                           ? Status.networkIcon(networkProbe.item.icon) : ""
@@ -91,6 +104,8 @@ FocusScope {
         Motion.reducedMotion = false
         if (keysHere)
             keysSeen = true
+        if (visualsReady)
+            Qt.callLater(focusPreparedLock)
         activity()
     }
 
@@ -130,7 +145,7 @@ FocusScope {
     }
 
     function showSignIn(text) {
-        if (!owner || view === "welcome")
+        if (!visualsReady || !owner || view === "welcome")
             return
         view = "signin"
         activity()
@@ -363,6 +378,7 @@ FocusScope {
         anchors.fill: parent
         visible: root.owner && opacity > 0
         shown: root.owner && (root.view === "lock" || root.view === "black")
+        inputEnabled: root.visualsReady
         focus: true
         picture: root.picture
         networkIcon: root.networkIcon
@@ -398,6 +414,27 @@ FocusScope {
         }
     }
 
+    // While the shared pictures load, the screen shows the plain night
+    // colour (the end of the boot splash) instead of a half-built lock
+    // view: no blank picture, no flicker, and no input reaches the screen
+    // until it is ready.
+    Rectangle {
+        id: preloadCover
+        objectName: "preloadCover"
+        anchors.fill: parent
+        z: 100
+        color: RiftPalette.night
+        visible: !root.visualsReady
+
+        MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            acceptedButtons: Qt.AllButtons
+            preventStealing: true
+            onWheel: mouse => mouse.accepted = true
+        }
+    }
+
     onViewChanged: {
         activity()
         if (view === "black") {
@@ -421,6 +458,10 @@ FocusScope {
 
     // any key no item took (on the black screen: every key)
     Keys.onPressed: event => {
+        if (!root.visualsReady) {
+            event.accepted = true
+            return
+        }
         if (!owner) {
             keysCame = true
             keysSeen = true

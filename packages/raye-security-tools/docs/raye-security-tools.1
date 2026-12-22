@@ -1,0 +1,92 @@
+.TH RAYE-SECURITY-TOOLS 1 "December 2026" "raye-security-tools 1.0" "User Commands"
+.SH NAME
+raye-security-tools \- inventory, repair, optionally install or remove the Raye Shade cybersecurity tools
+.SH SYNOPSIS
+.B raye-security-tools
+.I inventory
+[\fB\-\-root\fR \fIDIR\fR] [\fB\-\-json\fR] [\fITOOL\fR]
+.RI [ "raye-security-tools " action " " tool " [\-\-root " DIR "] [\-\-json] [\-\-apply] [\-\-force]" ]
+.br
+.B raye-security-tools
+.I verify
+\fITOOL\fR [\fB\-\-root\fR \fIDIR\fR] [\fB\-\-json\fR] [\fB\-\-timeout\fR \fISEC\fR]
+.SH DESCRIPTION
+.B raye-security-tools
+is a source-only add-on helper for Raye Shade, the Cybersecurity Edition of
+Raye Linux 3.0. It reports the real state of each of the 42 tools in the
+Start menu cybersecurity catalog and can plan, and only with
+.B \-\-apply
+perform, repairs, optional installs and clean removals.
+.PP
+It never bundles a tool, never offers to install software that has no
+verified Ubuntu 26.04 (resolute) archive package, never scans or contacts a
+target, never starts a service and changes nothing on its own. Package work
+is delegated to
+.BR apt-get (8)
+and needs administrator privileges (pkexec or sudo).
+.SH STATES
+.TP
+.B unsupported
+Not installed and no archive package is mapped; no install is offered.
+.TP
+.B absent
+Not installed, but an archive package is mapped and can be installed on
+request.
+.TP
+.B installed-but-failing
+Present, but a required command, desktop launcher, wrapper or package
+dependency is missing; see the reported reason and repair plan.
+.TP
+.B requires-hardware-driver-service
+Installed and complete, but a runtime prerequisite is not ready: a
+cfg80211/mac80211 wireless adapter for monitor mode (Aircrack-ng), an
+OpenCL ICD driver (Hashcat), or an initialized GVM/Greenbone service.
+.TP
+.B installed
+Present and ready to open.
+.SH COMMANDS
+.TP
+.B inventory [TOOL]
+Print the state of every catalog tool, or one tool, as text or JSON.
+.TP
+.B repair TOOL
+Show (or with
+.B \-\-apply
+execute) local repairs: generated Impacket wrappers in
+.IR /usr/local/bin ,
+missing Aircrack-ng runtime packages, the Hashcat OpenCL ICD, the libFuzzer
+runtime package, or an apt reinstall of incomplete packages.
+.TP
+.B install TOOL
+Show (or with
+.B \-\-apply
+execute) \fBapt-get install\fR for a tool with a verified archive package.
+.TP
+.B uninstall TOOL
+Remove packages installed by \fBinstall\fR through apt-get and delete only
+the helper's own generated wrappers or symlinks.
+.TP
+.B verify TOOL
+Run one harmless non-interactive version or help probe on an installed tool
+and report whether it produced output without a launch error. GUI and
+service tools have no automatic probe.
+.SH OPTIONS
+.TP
+.B \-\-root DIR
+Inspect or modify files below DIR instead of /. Tests use synthetic roots;
+package installs are always skipped for an alternate root.
+.TP
+.B \-\-json
+Print machine-readable JSON.
+.TP
+.B \-\-apply
+Really perform the plan. Without it every action prints only what it would do.
+.TP
+.B \-\-force
+Allow \fB\-\-apply\fR on an unsupported base (testing only).
+.SH EXIT STATUS
+0 on success, 1 when a probe fails or an action fails, 2 for an unknown
+tool id, 126 when administrator privileges are missing.
+.SH SEE ALSO
+.BR apt-get (8),
+.BR pkexec (1)

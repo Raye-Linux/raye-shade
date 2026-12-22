@@ -24,12 +24,57 @@ Item {
                                 ? RiftPalette.defaultBlurred(pixelHeight) : ""
     property bool blurred: false
     property real tint: blurred ? RiftPalette.signInTint : RiftPalette.lockTint
+    // An opt-in reveal when a screen takes over from the sign-in view: the
+    // picture settles from 8 % in over Motion.slow * 2 on Motion.enter, so
+    // the desktop comes into view with a tasteful zoom rather than a cut.
+    // Reduced motion (Motion.slow 0) shows it at rest at once. A screen that
+    // picks the motion speed on load (the splash) sets reveal after that.
+    property bool reveal: false
+    readonly property bool revealReduced: Motion.slow <= 0
+    transformOrigin: Item.Center
+    NumberAnimation {
+        id: revealSettle
+        target: backdrop
+        property: "scale"
+        from: 1.08
+        to: 1
+        duration: Motion.slow * 2
+        easing.type: Motion.enter
+    }
+    function startReveal() {
+        if (!reveal)
+            return
+        revealSettle.stop()
+        if (revealReduced) {
+            backdrop.scale = 1
+            return
+        }
+        backdrop.scale = 1.08
+        revealSettle.restart()
+    }
+    onRevealChanged: if (reveal) startReveal()
+    Component.onCompleted: if (reveal) startReveal()
 
     readonly property bool software: GraphicsInfo.api === GraphicsInfo.Software
     // what the software path ends up drawing
     readonly property bool usesPreblurred: software && blurred
                                            && preblurred.status === Image.Ready
     readonly property bool usesBlurEffect: !software && blurred
+
+    // The picture (and the pre-blurred copy, when the software path draws
+    // it) has finished loading, or failed: the screen this backdrop belongs
+    // to can be shown complete. Until then it stays a plain night cover,
+    // never a half-painted picture. An empty source has nothing to wait for.
+    readonly property bool pictureSettled: picture.status === Image.Ready
+                                           || picture.status === Image.Error
+                                           || (picture.status === Image.Null
+                                               && picture.source.toString() === "")
+    readonly property bool preblurredNeeded: software && blurred
+                                             && blurredSource.toString() !== ""
+    readonly property bool preblurredSettled: !preblurredNeeded
+                                              || preblurred.status === Image.Ready
+                                              || preblurred.status === Image.Error
+    readonly property bool ready: pictureSettled && preblurredSettled
 
     clip: true
 

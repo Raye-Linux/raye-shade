@@ -1,5 +1,5 @@
 # The Raye Shade wallpapers: the Dark and Light defaults are the exact
-# supplied artwork (wallpaper-dark-mode.webp / wallpaper-light-mode.webp),
+# supplied artwork (wallpaper-dark-mode.png / wallpaper-light-mode.png),
 # and the remaining Rift-* wallpapers are drawn by art/wallpapers.py.
 import hashlib
 import json
@@ -15,8 +15,12 @@ INSTALL = (REPO / "debian" / "rift-theme.install").read_text(encoding="utf-8")
 FIXED = sorted(p for p in WALL.iterdir()
                if p.name.startswith("Rift") and (p / "contents" / "images").is_dir())
 SUPPLIED = {
-    "Rift": ("1670x942.webp", "3ca553c285e45beadda250fa80c6bfafd4b7d4bfc2b0f559b58783414a480017"),
-    "Rift-Lumen": ("1670x942.webp", "8ac3aae25b193043b7ab173855c90b7ba73036fb81d2393f6097a5fe1f2781d9"),
+    "Rift": ("wallpaper-dark-mode.png",
+             "49db41b76f3dbdb4a9ec17aded10b704e5775dd43a4c66a9a6aebdbd70ebb2b4",
+             (1671, 941)),
+    "Rift-Lumen": ("wallpaper-light-mode.png",
+                   "86c83144293a57b1bdae1aed2e260330108dc734143eadca0f1d6c9f96febb49",
+                   (1672, 941)),
 }
 GENERATED = [p for p in FIXED if p.name not in SUPPLIED]
 
@@ -75,18 +79,20 @@ def test_violet_is_a_detail(pkg):
 
 @pytest.mark.parametrize("name", sorted(SUPPLIED))
 def test_default_wallpapers_are_the_exact_supplied_assets(name):
-    """Byte-for-byte the supplied files, 1670x942 (3:2-ish supplied aspect),
+    """Byte-for-byte the supplied PNG files at their native size (near 16:9),
     never recreated, redrawn, resized or stretched."""
-    filename, digest = SUPPLIED[name]
+    filename, digest, size = SUPPLIED[name]
     pkg = WALL / name
     files = pictures(pkg)
     assert [f.name for f in files] == [filename]
     data = files[0].read_bytes()
     assert hashlib.sha256(data).hexdigest() == digest
+    assert data[:8] == b"\x89PNG\r\n\x1a\n"
     im = Image.open(files[0])
-    assert im.size == (1670, 942)
-    assert im.format == "WEBP"
-    assert b"VP8" in data[:64]
+    assert im.size == size
+    assert im.format == "PNG"
+    # near enough to 16:9 that a cover crop loses under 1 % of either axis
+    assert abs(size[0] / size[1] - 16 / 9) < 0.01
 
 
 def test_each_mode_defaults_to_its_supplied_wallpaper():
@@ -94,3 +100,18 @@ def test_each_mode_defaults_to_its_supplied_wallpaper():
         defaults = (REPO / "lookandfeel" / f"org.rift.{mode}.desktop" / "contents" / "defaults").read_text()
         assert f"[Wallpaper]\nImage={name}\n" in defaults
         assert pictures(WALL / name)[0].name == SUPPLIED[name][0]
+
+
+def test_wallpaper_views_cover_the_screen_without_stretching():
+    """Every view that draws the static wallpaper crops (PreserveAspectCrop)
+    instead of stretching it; the software sign-in fallback does the same
+    after the build-time centre crop in art/signin.py."""
+    backdrop = (REPO / "signin" / "org" / "rift" / "signin" / "Backdrop.qml").read_text(encoding="utf-8")
+    assert backdrop.count("fillMode: Image.PreserveAspectCrop") == 2
+    assert "Image.Stretch" not in backdrop
+    hypr = (REPO / "hyprland" / "shell" / "qml" / "Wallpaper.qml").read_text(encoding="utf-8")
+    assert "fillMode: Image.PreserveAspectCrop" in hypr
+    assert "Image.Stretch" not in hypr
+    signin = (REPO / "art" / "signin.py").read_text(encoding="utf-8")
+    assert "ImageOps.fit(source.convert(\"RGB\"), (width, height)" in signin
+    assert "centering=(0.5, 0.5)" in signin

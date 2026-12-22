@@ -1136,12 +1136,12 @@ private Q_SLOTS:
         QCOMPARE(int(source.size()), 42);
         QCOMPARE(root.value(u"tool_count"_s).toInt(), 42);
         QCOMPARE(root.value(u"catalog_version"_s).toString(), u"1.0"_s);
-        QCOMPARE(root.value(u"os_target"_s).toString(), u"Rift OS 2.0"_s);
+        QCOMPARE(root.value(u"os_target"_s).toString(), u"Raye Shade"_s);
 
         const QJSValue globals = m_catalog.globalObject();
         QCOMPARE(globals.property(u"toolCount"_s).toInt(), 42);
         QCOMPARE(globals.property(u"catalogVersion"_s).toString(), u"1.0"_s);
-        QCOMPARE(globals.property(u"osTarget"_s).toString(), u"Rift OS 2.0"_s);
+        QCOMPARE(globals.property(u"osTarget"_s).toString(), u"Raye Shade"_s);
 
         QStringList expectedCategories;
         for (const QJsonValue &v : source) {

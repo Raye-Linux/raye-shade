@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build the four Raye Shade overlay packages and stage them as OVERLAY_DIR.
+# Build the five Raye Shade overlay packages and stage them as OVERLAY_DIR.
 #
 # Usage: packaging/overlay/build.sh [--out DIR]
 # Default output: packaging/overlay/out
@@ -20,10 +20,10 @@ done
 case "$out" in /*) ;; *) out="$PWD/$out" ;; esac
 mkdir -p "$out/overlay/debs" "$out/overlay/preseed"
 
-echo "== building raye-security, raye-security-audit, raye-security-defaults"
+echo "== building raye-security, raye-security-audit, raye-security-tools, raye-security-defaults"
 # shellcheck disable=SC2086
 "$repo/image/build-packages.sh" --out "$out/base" $force \
-    raye-security raye-security-audit raye-security-defaults
+    raye-security raye-security-audit raye-security-tools raye-security-defaults
 
 echo "== building raye-security-branding 1.1"
 tmp=$(mktemp -d)
@@ -35,6 +35,7 @@ cp -a "$here/raye-security-branding/." "$tmp/raye-security-branding/"
     exit 1
 }
 cp "$out/base/debs"/raye-security_*.deb "$out/base/debs"/raye-security-audit_*.deb \
+   "$out/base/debs"/raye-security-tools_*.deb \
    "$out/base/debs"/raye-security-defaults_*.deb "$out/overlay/debs/"
 cp "$tmp"/raye-security-branding_1.1_*.deb "$out/overlay/debs/"
 cp "$here/preseed/raye-security.preseed" "$out/overlay/preseed/"

@@ -1,0 +1,9 @@
+raye-security-tools (1.0) resolute; urgency=medium
+
+  * Initial Raye Shade add-on for the 42-tool cybersecurity catalog:
+    truthful root-aware inventory with five states, repair of missing
+    Impacket wrappers and Aircrack-ng runtime packages, optional apt-based
+    install and clean removal for archive-verified tools only, and
+    harmless non-interactive launch probes.
+
+ -- Vivihi01 <285834645+Vivihi01@users.noreply.github.com>  Sun, 20 Dec 2026 12:00:00 +0000

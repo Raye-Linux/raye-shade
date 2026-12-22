@@ -22,6 +22,16 @@ Item {
 
     readonly property string mode: marker.status === Image.Ready ? "firstSignIn" : "welcome"
 
+    // The Welcome frame is the same screen as the greeter's, shown complete:
+    // until its shared backdrop picture has loaded (it is in the page cache
+    // from rift-preload), the window is the plain night colour, never words
+    // over an empty picture. The first-sign-in frame draws its own gradient.
+    // Once shown, a later reload of the picture never takes the frame away.
+    readonly property bool frameReady: mode === "firstSignIn" || status.backdropReady
+    property bool frameShown: false
+    readonly property bool showingFrame: frameReady || frameShown
+    onFrameReadyChanged: if (frameReady) frameShown = true
+
     function stateMarker() {
         try {
             var paths = Qt.createQmlObject(
@@ -49,8 +59,6 @@ Item {
         }
     }
 
-    Component.onCompleted: followAnimationSpeed()
-
     Image {
         id: marker
         visible: false
@@ -58,9 +66,27 @@ Item {
         sourceSize: Qt.size(1, 1)
     }
 
+    Rectangle {
+        objectName: "splashBase"
+        anchors.fill: parent
+        color: RiftPalette.night
+        visible: !root.showingFrame
+    }
+
     StatusScreen {
+        id: status
         objectName: "status"
         anchors.fill: parent
         mode: root.mode
+        opacity: root.showingFrame ? 1 : 0
+    }
+
+    // desktop entry: once the motion speed is known, the backdrop settles
+    // from 8 % in (Backdrop.reveal), at once with reduced motion
+    Component.onCompleted: {
+        followAnimationSpeed()
+        if (frameReady)
+            frameShown = true
+        status.revealBackdrop = true
     }
 }

@@ -1,0 +1,51 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Add-ons: built-in desktop features included in every normal Raye Shade
+// installation. Each is an on/off switch in riftshellrc [Addons], which the
+// shell and the desktop follow live through KConfigWatcher:
+//   DesktopIconOutline      blue rounded-square placement outline (default on)
+//   DesktopEntryAnimations  wallpaper fade/zoom + taskbar reveal (default on)
+//   AnimatedWallpaper       theme-matched animated wallpaper (default off)
+#pragma once
+
+#include <KConfigWatcher>
+#include <KSharedConfig>
+#include <QObject>
+#include <QtQml/qqmlregistration.h>
+
+class AddonsSettings : public QObject
+{
+    Q_OBJECT
+    QML_ELEMENT
+    Q_PROPERTY(bool desktopIconOutline READ desktopIconOutline WRITE setDesktopIconOutline NOTIFY changed)
+    Q_PROPERTY(bool desktopEntryAnimations READ desktopEntryAnimations WRITE setDesktopEntryAnimations NOTIFY changed)
+    Q_PROPERTY(bool animatedWallpaper READ animatedWallpaper WRITE setAnimatedWallpaper NOTIFY changed)
+
+public:
+    explicit AddonsSettings(QObject *parent = nullptr);
+    // for the tests: another file than the user's riftshellrc
+    explicit AddonsSettings(const QString &configFile, QObject *parent = nullptr);
+
+    bool desktopIconOutline() const;
+    void setDesktopIconOutline(bool on);
+    bool desktopEntryAnimations() const;
+    void setDesktopEntryAnimations(bool on);
+    bool animatedWallpaper() const;
+    void setAnimatedWallpaper(bool on);
+
+    // the AnimatedWallpaper switch of the user's riftshellrc (default off),
+    // read by the theme wallpaper when the desktop theme is applied
+    static bool animatedWallpaperEnabled();
+
+    // how the shell reads a bool: true/1/yes/on, false/0/no/off, else fallback
+    static bool boolValue(const QString &text, bool fallback = true);
+
+Q_SIGNALS:
+    void changed();
+
+private:
+    bool read(const char *key, bool fallback) const;
+    bool write(const char *key, bool on, bool fallback);
+
+    KSharedConfigPtr m_config;
+    KConfigWatcher::Ptr m_watcher;
+};

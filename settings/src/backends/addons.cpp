@@ -1,0 +1,104 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "addons.h"
+
+#include "appearance.h"
+
+#include <KConfigGroup>
+
+namespace {
+const QString addonsGroup = QStringLiteral("Addons");
+const char *iconOutlineKey = "DesktopIconOutline";
+const char *entryAnimationsKey = "DesktopEntryAnimations";
+const char *animatedWallpaperKey = "AnimatedWallpaper";
+}
+
+AddonsSettings::AddonsSettings(QObject *parent)
+    : AddonsSettings(QString(), parent)
+{
+}
+
+AddonsSettings::AddonsSettings(const QString &configFile, QObject *parent)
+    : QObject(parent)
+{
+    m_config = configFile.isEmpty()
+        ? KSharedConfig::openConfig(QStringLiteral("riftshellrc"))
+        : KSharedConfig::openConfig(configFile, KConfig::SimpleConfig);
+    if (configFile.isEmpty()) {
+        m_watcher = KConfigWatcher::create(m_config);
+        connect(m_watcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group) {
+            if (group.name() == addonsGroup)
+                Q_EMIT changed();
+        });
+    }
+}
+
+bool AddonsSettings::boolValue(const QString &text, bool fallback)
+{
+    const QString v = text.trimmed().toLower();
+    if (v == QLatin1String("true") || v == QLatin1String("1") || v == QLatin1String("yes") || v == QLatin1String("on"))
+        return true;
+    if (v == QLatin1String("false") || v == QLatin1String("0") || v == QLatin1String("no") || v == QLatin1String("off"))
+        return false;
+    return fallback;
+}
+
+bool AddonsSettings::read(const char *key, bool fallback) const
+{
+    const QString raw = m_config->group(addonsGroup).readEntry(QString::fromLatin1(key),
+                                                               fallback ? QStringLiteral("true") : QStringLiteral("false"));
+    return boolValue(raw, fallback);
+}
+
+bool AddonsSettings::write(const char *key, bool on, bool fallback)
+{
+    KConfigGroup group = m_config->group(addonsGroup);
+    const QString name = QString::fromLatin1(key);
+    if (on == read(key, fallback) && group.hasKey(name))
+        return false;
+    group.writeEntry(name, on, KConfig::Notify);
+    m_config->sync();
+    Q_EMIT changed();
+    return true;
+}
+
+bool AddonsSettings::desktopIconOutline() const
+{
+    return read(iconOutlineKey, true);
+}
+
+void AddonsSettings::setDesktopIconOutline(bool on)
+{
+    write(iconOutlineKey, on, true);
+}
+
+bool AddonsSettings::desktopEntryAnimations() const
+{
+    return read(entryAnimationsKey, true);
+}
+
+void AddonsSettings::setDesktopEntryAnimations(bool on)
+{
+    write(entryAnimationsKey, on, true);
+}
+
+bool AddonsSettings::animatedWallpaper() const
+{
+    return read(animatedWallpaperKey, false);
+}
+
+bool AddonsSettings::animatedWallpaperEnabled()
+{
+    KSharedConfigPtr config = KSharedConfig::openConfig(QStringLiteral("riftshellrc"));
+    config->reparseConfiguration();
+    const QString raw = config->group(addonsGroup).readEntry(QStringLiteral("AnimatedWallpaper"), QStringLiteral("false"));
+    return boolValue(raw, false);
+}
+
+void AddonsSettings::setAnimatedWallpaper(bool on)
+{
+    const bool changed = write(animatedWallpaperKey, on, false);
+    // the switch turns the desktop wallpaper itself: apply the matching
+    // animation or picture at once. A test's own file never touches the shell.
+    if (changed && m_watcher)
+        AppearanceSettings::reapplyThemeWallpaper();
+}

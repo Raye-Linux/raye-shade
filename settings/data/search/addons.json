@@ -1,0 +1,176 @@
+{
+    "version": 1,
+    "entries": [
+        {
+            "id": "addons/desktop#desktop-icon-outline",
+            "label": "Desktop icon placement outline",
+            "label_fr": "Contour de placement des icônes du bureau",
+            "label_es": "Contorno de colocación de iconos del escritorio",
+            "label_de": "Platzierungsrahmen für Desktop-Symbole",
+            "label_pt": "Contorno de posicionamento de ícones da área de trabalho",
+            "label_it": "Contorno di posizionamento delle icone del desktop",
+            "label_uk": "Контур розміщення значків робочого столу",
+            "keywords": [
+                "add-ons",
+                "desktop icon",
+                "placement outline",
+                "blue outline",
+                "drag icon",
+                "grid cell",
+                "selection outline"
+            ],
+            "keywords_fr": [
+                "modules complémentaires",
+                "icône du bureau",
+                "contour de placement",
+                "contour bleu",
+                "glisser une icône",
+                "grille"
+            ],
+            "keywords_es": [
+                "complementos",
+                "icono del escritorio",
+                "contorno de colocación",
+                "contorno azul",
+                "arrastrar icono",
+                "cuadrícula"
+            ],
+            "keywords_de": [
+                "erweiterungen",
+                "desktop-symbol",
+                "platzierungsrahmen",
+                "blauer rahmen",
+                "symbol ziehen",
+                "raster"
+            ],
+            "keywords_pt": [
+                "complementos",
+                "ícone da área de trabalho",
+                "contorno de posicionamento",
+                "contorno azul",
+                "arrastar ícone",
+                "grade"
+            ],
+            "keywords_it": [
+                "componenti aggiuntivi",
+                "icona del desktop",
+                "contorno di posizionamento",
+                "contorno blu",
+                "trascinare icona",
+                "griglia"
+            ]
+        },
+        {
+            "id": "addons/desktop#desktop-entry-animations",
+            "label": "Desktop entry animations",
+            "label_fr": "Animations d'entrée du bureau",
+            "label_es": "Animaciones de entrada del escritorio",
+            "label_de": "Animationen beim Start des Desktops",
+            "label_pt": "Animações de entrada da área de trabalho",
+            "label_it": "Animazioni di ingresso del desktop",
+            "label_uk": "Анімації появи робочого столу",
+            "keywords": [
+                "add-ons",
+                "desktop entry",
+                "wallpaper zoom",
+                "taskbar reveal",
+                "taskbar animation",
+                "wallpaper fade"
+            ],
+            "keywords_fr": [
+                "modules complémentaires",
+                "entrée du bureau",
+                "zoom du fond d'écran",
+                "apparition de la barre des tâches",
+                "animation de la barre des tâches"
+            ],
+            "keywords_es": [
+                "complementos",
+                "entrada del escritorio",
+                "zoom del fondo",
+                "aparición de la barra de tareas",
+                "animación de la barra de tareas"
+            ],
+            "keywords_de": [
+                "erweiterungen",
+                "desktop-start",
+                "hintergrundzoomen",
+                "taskleiste erscheint",
+                "taskleistenanimation"
+            ],
+            "keywords_pt": [
+                "complementos",
+                "entrada da área de trabalho",
+                "zoom do papel de parede",
+                "barra de tarefas aparece",
+                "animação da barra de tarefas"
+            ],
+            "keywords_it": [
+                "componenti aggiuntivi",
+                "ingresso del desktop",
+                "zoom dello sfondo",
+                "barra delle applicazioni appare",
+                "animazione barra delle applicazioni"
+            ]
+        },
+        {
+            "id": "addons/desktop#animated-wallpaper",
+            "label": "Animated Wallpaper",
+            "label_fr": "Fond d'écran animé",
+            "label_es": "Fondo de pantalla animado",
+            "label_de": "Animierter Hintergrund",
+            "label_pt": "Papel de parede animado",
+            "label_it": "Sfondo animato",
+            "label_uk": "Анімовані шпалери",
+            "keywords": [
+                "add-ons",
+                "animated wallpaper",
+                "live wallpaper",
+                "video wallpaper",
+                "motion background",
+                "dark theme",
+                "light theme"
+            ],
+            "keywords_fr": [
+                "modules complémentaires",
+                "fond d'écran animé",
+                "papier peint animé",
+                "arrière-plan animé",
+                "thème sombre",
+                "thème clair"
+            ],
+            "keywords_es": [
+                "complementos",
+                "fondo de pantalla animado",
+                "fondo animado",
+                "fondo de vídeo",
+                "tema oscuro",
+                "tema claro"
+            ],
+            "keywords_de": [
+                "erweiterungen",
+                "animierter hintergrund",
+                "bewegter hintergrund",
+                "video-hintergrund",
+                "dunkles design",
+                "helles design"
+            ],
+            "keywords_pt": [
+                "complementos",
+                "papel de parede animado",
+                "fundo animado",
+                "fundo de vídeo",
+                "tema escuro",
+                "tema claro"
+            ],
+            "keywords_it": [
+                "componenti aggiuntivi",
+                "sfondo animato",
+                "sfondo animato 3d",
+                "sfondo video",
+                "tema scuro",
+                "tema chiaro"
+            ]
+        }
+    ]
+}

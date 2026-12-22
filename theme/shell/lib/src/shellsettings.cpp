@@ -81,6 +81,9 @@ constexpr Key Table[] = {
     {"Notifications", "ToastSeconds", Kind::Int, "5", "1,300"},
     {"Notifications", "LockBadges", Kind::Bool, "true"},
     {"Sound", "VolumeChime", Kind::Bool, "true"},
+    {"Addons", "DesktopIconOutline", Kind::Bool, "true"},
+    {"Addons", "DesktopEntryAnimations", Kind::Bool, "true"},
+    {"Addons", "AnimatedWallpaper", Kind::Bool, "false"},
     {"Search", "Recent", Kind::Strings, ""},
 };
 
@@ -266,6 +269,8 @@ void ShellSettings::notifyGroup(const QString &group)
         Q_EMIT notificationsChanged();
     } else if (group == u"Sound"_s) {
         Q_EMIT soundChanged();
+    } else if (group == u"Addons"_s) {
+        Q_EMIT addonsChanged();
     } else if (group == u"Search"_s) {
         Q_EMIT searchChanged();
     } else if (group == u"JumpLists"_s) {
@@ -276,7 +281,7 @@ void ShellSettings::notifyGroup(const QString &group)
 void ShellSettings::reload()
 {
     m_config->reparseConfiguration();
-    for (const char *g : {"Appearance", "Taskbar", "Tray", "Start", "Clock", "Focus", "QuickSettings", "Notifications", "Sound", "Search", "JumpLists"})
+    for (const char *g : {"Appearance", "Taskbar", "Tray", "Start", "Clock", "Focus", "QuickSettings", "Notifications", "Sound", "Addons", "Search", "JumpLists"})
         notifyGroup(QString::fromLatin1(g));
 }
 
@@ -381,6 +386,9 @@ RIFT_STRING(clockUse24h, "Clock", "Use24h")
 RIFT_LIST(quickSettingsTiles, "QuickSettings", "Tiles")
 RIFT_BOOL(lockBadges, "Notifications", "LockBadges")
 RIFT_BOOL(volumeChime, "Sound", "VolumeChime")
+RIFT_BOOL(desktopIconOutline, "Addons", "DesktopIconOutline")
+RIFT_BOOL(desktopEntryAnimations, "Addons", "DesktopEntryAnimations")
+RIFT_BOOL(animatedWallpaper, "Addons", "AnimatedWallpaper")
 
 #undef RIFT_STRING
 #undef RIFT_BOOL

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "appearance.h"
 
+#include "addons.h"
 #include "performance.h"
+#include "wallpaper.h"
 
 #include <KConfigGroup>
 #include <KSharedConfig>
@@ -163,11 +165,75 @@ QString AppearanceSettings::currentTheme() const
     return globals()->group(QStringLiteral("KDE")).readEntry("LookAndFeelPackage", night);
 }
 
-QString AppearanceSettings::mode() const
+QString AppearanceSettings::modeFromGlobals()
 {
     const KSharedConfigPtr g = globals();
     return modeOf(g->group(QStringLiteral("General")).readEntry("ColorScheme", QStringLiteral("RiftNight")),
                   g->group(QStringLiteral("Colors:Window")).readEntry("BackgroundNormal", QColor()));
+}
+
+QString AppearanceSettings::mode() const
+{
+    return modeFromGlobals();
+}
+
+QUrl AppearanceSettings::themeImage(const QString &mode)
+{
+    if (mode == QLatin1String("light"))
+        return QUrl(QStringLiteral("file:///usr/share/wallpapers/Rift-Lumen/"));
+    if (mode == QLatin1String("dark"))
+        return QUrl(QStringLiteral("file:///usr/share/wallpapers/Rift/"));
+    return {};
+}
+
+QUrl AppearanceSettings::motionSource(const QString &mode)
+{
+    if (mode == QLatin1String("light"))
+        return QUrl(QStringLiteral("file:///usr/share/rift/wallpapers/motion/rift-light.webm"));
+    if (mode == QLatin1String("dark"))
+        return QUrl(QStringLiteral("file:///usr/share/rift/wallpapers/motion/rift-dark.webm"));
+    return {};
+}
+
+QUrl AppearanceSettings::motionStill(const QString &mode)
+{
+    if (mode == QLatin1String("light"))
+        return QUrl(QStringLiteral("file:///usr/share/rift/wallpapers/motion/rift-light.jpg"));
+    if (mode == QLatin1String("dark"))
+        return QUrl(QStringLiteral("file:///usr/share/rift/wallpapers/motion/rift-dark.jpg"));
+    return {};
+}
+
+QString AppearanceSettings::themeWallpaperScript(const QString &mode, bool animated)
+{
+    if (mode != QLatin1String("light") && mode != QLatin1String("dark"))
+        return {};
+    if (animated) {
+        // cover every screen; the plugin shows the still picture while motion
+        // is reduced and rests while the desktop is covered
+        return BackgroundSettings::animatedScript(motionSource(mode), motionStill(mode), true, true);
+    }
+    return BackgroundSettings::pictureScript(themeImage(mode), BackgroundSettings::fillModeNumber(QStringLiteral("fill")));
+}
+
+void AppearanceSettings::applyThemeWallpaper(const QString &mode)
+{
+    const QString script = themeWallpaperScript(mode, AddonsSettings::animatedWallpaperEnabled());
+    if (script.isEmpty())
+        return;
+    QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.kde.plasmashell"),
+                                                       QStringLiteral("/PlasmaShell"),
+                                                       QStringLiteral("org.kde.PlasmaShell"),
+                                                       QStringLiteral("evaluateScript"));
+    call << script;
+    QDBusConnection::sessionBus().asyncCall(call);
+}
+
+void AppearanceSettings::reapplyThemeWallpaper()
+{
+    const QString mode = modeFromGlobals();
+    if (!mode.isEmpty())
+        applyThemeWallpaper(mode);
 }
 
 QColor AppearanceSettings::accentOf(const KConfigGroup &general, const KConfigGroup &selection)
@@ -263,32 +329,16 @@ bool AppearanceSettings::setMode(const QString &mode)
 
 void AppearanceSettings::applyWallpaper(const QString &id)
 {
-    // The theme owns its wallpaper: Dark is the supplied wallpaper-dark-mode.webp
-    // (Rift) and Light the supplied wallpaper-light-mode.webp (Rift-Lumen), on
-    // every desktop. plasma-apply-lookandfeel writes kdeglobals/kdedefaults but
-    // does not tell a running Plasma shell to switch the desktop picture.
-    QString image;
+    // The theme owns its wallpaper: Dark is the supplied wallpaper-dark-mode.png
+    // (Rift) and Light the supplied wallpaper-light-mode.png (Rift-Lumen), on
+    // every desktop; with the Animated Wallpaper add-on on it is the matching
+    // Rift motion file instead. plasma-apply-lookandfeel writes
+    // kdeglobals/kdedefaults but does not tell a running Plasma shell to switch
+    // the desktop picture.
     if (id == day)
-        image = QStringLiteral("file:///usr/share/wallpapers/Rift-Lumen/");
+        applyThemeWallpaper(QStringLiteral("light"));
     else if (id == night)
-        image = QStringLiteral("file:///usr/share/wallpapers/Rift/");
-    else
-        return;
-    const QString script = QStringLiteral(
-        "const all = desktops();\n"
-        "for (let i = 0; i < all.length; ++i) {\n"
-        "    const d = all[i];\n"
-        "    d.wallpaperPlugin = \"org.kde.image\";\n"
-        "    d.currentConfigGroup = [\"Wallpaper\", \"org.kde.image\", \"General\"];\n"
-        "    d.writeConfig(\"Image\", \"%1\");\n"
-        "    d.writeConfig(\"FillMode\", 2);\n"
-        "}\n").arg(image);
-    QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.kde.plasmashell"),
-                                                       QStringLiteral("/PlasmaShell"),
-                                                       QStringLiteral("org.kde.PlasmaShell"),
-                                                       QStringLiteral("evaluateScript"));
-    call << script;
-    QDBusConnection::sessionBus().asyncCall(call);
+        applyThemeWallpaper(QStringLiteral("dark"));
 }
 
 void AppearanceSettings::syncGtk()

@@ -2,6 +2,8 @@
 # Raye Shade is the Cybersecurity Edition of Raye Linux, built as add-ons
 # on the official Raye Linux 3.0 base. Lines starting with # are comments.
 # raye-security-audit is pulled in by raye-security.
+# raye-security-tools is the separable optional-install/repair helper.
 raye-security
+raye-security-tools
 raye-security-defaults
 raye-security-branding

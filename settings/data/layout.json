@@ -22,6 +22,9 @@
             "target": "apps"
         },
         {
+            "target": "addons"
+        },
+        {
             "target": "accounts"
         },
         {
@@ -1351,6 +1354,49 @@
                     "summary_uk": "Додаткові пакети, які можна додати або вилучити",
                     "type": "qml",
                     "component": "pages/apps/FeaturesPage.qml"
+                }
+            ]
+        },
+        {
+            "id": "addons",
+            "icon": "org.rift.settings-addons",
+            "icon_fallback": "preferences-desktop",
+            "name": "Add-ons",
+            "name_fr": "Modules complémentaires",
+            "name_es": "Complementos",
+            "name_de": "Erweiterungen",
+            "name_pt": "Complementos",
+            "name_it": "Componenti aggiuntivi",
+            "name_uk": "Додатки",
+            "summary": "Built-in desktop add-ons",
+            "summary_fr": "Modules de bureau intégrés",
+            "summary_es": "Complementos de escritorio integrados",
+            "summary_de": "Integrierte Desktop-Erweiterungen",
+            "summary_pt": "Complementos de área de trabalho integrados",
+            "summary_it": "Componenti aggiuntivi desktop integrati",
+            "summary_uk": "Вбудовані додатки для робочого столу",
+            "landing": "pages/addons/AddonsPage.qml",
+            "pages": [
+                {
+                    "id": "addons/desktop",
+                    "icon": "org.rift.settings-addons",
+                    "icon_fallback": "preferences-desktop",
+                    "name": "Desktop add-ons",
+                    "name_fr": "Modules complémentaires du bureau",
+                    "name_es": "Complementos de escritorio",
+                    "name_de": "Desktop-Erweiterungen",
+                    "name_pt": "Complementos da área de trabalho",
+                    "name_it": "Componenti aggiuntivi del desktop",
+                    "name_uk": "Додатки для робочого столу",
+                    "summary": "Manage built-in desktop add-ons",
+                    "summary_fr": "Gérer les modules complémentaires de bureau intégrés",
+                    "summary_es": "Administra los complementos de escritorio integrados",
+                    "summary_de": "Integrierte Desktop-Erweiterungen verwalten",
+                    "summary_pt": "Gerencie os complementos de área de trabalho integrados",
+                    "summary_it": "Gestisci i componenti aggiuntivi desktop integrati",
+                    "summary_uk": "Керування вбудованими додатками для робочого столу",
+                    "type": "qml",
+                    "component": "pages/addons/AddonsPage.qml"
                 }
             ]
         },

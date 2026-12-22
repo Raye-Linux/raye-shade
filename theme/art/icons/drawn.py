@@ -2,12 +2,12 @@
 #
 #   art/icons/drawn/<theme>/<context>/<size>/<name>.svg
 #
-# lib.py copies these files into icons/ as they are. A Raye Shade-Dark file is
-# optional at each size; where there is none, Raye Shade-Dark links to Raye Shade.
+# lib.py copies these files into icons/ as they are. A Rift-Dark file is
+# optional at each size; where there is none, Rift-Dark links to Rift.
 #
 # Editors save more than the drawing. Before committing a new export, run
 #
-#   python3 art/icons/drawn.py art/icons/drawn/Raye Shade/places/48/folder.svg ...
+#   python3 art/icons/drawn.py art/icons/drawn/Rift/places/48/folder.svg ...
 #
 # which removes the editor's metadata and scripts, and copies each linked
 # gradient's stops and settings into the gradient that links to it, so no
@@ -55,7 +55,7 @@ def _size_dir(n: int) -> str:
 
 
 def drawing(theme: str, ctx: str, name: str):
-    """n -> Drawn, or None at a size that has no file (Raye Shade-Dark then links)."""
+    """n -> Drawn, or None at a size that has no file (Rift-Dark then links)."""
     def draw(n: int):
         p = os.path.join(ROOT, theme, ctx, _size_dir(n), name + ".svg")
         return Drawn(p) if os.path.isfile(p) else None

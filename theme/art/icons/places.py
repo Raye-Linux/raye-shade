@@ -174,8 +174,8 @@ def phone(n: int) -> Svg:
 
 ICONS = IconSet(
     icons={
-        "places": {name: drawn.drawing("Raye Shade", "places", name)
-                   for name in drawn.names("Raye Shade", "places")},
+        "places": {name: drawn.drawing("Rift", "places", name)
+                   for name in drawn.names("Rift", "places")},
         "devices": {
             "computer": computer,
             "drive-harddisk": harddisk,
@@ -187,8 +187,8 @@ ICONS = IconSet(
             "phone": phone,
         },
     },
-    dark={"places": {name: drawn.drawing("Raye Shade-Dark", "places", name)
-                     for name in drawn.names("Raye Shade-Dark", "places")}},
+    dark={"places": {name: drawn.drawing("Rift-Dark", "places", name)
+                     for name in drawn.names("Rift-Dark", "places")}},
     aliases={
         "places": {
             "folder-home": "user-home",

@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import apps  # noqa: E402
 import lib  # noqa: E402
 
-THEMES = ("Raye Shade", "Raye Shade-Dark")
+THEMES = ("Rift", "Rift-Dark")
 REPO = lib.ROOT
 SRV = os.path.dirname(REPO)
 
@@ -73,7 +73,7 @@ def test_start_menu_categories_have_tiles(theme):
 
 def test_launchers_of_rift_repos_find_an_icon():
     """Icon= of the Raye Shade launchers that name a themed icon get a Raye Shade one."""
-    themed = names("Raye Shade", "apps") | names("Raye Shade", "categories") | names("Raye Shade", "places")
+    themed = names("Rift", "apps") | names("Rift", "categories") | names("Rift", "places")
     checked = 0
     for repo in ("settings", "store", "installer", "iso/packages/rift-base/release"):
         for p in glob.glob(os.path.join(SRV, repo, "**", "*.desktop"), recursive=True):

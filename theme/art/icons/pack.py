@@ -3,7 +3,7 @@
 
 The pack holds the 18 neutral app icons (black tile, light ink) that
 replace the tinted everyday apps at Raye Shade's original canvas proportions.
-This draws them at every size in Raye Shade and links Raye Shade-Dark to them, then
+This draws them at every size in Rift and links Rift-Dark to them, then
 draws the black-tile fallbacks for every remaining everyday app, the
 Raye Shade system apps and the menu categories the pack does not cover.
 
@@ -85,15 +85,15 @@ def scaled_pack_svg(icon: str, n: int = 512) -> str:
 
 
 def _write_icon(out: str, theme: str, ctx: str, sd: str, name: str, text: str) -> None:
-    if theme == "Raye Shade":
-        p = os.path.join(out, "Raye Shade", ctx, sd, name + ".svg")
+    if theme == "Rift":
+        p = os.path.join(out, "Rift", ctx, sd, name + ".svg")
         os.makedirs(os.path.dirname(p), exist_ok=True)
         if os.path.lexists(p):
             os.remove(p)
         with open(p, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
         return
-    p = os.path.join(out, "Raye Shade-Dark", ctx, sd, name + ".svg")
+    p = os.path.join(out, "Rift-Dark", ctx, sd, name + ".svg")
     os.makedirs(os.path.dirname(p), exist_ok=True)
     keep_regular = os.path.lexists(p) and not os.path.islink(p)
     if os.path.lexists(p):
@@ -104,16 +104,16 @@ def _write_icon(out: str, theme: str, ctx: str, sd: str, name: str, text: str) -
         with open(p, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
     else:
-        os.symlink(f"../../../Raye Shade/{ctx}/{sd}/{name}.svg", p)
+        os.symlink(f"../../../Rift/{ctx}/{sd}/{name}.svg", p)
 
 
 def apply(out: str = OUT) -> dict[str, int]:
-    """Overlay the pack and the black-tile fallbacks on out/Raye Shade[-Dark]."""
+    """Overlay the pack and the black-tile fallbacks on out/Rift[-Dark]."""
     pack_count = 0
     for icon, names in PACK_MAP.items():
         for sd in SIZES:
             text = scaled_pack_svg(icon, PX[sd])
-            for theme in ("Raye Shade", "Raye Shade-Dark"):
+            for theme in ("Rift", "Rift-Dark"):
                 for name in names:
                     _write_icon(out, theme, "apps", sd, name, text)
                     pack_count += 1
@@ -194,7 +194,7 @@ def apply(out: str = OUT) -> dict[str, int]:
             for sd in SIZES:
                 text = make(PX[sd]).text()
                 for t in dict.fromkeys(targets):
-                    for theme in ("Raye Shade", "Raye Shade-Dark"):
+                    for theme in ("Rift", "Rift-Dark"):
                         _write_icon(out, theme, ctx, sd, t, text)
                         black_count += 1
     finally:

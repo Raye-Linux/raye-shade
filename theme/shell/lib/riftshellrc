@@ -94,3 +94,12 @@ Recent=
 
 [JumpLists]
 # <desktop id>=pinned file URLs, written by the shell
+
+[Addons]
+# Built-in desktop add-ons, included in every normal installation.
+# Blue rounded-square outline on the grid cell a dragged icon lands in
+DesktopIconOutline=true
+# Wallpaper fade/zoom and taskbar reveal when the desktop appears
+DesktopEntryAnimations=true
+# The Rift animation matching the light or dark theme as the wallpaper
+AnimatedWallpaper=false

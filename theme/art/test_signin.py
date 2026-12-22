@@ -29,6 +29,21 @@ def test_blurred_wallpaper_carries_the_sign_in_tint():
             assert abs(got - w) <= 3
 
 
+def test_blurred_wallpaper_crops_to_cover_instead_of_stretching():
+    from PIL import Image
+    # A 2.5:1 picture: green in the middle, red bands that a centre 16:9
+    # crop removes. Stretching would leave the red bands visible.
+    src = Image.new("RGB", (1000, 400), (0, 255, 0))
+    red = Image.new("RGB", (140, 400), (255, 0, 0))
+    src.paste(red, (0, 0))
+    src.paste(red, (860, 0))
+    img = signin.blurred_wallpaper(src, 640)
+    assert img.size == (640, 360)
+    for x in (4, 40, 320, 600, 636):
+        r, g, b = img.getpixel((x, 180))
+        assert g > r + 40 and g > b + 40, (x, (r, g, b))
+
+
 def test_dither_is_small_and_fixed():
     a = signin.dither((300, 20))
     b = signin.dither((300, 20))

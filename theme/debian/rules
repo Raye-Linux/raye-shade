@@ -109,6 +109,7 @@ ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
 	sh signin/tests/run-tests.sh
 	sh session/polkit/tests/run-tests.sh
 	sh session/tests/test-first-login.sh
+	sh session/tests/test-preload.sh
 	sh wallpaper-animated/tests/run-tests.sh
 	sh debian/check-stock-names
 	set -e; for t in $(TREES); do \

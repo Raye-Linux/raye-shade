@@ -10,8 +10,9 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
-PKG_NAMES = ["raye-security", "raye-security-audit",
+PKG_NAMES = ["raye-security", "raye-security-audit", "raye-security-tools",
              "raye-security-defaults", "raye-security-branding"]
+STANDALONE_PACKAGES = {"raye-security-audit", "raye-security-tools"}
 OLD_BRAND = "Rif" + "tOS"
 OLD_SLUG = "rif" + "tos"
 OLD_OS_NAME = "Raye " + "Linux Security"
@@ -25,8 +26,8 @@ def test_overlay_package_list_matches_add_on_packages():
     lines = [line.strip() for line in
              (REPO / "config/packages/raye-security.list").read_text().splitlines()
              if line.strip() and not line.strip().startswith("#")]
-    assert lines == ["raye-security", "raye-security-defaults",
-                     "raye-security-branding"]
+    assert lines == ["raye-security", "raye-security-tools",
+                     "raye-security-defaults", "raye-security-branding"]
     metapackage = REPO / "packages/raye-security/debian/control"
     if metapackage.is_file():
         text = metapackage.read_text()
@@ -45,7 +46,7 @@ def test_overlay_package_list_matches_add_on_packages():
             control = (pkg_dir / "debian" / "control").read_text()
             assert not re.search(r"raye-(?:release|base)\s*[\(=<>]", control), pkg
             assert "Breaks:" not in control and "Conflicts:" not in control, pkg
-            if pkg != "raye-security-audit":
+            if pkg not in STANDALONE_PACKAGES:
                 deps = re.search(r"^Depends: (.*?)(?:\n\S|\Z)",
                                  control, re.M | re.S).group(1)
                 assert re.search(r"(^|,|\s)raye-release(\s*,|\s|$)", deps), pkg

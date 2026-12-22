@@ -22,9 +22,12 @@ Item {
         Registry.power = null
         const conf = { Source: Qt.resolvedUrl(file), Still: "", FillMode: 2,
                        PauseCovered: true, PauseOnBattery: true, MaxFps: 30 }
-        for (const k in extra) conf[k] = extra[k]
-        loader.setSource("../org.rift.animated/contents/ui/main.qml",
-                         { configuration: conf, releaseAfter: releaseAfter || 30000 })
+        const props = { releaseAfter: releaseAfter || 30000 }
+        for (const k in extra)
+            if (k === "reducedMotionOverride") props[k] = extra[k]
+            else conf[k] = extra[k]
+        props.configuration = conf
+        loader.setSource("../org.rift.animated/contents/ui/main.qml", props)
         return loader.item
     }
 
@@ -45,6 +48,8 @@ Item {
             verify(Rest.shouldRest({ visible: true, onBattery: true, pauseOnBattery: true }))
             verify(!Rest.shouldRest({ visible: true, onBattery: true, pauseOnBattery: false }))
             verify(Rest.shouldRest({ visible: false }))
+            verify(Rest.shouldRest({ visible: true, reducedMotion: true }))
+            verify(!Rest.shouldRest({ visible: true, reducedMotion: false }))
         }
         function test_fast_gif_skips_frames_at_the_cap() {
             // 50 fps drawn at 25: two frames a tick
@@ -146,6 +151,47 @@ Item {
             wait(500)
             verify(!w.released)
             verify(String(w.playerSource) !== "")
+        }
+    }
+
+    TestCase {
+        name: "ReducedMotion"
+        when: windowShown
+        // reduced motion shows the still and never loads the moving file;
+        // turning it off again starts the animation, turning it on stops it
+        function test_video_shows_the_still_without_loading_it() {
+            const w = top.load("../motion/rift-strata.webm",
+                               { Still: Qt.resolvedUrl("../motion/rift-strata.jpg"),
+                                 reducedMotionOverride: true }, 400)
+            verify(w.reducedMotion)
+            verify(!w.moving)
+            compare(String(w.playerSource), "")
+            tryVerify(() => w.stillShown, 2000)
+            w.reducedMotionOverride = false
+            tryVerify(() => w.moving, 8000)
+            verify(String(w.playerSource) !== "")
+            w.reducedMotionOverride = true
+            tryVerify(() => !w.moving, 2000)
+            compare(String(w.playerSource), "")
+            verify(w.stillShown)
+        }
+        function test_gif_does_not_load_with_reduced_motion() {
+            const w = top.load("data/fast.gif",
+                               { Still: Qt.resolvedUrl("../motion/rift-strata.jpg"),
+                                 reducedMotionOverride: true }, 400)
+            verify(!w.moving)
+            compare(String(w.gifSource), "")
+            verify(w.stillShown)
+            w.reducedMotionOverride = false
+            tryVerify(() => w.moving, 4000)
+        }
+        // a file without a still picture still stays still: the video is
+        // paused, never played
+        function test_without_a_still_it_never_moves() {
+            const w = top.load("../motion/rift-strata.webm", { reducedMotionOverride: true })
+            verify(!w.moving)
+            wait(800)
+            verify(!w.moving)
         }
     }
 

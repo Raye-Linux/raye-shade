@@ -109,6 +109,28 @@ private Q_SLOTS:
         QCOMPARE(s.startTileColumns(), u"auto"_s);
     }
 
+    // Add-ons: the icon outline and entry animations default to on, the
+    // moving wallpaper to off (safe and predictable); the shell reads the
+    // same words Settings writes and invalid values fall back to the default.
+    void addonsDefaults()
+    {
+        ShellSettings d(config());
+        QVERIFY(d.desktopIconOutline());
+        QVERIFY(d.desktopEntryAnimations());
+        QVERIFY(!d.animatedWallpaper());
+        ShellSettings on(config("[Addons]\nAnimatedWallpaper=true\n"));
+        QVERIFY(on.animatedWallpaper());
+        QVERIFY(on.desktopIconOutline());
+        ShellSettings off(config("[Addons]\nDesktopIconOutline=false\nDesktopEntryAnimations=false\nAnimatedWallpaper=false\n"));
+        QVERIFY(!off.desktopIconOutline());
+        QVERIFY(!off.desktopEntryAnimations());
+        QVERIFY(!off.animatedWallpaper());
+        ShellSettings odd(config("[Addons]\nDesktopIconOutline=maybe\nDesktopEntryAnimations=\nAnimatedWallpaper=maybe\n"));
+        QVERIFY(odd.desktopIconOutline());
+        QVERIFY(odd.desktopEntryAnimations());
+        QVERIFY(!odd.animatedWallpaper());
+    }
+
     // The Windows 10 look keeps the taskbar on the left, but the person's
     // own alignment stays in the file for when they go back to 11
     void windows10Look()

@@ -2,6 +2,7 @@
 // Personalization: the shell scripts that set the background, what the
 // desktop shows today, the wallpaper and theme lists, the accent
 // colours, and what the switches write; in folders of the test's own.
+#include "addons.h"
 #include "appearance.h"
 #include "wallpaper.h"
 
@@ -105,7 +106,7 @@ private Q_SLOTS:
     {
         QDir(m_config).removeRecursively();
         QDir().mkpath(m_config);
-        for (const char *name : {"kdeglobals", "kwinrc", "riftrc", "rift-settingsrc"})
+        for (const char *name : {"kdeglobals", "kwinrc", "riftrc", "rift-settingsrc", "riftshellrc"})
             KSharedConfig::openConfig(QString::fromLatin1(name))->reparseConfiguration();
     }
 
@@ -206,12 +207,52 @@ private Q_SLOTS:
     {
         const QStringList log = runScript(BackgroundSettings::animatedScript(QUrl::fromLocalFile(QStringLiteral("/v/sea.webm")),
                                                                              QUrl::fromLocalFile(QStringLiteral("/v/sea.jpg")), true, false), 2);
-        QCOMPARE(log.size(), 10);
+        QCOMPARE(log.size(), 12);
         QCOMPARE(log.at(0), QStringLiteral("0 plugin org.rift.animated"));
         QCOMPARE(log.at(1), QStringLiteral("0 Wallpaper/org.rift.animated/General Source=\"file:///v/sea.webm\""));
-        QCOMPARE(log.at(3), QStringLiteral("0 Wallpaper/org.rift.animated/General PauseCovered=true"));
-        QCOMPARE(log.at(4), QStringLiteral("0 Wallpaper/org.rift.animated/General PauseOnBattery=false"));
-        QCOMPARE(log.at(5), QStringLiteral("1 plugin org.rift.animated"));
+        QCOMPARE(log.at(2), QStringLiteral("0 Wallpaper/org.rift.animated/General Still=\"file:///v/sea.jpg\""));
+        // the moving wallpaper always fills the screen without stretching
+        QCOMPARE(log.at(3), QStringLiteral("0 Wallpaper/org.rift.animated/General FillMode=2"));
+        QCOMPARE(log.at(4), QStringLiteral("0 Wallpaper/org.rift.animated/General PauseCovered=true"));
+        QCOMPARE(log.at(5), QStringLiteral("0 Wallpaper/org.rift.animated/General PauseOnBattery=false"));
+        QCOMPARE(log.at(6), QStringLiteral("1 plugin org.rift.animated"));
+    }
+
+    void themeWallpaperFollowsModeAndAddon()
+    {
+        // add-on off: the supplied static picture for the mode, covering the screen
+        QCOMPARE(runScript(AppearanceSettings::themeWallpaperScript(QStringLiteral("dark"), false), 1),
+                 (QStringList{QStringLiteral("0 plugin org.kde.image"),
+                              QStringLiteral("0 Wallpaper/org.kde.image/General Image=\"file:///usr/share/wallpapers/Rift/\""),
+                              QStringLiteral("0 Wallpaper/org.kde.image/General FillMode=2")}));
+        QCOMPARE(runScript(AppearanceSettings::themeWallpaperScript(QStringLiteral("light"), false), 1),
+                 (QStringList{QStringLiteral("0 plugin org.kde.image"),
+                              QStringLiteral("0 Wallpaper/org.kde.image/General Image=\"file:///usr/share/wallpapers/Rift-Lumen/\""),
+                              QStringLiteral("0 Wallpaper/org.kde.image/General FillMode=2")}));
+        // add-on on: the matching Rift animation, with its still for reduced motion
+        QCOMPARE(runScript(AppearanceSettings::themeWallpaperScript(QStringLiteral("dark"), true), 1),
+                 (QStringList{QStringLiteral("0 plugin org.rift.animated"),
+                              QStringLiteral("0 Wallpaper/org.rift.animated/General Source=\"file:///usr/share/rift/wallpapers/motion/rift-dark.webm\""),
+                              QStringLiteral("0 Wallpaper/org.rift.animated/General Still=\"file:///usr/share/rift/wallpapers/motion/rift-dark.jpg\""),
+                              QStringLiteral("0 Wallpaper/org.rift.animated/General FillMode=2"),
+                              QStringLiteral("0 Wallpaper/org.rift.animated/General PauseCovered=true"),
+                              QStringLiteral("0 Wallpaper/org.rift.animated/General PauseOnBattery=true")}));
+        QCOMPARE(runScript(AppearanceSettings::themeWallpaperScript(QStringLiteral("light"), true), 1),
+                 (QStringList{QStringLiteral("0 plugin org.rift.animated"),
+                              QStringLiteral("0 Wallpaper/org.rift.animated/General Source=\"file:///usr/share/rift/wallpapers/motion/rift-light.webm\""),
+                              QStringLiteral("0 Wallpaper/org.rift.animated/General Still=\"file:///usr/share/rift/wallpapers/motion/rift-light.jpg\""),
+                              QStringLiteral("0 Wallpaper/org.rift.animated/General FillMode=2"),
+                              QStringLiteral("0 Wallpaper/org.rift.animated/General PauseCovered=true"),
+                              QStringLiteral("0 Wallpaper/org.rift.animated/General PauseOnBattery=true")}));
+        QVERIFY(AppearanceSettings::themeWallpaperScript(QStringLiteral("other"), true).isEmpty());
+        QCOMPARE(runScript(AppearanceSettings::themeWallpaperScript(QStringLiteral("other"), true), 1), QStringList());
+
+        // the switch itself: off unless the user turned it on; invalid is off
+        QVERIFY(!AddonsSettings::animatedWallpaperEnabled());
+        writeFile(m_config + QLatin1String("/riftshellrc"), "[Addons]\nAnimatedWallpaper=true\n");
+        QVERIFY(AddonsSettings::animatedWallpaperEnabled());
+        writeFile(m_config + QLatin1String("/riftshellrc"), "[Addons]\nAnimatedWallpaper=maybe\n");
+        QVERIFY(!AddonsSettings::animatedWallpaperEnabled());
     }
 
     void readAnimated()
@@ -367,6 +408,7 @@ private Q_SLOTS:
         writeFile(m_config + QLatin1String("/kdeglobals"), "[General]\nColorScheme=RiftDay\n");
         AppearanceSettings a;
         QCOMPARE(a.mode(), QStringLiteral("light"));
+        QCOMPARE(AppearanceSettings::modeFromGlobals(), QStringLiteral("light"));
         QCOMPARE(a.currentTheme(), QStringLiteral("org.rift.night.desktop"));
         // without the tool nothing is applied, and nothing breaks
         QVERIFY(!a.applyTheme(QStringLiteral("org.rift.day.desktop")));

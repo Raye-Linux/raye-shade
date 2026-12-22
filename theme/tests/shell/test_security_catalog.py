@@ -88,7 +88,7 @@ def desktop_entry(path):
 def test_catalog_is_the_whole_pack():
     data = catalog()
     assert data["catalog_version"] == "1.0"
-    assert data["os_target"] == "Rift OS 2.0"
+    assert data["os_target"] == "Raye Shade"
     tools = data["tools"]
     assert data["tool_count"] == 42 == len(tools)
     assert [t["id"] for t in tools] == list(TOOL_IDS)
@@ -176,7 +176,7 @@ def test_enabled_tools_have_verified_local_launchers():
         assert exe not in all_commands, path.name
 
 
-def test_catalog_page_keeps_the_notice_and_never_offers_installs():
+def test_catalog_page_keeps_the_notice_and_truthful_actions():
     text = VIEW.read_text(encoding="utf-8")
     for message in (
         "Authorized use only",
@@ -196,8 +196,83 @@ def test_catalog_page_keeps_the_notice_and_never_offers_installs():
     assert "if (tool && tool.available === true && tool.launcherId !== \"\" && view.backend)" in text
     assert "view.backend.launch(tool.launcherId)" in text
     assert "setTimeout" not in text and "Timer" not in text and "Process" not in text
-    for word in ("download", "install"):
-        assert not re.search(rf'i18nd\("rift_shell_start", "[^"]*{word}', text, re.I), word
+    # optional install/repair/uninstall actions are offered only through the
+    # live helper, and only for what the helper reports as possible
+    assert "securityOpenAction" in text
+    assert "securityInstallAction" in text and "securityRepairAction" in text
+    assert "securityUninstallAction" in text
+    assert "row.live && row.record.can_install === true" in text
+    assert "row.modelData.installable === true" in text
+    assert "row.live && row.record.can_uninstall === true" in text
+    assert "view.liveTools.install(toolId)" in text
+    assert "view.liveTools.repair(toolId)" in text
+    assert "view.liveTools.uninstall(toolId)" in text
+    assert "if (!view.liveAvailable || view.liveTools.busy === true)" in text
+    for word in ("requires-hardware-driver-service", "installed-but-failing",
+                 "unsupported", "absent", "installed"):
+        assert f'record.state === "{word}"' in text, word
+
+
+def test_archive_package_map_is_verified_and_consistent_with_the_helper():
+    packages = json.loads((CATALOG.parent / "packages.json").read_text(encoding="utf-8"))
+    assert packages["schema"] == 1
+    entries = packages["tools"]
+    assert list(entries) == list(TOOL_IDS)
+    installable = [tid for tid, e in entries.items() if e["installable"]]
+    assert installable == list(ENABLED_IDS)
+    for tid, entry in entries.items():
+        if tid in ENABLED_IDS:
+            assert entry["package"] in entry["packages"], tid
+            assert entry["packages"], tid
+            assert "Ubuntu 26.04" in entry["source"], tid
+            if tid == "nikto":
+                assert "multiverse" in entry["source"]
+        else:
+            assert entry == {
+                "installable": False, "package": "", "packages": [],
+                "source": "", "note": entry["note"],
+            }, tid
+            assert "no automatic install" in entry["note"], tid
+
+    # The QML library must carry the same package facts.
+    records = {r["id"]: r for r in js_array("tools")}
+    for tid, entry in entries.items():
+        got = records[tid]
+        assert got["installable"] is entry["installable"], tid
+        assert got["package"] == entry["package"], tid
+        assert got["packages"] == entry["packages"], tid
+        assert got["installSource"] == entry["source"], tid
+        assert got["note"] == entry["note"], tid
+
+    # The add-on helper's own table is the source of truth for installs.
+    import importlib.machinery
+    import importlib.util
+    script = ROOT.parent / "packages" / "raye-security-tools" / "raye-security-tools"
+    loader = importlib.machinery.SourceFileLoader("raye_security_tools_catalog", str(script))
+    spec = importlib.util.spec_from_loader(loader.name, loader)
+    helper = importlib.util.module_from_spec(spec)
+    loader.exec_module(helper)
+    by_id = {t["id"]: t for t in helper.TOOLS}
+    assert list(by_id) == list(TOOL_IDS)
+    for tid, entry in entries.items():
+        tool = by_id[tid]
+        assert entry["installable"] is bool(tool.get("pkgs")), tid
+        assert entry["packages"] == list(tool.get("pkgs") or []), tid
+        if entry["installable"]:
+            assert entry["package"] == (tool.get("primary") or tool["pkgs"][0]), tid
+
+
+def test_catalog_page_wires_the_live_helper_and_falls_back_safely():
+    text = VIEW.read_text(encoding="utf-8")
+    # liveTools defaults to the org.rift.shell SecurityTools singleton but
+    # can be replaced by tests; without a helper the page stays on catalog data.
+    assert 'property var liveTools: (typeof SecurityTools !== "undefined") ? SecurityTools : null' in text
+    assert "view.liveTools.available === true" in text
+    assert "Included in this ISO" in text and "Not included in this ISO" in text
+    assert "if (record === null || record.state === \"installed\")" in text
+    # No target, command or process: opening a tool passes only a launcher id.
+    assert "view.backend.launch(tool.launcherId)" in text
+    assert "ToolError" not in text
 
 
 def test_probe_checks_a_root_before_enabling(tmp_path):

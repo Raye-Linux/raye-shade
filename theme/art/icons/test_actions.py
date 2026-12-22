@@ -13,7 +13,7 @@ import pytest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lib  # noqa: E402
 
-THEMES = ("Raye Shade", "Raye Shade-Dark")
+THEMES = ("Rift", "Rift-Dark")
 
 # the buttons people meet first: toolbars of Files, Text Editor, Terminal,
 # Screen Capture, Photos, and the common dialogs
@@ -69,15 +69,15 @@ def test_actions_follow_the_colour_scheme(theme):
 
 
 def test_dark_and_light_have_their_own_ink():
-    light = open(path("Raye Shade", "22", "edit-copy"), encoding="utf-8").read()
-    dark = open(path("Raye Shade-Dark", "22", "edit-copy"), encoding="utf-8").read()
+    light = open(path("Rift", "22", "edit-copy"), encoding="utf-8").read()
+    dark = open(path("Rift-Dark", "22", "edit-copy"), encoding="utf-8").read()
     assert light != dark
 
 
 def test_no_two_actions_are_the_same_drawing():
     """A copy-paste drawing shows the wrong picture on a button."""
     seen = {}
-    folder = os.path.join(lib.OUT, "Raye Shade", "actions", "22")
+    folder = os.path.join(lib.OUT, "Rift", "actions", "22")
     for fn in sorted(os.listdir(folder)):
         p = os.path.join(folder, fn)
         if os.path.islink(p):

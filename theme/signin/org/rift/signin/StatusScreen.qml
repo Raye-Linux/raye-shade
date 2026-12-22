@@ -23,7 +23,13 @@ Item {
     property string mode: "welcome"
     property int progress: -1
     property bool showBackdrop: true
+    // the login splash's way into the desktop: the backdrop settles from a
+    // little closer in (see Backdrop.reveal)
+    property bool revealBackdrop: false
     property alias picture: backdrop.source
+    // the shared blurred backdrop has loaded (or failed): the welcome frame
+    // can be shown complete
+    readonly property bool backdropReady: backdrop.ready
 
     readonly property bool minimumShown: !minimumTimer.running
     // the words on screen, for tests and screen readers
@@ -75,6 +81,7 @@ Item {
         anchors.fill: parent
         visible: screen.showBackdrop && screen._shownMode !== "firstSignIn"
         blurred: true
+        reveal: screen.revealBackdrop
     }
 
     // --- spinner and words ---------------------------------------------

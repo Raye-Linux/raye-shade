@@ -44,7 +44,8 @@ Raye Linux 3.0 ISO build workspace ($WS)
   $WS/local-repo           merged local apt repo: highest version per
                            (Package, Architecture); skip rift-release,
                            rift-archive-keyring and debug packages
-  $WS/overlay              four overlay debs + preseed
+  $WS/overlay              overlay debs + preseed (four in verified ISO;
+                           local tree adds raye-security-tools)
   $WS/kernel-debs          offline Raye kernel debs (KERNEL_DEBS)
 
 bootstrap-apt.sh
@@ -150,7 +151,8 @@ first-desktop service creates localized folders/Recycle Bin and runs first-run.
 - **Shell (`theme/shell/`)**: QML/C++ plugin `org.rift.shell` and plasmoids
   (`org.rift.start`, `org.rift.taskbar`, `org.rift.quicksettings`,
   `org.rift.clock`), quick links, search, security catalog JS
-  (`securitycatalog.js` generated from `tools.json`), window style/tabbox.
+  (`securitycatalog.js` generated from `tools.json` / `packages.json`), live
+  `SecurityTools` singleton (`securitytools.{h,cpp}`), window style/tabbox.
 - **Settings (`settings/`)**: Qt 6/Kirigami single-window settings app with
   QML pages and C++ backends (Qt resources compiled into the binary).
   `appearance.cpp` applies mode wallpaper explicitly to all Plasma desktops,
@@ -228,3 +230,29 @@ raye-security-branding 1.1 additionally ships exact source files at
   `configure_apt`, restoring local apt sources before a rerun of `finish`,
   avoiding the old destructive `assemble_repo.py`, and reinstalling
   same-version rebuilt packages.
+
+## 7. Source-only security add-on layer (2026-12-20)
+
+The source tree adds a separable security-tool helper without touching
+official Raye Linux base source. None of this is in the verified 2026-12-20
+official ISO.
+
+- **Isolation / extension points:** all changes are inside Raye Shade's own
+  tree — `packages/raye-security-tools/`, `theme/`, and the local overlay/image
+  build lists (`image/build-packages.sh`, `packaging/overlay/build.sh`,
+  `config/packages/raye-security.list`, `tests/test_overlay.py`). Official base
+  identity files, package manager configuration, boot chain and upstream code
+  are not patched.
+- **Declared compatibility:** official Raye Linux 3.0 (`ID=raye`,
+  `VERSION_ID=3.*`, `VERSION_CODENAME=resolute`; Ubuntu 26.04 archive).
+  `raye-security-tools` checks `/etc/os-release`; `inventory` stays usable and
+  read-only on other bases, and mutating actions refuse unless `--force` is
+  passed for testing. Package installs/removals go through distribution
+  `apt-get`; uninstall removes only generated wrapper files carrying the
+  helper's marker and never base packages.
+- **Security helper flow:** CLI `inventory`/`repair`/`install`/`uninstall`/
+  `verify` -> `SecurityTools` QML singleton (`theme/shell/lib/src/`)->
+  `SecurityView.qml` / `SecurityActionButton.qml`; catalog metadata lives in
+  `theme/shell/menus/security-catalog/packages.json` and compiles to
+  `securitycatalog.js` via `gen-security-catalog.py`. With no helper (or in
+  tests) the view falls back to static catalog status and offers no action.

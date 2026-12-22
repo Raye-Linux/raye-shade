@@ -2,10 +2,10 @@
 #
 # The Raye Shade icon themes, drawn from code:
 #
-#   icons/Raye Shade/index.theme            light theme (Raye Shade Day)
-#   icons/Raye Shade-Dark/index.theme       dark theme (Raye Shade Night)
-#   icons/Raye Shade/<context>/<size>/*.svg the drawings
-#   icons/Raye Shade-Dark/<context>/...     links to the Raye Shade files, unless a
+#   icons/Rift/index.theme            light theme (Raye Shade Day)
+#   icons/Rift-Dark/index.theme       dark theme (Raye Shade Night)
+#   icons/Rift/<context>/<size>/*.svg the drawings
+#   icons/Rift-Dark/<context>/...     links to the Rift files, unless a
 #                                     drawing has a dark version
 #
 #   python3 art/icons/lib.py
@@ -36,15 +36,15 @@ OUT = os.path.join(ROOT, "icons")
 # fixed sizes, and the scalable drawing used from 64 px up
 SIZES = (16, 22, 24, 32, 48)
 SCALABLE = 64
-MODULES = ("places", "mimetypes", "apps", "symbolic", "actions")
+MODULES = ("places", "mimetypes", "apps", "symbolic", "actions", "brand")
 
 THEMES = {
-    "Raye Shade": {
+    "Rift": {
         "name": "Raye Shade", "name_fr": "Raye Shade",
         "comment": "Raye Shade icons, light", "comment_fr": "Icônes de Raye Shade, claires",
         "inherits": "breeze,Papirus,hicolor",
     },
-    "Raye Shade-Dark": {
+    "Rift-Dark": {
         "name": "Raye Shade Dark", "name_fr": "Raye Shade sombre",
         "comment": "Raye Shade icons, dark", "comment_fr": "Icônes de Raye Shade, sombres",
         "inherits": "breeze-dark,Papirus-Dark,hicolor",
@@ -494,11 +494,11 @@ def index_theme(theme: str, dirs: list[str]) -> str:
 
 
 def write(out: str = OUT, pack: bool = True) -> dict[str, int]:
-    """Draws every set into out/Raye Shade and links or draws out/Raye Shade-Dark,
+    """Draws every set into out/Rift and links or draws out/Rift-Dark,
     then overlays the neutral icon pack and its black-tile fallbacks.
     Returns a count of files per context."""
     sets = load_sets()
-    light, dark = os.path.join(out, "Raye Shade"), os.path.join(out, "Raye Shade-Dark")
+    light, dark = os.path.join(out, "Rift"), os.path.join(out, "Rift-Dark")
     contexts = sorted({c for st in sets for c in st.icons})
     for theme_dir in (light, dark):
         for c in contexts:
@@ -523,7 +523,7 @@ def write(out: str = OUT, pack: bool = True) -> dict[str, int]:
                         with open(dpath, "w") as fh:
                             fh.write(dark_svg.text())
                     else:
-                        os.symlink(f"../../../Raye Shade/{ctx}/{sd}/{name}.svg", dpath)
+                        os.symlink(f"../../../Rift/{ctx}/{sd}/{name}.svg", dpath)
         for ctx, aliases in st.aliases.items():
             for sd in size_dirs():
                 for theme_dir in (light, dark):
@@ -531,7 +531,7 @@ def write(out: str = OUT, pack: bool = True) -> dict[str, int]:
                         tctx, tname = target.split("/") if "/" in target else (ctx, target)
                         rel = f"{tname}.svg" if tctx == ctx else f"../../{tctx}/{sd}/{tname}.svg"
                         os.symlink(rel, os.path.join(theme_dir, ctx, sd, alias + ".svg"))
-    for theme, theme_dir in (("Raye Shade", light), ("Raye Shade-Dark", dark)):
+    for theme, theme_dir in (("Rift", light), ("Rift-Dark", dark)):
         dirs = sorted(f"{c}/{sd}" for c in contexts for sd in size_dirs()
                       if os.path.isdir(os.path.join(theme_dir, c, sd)))
         with open(os.path.join(theme_dir, "index.theme"), "w") as fh:
@@ -539,6 +539,11 @@ def write(out: str = OUT, pack: bool = True) -> dict[str, int]:
     if pack:
         import pack as pack_mod
         pack_mod.apply(out)
+    art = os.path.dirname(HERE)
+    if art not in sys.path:
+        sys.path.insert(0, art)
+    import installer_icon
+    installer_icon.write(out)
     return counts
 
 

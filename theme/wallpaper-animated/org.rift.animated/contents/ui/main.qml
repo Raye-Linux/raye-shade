@@ -19,6 +19,15 @@ WallpaperItem {
     readonly property bool gif: Rest.isGif(source)
     readonly property int maxFps: root.configuration.MaxFps
     readonly property int fill: root.configuration.FillMode
+    readonly property bool hasStill: String(root.configuration.Still || "") !== ""
+
+    // KDE's animation speed (Kirigami Units): with reduced motion nothing
+    // moves and a video or GIF with a still picture is not even loaded.
+    // The tests set reducedMotionOverride instead.
+    readonly property QtObject systemMotion: createSystemMotion()
+    property bool reducedMotionOverride: false
+    readonly property bool reducedMotion: reducedMotionOverride || (systemMotion ? systemMotion.reduced : false)
+    readonly property bool holdingStill: reducedMotion && hasStill
 
     // what the tests look at
     readonly property bool moving: gif ? stepper.running : player.playbackState === MediaPlayer.PlayingState
@@ -46,8 +55,21 @@ WallpaperItem {
         covered: root.covered,
         pauseCovered: root.configuration.PauseCovered,
         onBattery: root.onBattery,
-        pauseOnBattery: root.configuration.PauseOnBattery
+        pauseOnBattery: root.configuration.PauseOnBattery,
+        reducedMotion: root.reducedMotion
     })
+
+    function createSystemMotion() {
+        try {
+            return Qt.createQmlObject(
+                "import QtQuick\nimport org.kde.kirigami as K\n"
+                + "QtObject { readonly property bool reduced: K.Units.longDuration <= 1 }",
+                root, "AnimatedMotion")
+        } catch (e) {
+            // no Kirigami here: motion stays on
+            return null
+        }
+    }
 
     P5Support.DataSource {
         id: power
@@ -115,9 +137,10 @@ WallpaperItem {
         fillMode: root.fill
         asynchronous: true
         sourceSize: Qt.size(root.width * Screen.devicePixelRatio, root.height * Screen.devicePixelRatio)
-        visible: root.released || (root.gif ? gifView.status !== AnimatedImage.Ready
-                                            : player.playbackState === MediaPlayer.StoppedState
-                                              || player.error !== MediaPlayer.NoError)
+        visible: root.released || root.holdingStill
+                 || (root.gif ? gifView.status !== AnimatedImage.Ready
+                              : player.playbackState === MediaPlayer.StoppedState
+                                || player.error !== MediaPlayer.NoError)
     }
     Image {
         id: lastFrame
@@ -129,7 +152,7 @@ WallpaperItem {
     // --- video ---
     MediaPlayer {
         id: player
-        source: root.gif || root.released ? "" : root.source
+        source: root.gif || root.released || root.holdingStill ? "" : root.source
         loops: MediaPlayer.Infinite
         videoOutput: video
         // no audioOutput: a wallpaper is silent
@@ -148,7 +171,7 @@ WallpaperItem {
         id: gifView
         anchors.fill: parent
         visible: root.gif && status === AnimatedImage.Ready
-        source: root.gif && !root.released ? root.source : ""
+        source: root.gif && !root.released && !root.holdingStill ? root.source : ""
         fillMode: root.fill
         cache: false
         playing: false

@@ -249,12 +249,11 @@ private Q_SLOTS:
         }
     }
 
-    // the launch screen: twelve cards, in the order of the categories,
-    // and Windows programs last
+    // the launch screen: a card per category and Windows programs last
     void shippedLayoutHasTheLaunchScreenTiles()
     {
         const Layout layout = shipped(QStringLiteral("en"));
-        QCOMPARE(layout.tiles.size(), 12);
+        QCOMPARE(layout.tiles.size(), 13);
         for (int i = 0; i < layout.categories.size(); ++i)
             QCOMPARE(layout.tiles.at(i).target, layout.categories.at(i).id);
         QCOMPARE(layout.tiles.last().target, QStringLiteral("gaming/windows-programs"));
@@ -377,16 +376,16 @@ private Q_SLOTS:
     }
 
     // every page of the launch screen is in the layout, and the
-    // categories are the twelve of the design
+    // categories are the ones of the design
     void shippedLayoutCoversTheDesign()
     {
         const Layout layout = shipped(QStringLiteral("en"));
         static const QStringList order = {QStringLiteral("system"),     QStringLiteral("devices"),
                                           QStringLiteral("network"),    QStringLiteral("personalization"),
-                                          QStringLiteral("apps"),       QStringLiteral("accounts"),
-                                          QStringLiteral("time"),       QStringLiteral("gaming"),
-                                          QStringLiteral("accessibility"), QStringLiteral("privacy"),
-                                          QStringLiteral("update")};
+                                          QStringLiteral("apps"),       QStringLiteral("addons"),
+                                          QStringLiteral("accounts"),   QStringLiteral("time"),
+                                          QStringLiteral("gaming"),     QStringLiteral("accessibility"),
+                                          QStringLiteral("privacy"),    QStringLiteral("update")};
         QStringList found;
         for (const Category &c : layout.categories)
             found.append(c.id);
