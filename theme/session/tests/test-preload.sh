@@ -6,8 +6,8 @@
 #  - it reads every shared visual component we ship a path for: the SDDM
 #    theme, the sign-in module and its pictures, the splash and logout
 #    screens, the Rift shell/desktop QML, both static wallpapers, the
-#    animated wallpaper plugin and both motion files, the eye, Kirigami
-#    and the Inter faces;
+#    animated wallpaper plugin and the supplied MP4 animations and stills,
+#    the eye, Kirigami and the Inter faces;
 #  - it reads nothing under an account's home or the fixture's /etc, and
 #    nothing outside the fixture root (no real host file);
 #  - it writes nothing.
@@ -64,10 +64,10 @@ for f in \
     usr/share/wallpapers/Rift/metadata.json \
     usr/share/plasma/wallpapers/org.rift.animated/contents/ui/main.qml \
     usr/share/plasma/wallpapers/org.rift.animated/metadata.json \
-    usr/share/rift/wallpapers/motion/rift-dark.webm \
-    usr/share/rift/wallpapers/motion/rift-light.webm \
-    usr/share/rift/wallpapers/motion/rift-dark.jpg \
-    usr/share/rift/wallpapers/motion/rift-light.jpg \
+    usr/share/rift/wallpapers/motion/sombre_rapide_4K.mp4 \
+    usr/share/rift/wallpapers/motion/clair_rapide_4K.mp4 \
+    usr/share/rift/wallpapers/motion/sombre_rapide_4K.jpg \
+    usr/share/rift/wallpapers/motion/clair_rapide_4K.jpg \
     usr/share/pixmaps/rift-eye.png \
     usr/lib/x86_64-linux-gnu/qt6/qml/org/kde/kirigami/qmldir \
     usr/share/fonts/opentype/inter/Inter-Regular.otf \
@@ -119,8 +119,10 @@ ok "warms the desktop theme" 'warmed usr/share/plasma/desktoptheme/rift/widgets/
 ok "warms the dark wallpaper" 'warmed usr/share/wallpapers/Rift/contents/images/1671x941.png'
 ok "warms the light wallpaper" 'warmed usr/share/wallpapers/Rift-Lumen/contents/images/1672x941.png'
 ok "warms the animated wallpaper plugin" 'warmed usr/share/plasma/wallpapers/org.rift.animated/contents/ui/main.qml'
-ok "warms the dark animation" 'warmed usr/share/rift/wallpapers/motion/rift-dark.webm'
-ok "warms the light still" 'warmed usr/share/rift/wallpapers/motion/rift-light.jpg'
+ok "warms the dark animation" 'warmed usr/share/rift/wallpapers/motion/sombre_rapide_4K.mp4'
+ok "warms the light animation" 'warmed usr/share/rift/wallpapers/motion/clair_rapide_4K.mp4'
+ok "warms the dark still" 'warmed usr/share/rift/wallpapers/motion/sombre_rapide_4K.jpg'
+ok "warms the light still" 'warmed usr/share/rift/wallpapers/motion/clair_rapide_4K.jpg'
 ok "warms the first-sign-in eye" 'warmed usr/share/pixmaps/rift-eye.png'
 ok "warms Kirigami Units" 'warmed usr/lib/x86_64-linux-gnu/qt6/qml/org/kde/kirigami/qmldir'
 ok "warms the Inter faces" 'warmed usr/share/fonts/opentype/inter/InterDisplay-SemiBold.otf'

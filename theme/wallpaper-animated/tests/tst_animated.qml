@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtTest
+import QtMultimedia
 import org.kde.plasma.plasmoid
 import "../org.rift.animated/contents/ui/rest.js" as Rest
 
@@ -151,6 +152,56 @@ Item {
             wait(500)
             verify(!w.released)
             verify(String(w.playerSource) !== "")
+        }
+    }
+
+    TestCase {
+        name: "ThemeVideos"
+        when: windowShown
+        // The supplied 4K Dark and Light MP4s: not just PlayingState, but
+        // decoded frames arriving continuously, the position moving, the loop
+        // wrapping without stopping, and the still never covering the video.
+        function waitForLoop(w, timeout) {
+            let wrapped = false
+            let last = w.playerPosition
+            const end = Date.now() + timeout
+            while (Date.now() < end && !wrapped) {
+                wait(100)
+                const pos = w.playerPosition
+                if (last > 4500 && pos < 1500)
+                    wrapped = true
+                last = pos
+            }
+            return wrapped
+        }
+        function checkVideo(file, still) {
+            const w = top.load(file, { Still: Qt.resolvedUrl(still) })
+            tryVerify(() => w.moving, 10000)
+            compare(w.playerLoops, MediaPlayer.Infinite)
+            compare(String(w.playerSource), String(Qt.resolvedUrl(file)))
+            tryVerify(() => w.framesDecoded > 8, 10000)
+            const startFrames = w.framesDecoded
+            const startPos = w.playerPosition
+            tryVerify(() => w.framesDecoded > startFrames + 15, 6000)
+            tryVerify(() => w.playerPosition !== startPos, 3000)
+            verify(w.videoVisible, "the video output is hidden")
+            verify(!w.stillShown, "the still picture covers the video")
+            verify(waitForLoop(w, 9000), "the video did not loop")
+            verify(w.moving)
+            verify(w.framesDecoded > startFrames + 90)
+            verify(!w.stillShown)
+            compare(w.playerError, MediaPlayer.NoError)
+            // reduced motion still gets the still and unloads the moving file
+            w.reducedMotionOverride = true
+            tryVerify(() => !w.moving, 3000)
+            compare(String(w.playerSource), "")
+            tryVerify(() => w.stillShown, 2000)
+        }
+        function test_dark_mp4_plays_moves_loops() {
+            checkVideo("../motion/sombre_rapide_4K.mp4", "../motion/sombre_rapide_4K.jpg")
+        }
+        function test_light_mp4_plays_moves_loops() {
+            checkVideo("../motion/clair_rapide_4K.mp4", "../motion/clair_rapide_4K.jpg")
         }
     }
 

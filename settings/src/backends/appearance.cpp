@@ -189,18 +189,18 @@ QUrl AppearanceSettings::themeImage(const QString &mode)
 QUrl AppearanceSettings::motionSource(const QString &mode)
 {
     if (mode == QLatin1String("light"))
-        return QUrl(QStringLiteral("file:///usr/share/rift/wallpapers/motion/rift-light.webm"));
+        return QUrl(QStringLiteral("file:///usr/share/rift/wallpapers/motion/clair_rapide_4K.mp4"));
     if (mode == QLatin1String("dark"))
-        return QUrl(QStringLiteral("file:///usr/share/rift/wallpapers/motion/rift-dark.webm"));
+        return QUrl(QStringLiteral("file:///usr/share/rift/wallpapers/motion/sombre_rapide_4K.mp4"));
     return {};
 }
 
 QUrl AppearanceSettings::motionStill(const QString &mode)
 {
     if (mode == QLatin1String("light"))
-        return QUrl(QStringLiteral("file:///usr/share/rift/wallpapers/motion/rift-light.jpg"));
+        return QUrl(QStringLiteral("file:///usr/share/rift/wallpapers/motion/clair_rapide_4K.jpg"));
     if (mode == QLatin1String("dark"))
-        return QUrl(QStringLiteral("file:///usr/share/rift/wallpapers/motion/rift-dark.jpg"));
+        return QUrl(QStringLiteral("file:///usr/share/rift/wallpapers/motion/sombre_rapide_4K.jpg"));
     return {};
 }
 
@@ -209,9 +209,11 @@ QString AppearanceSettings::themeWallpaperScript(const QString &mode, bool anima
     if (mode != QLatin1String("light") && mode != QLatin1String("dark"))
         return {};
     if (animated) {
-        // cover every screen; the plugin shows the still picture while motion
-        // is reduced and rests while the desktop is covered
-        return BackgroundSettings::animatedScript(motionSource(mode), motionStill(mode), true, true);
+        // Cover every screen. The plugin still rests while the desktop is
+        // hidden, reduced motion is on or a full-screen window covers it; the
+        // theme animation is not paused merely for battery or a maximized
+        // window, so it never looks frozen after selecting it.
+        return BackgroundSettings::animatedScript(motionSource(mode), motionStill(mode), false, false);
     }
     return BackgroundSettings::pictureScript(themeImage(mode), BackgroundSettings::fillModeNumber(QStringLiteral("fill")));
 }

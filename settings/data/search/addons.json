@@ -15,7 +15,8 @@
                 "desktop icon",
                 "placement grid",
                 "neutral grid",
-                "9x9 grid",
+                "3x3 grid",
+                "rounded grid",
                 "drag icon",
                 "grid guide"
             ],
@@ -24,7 +25,8 @@
                 "icône du bureau",
                 "grille de placement",
                 "grille neutre",
-                "grille 9x9",
+                "grille 3x3",
+                "grille arrondie",
                 "glisser une icône",
                 "repère de grille"
             ],
@@ -33,7 +35,8 @@
                 "icono del escritorio",
                 "cuadrícula de colocación",
                 "cuadrícula neutra",
-                "cuadrícula 9x9",
+                "cuadrícula 3x3",
+                "cuadrícula redondeada",
                 "arrastrar icono",
                 "guía de cuadrícula"
             ],
@@ -42,7 +45,8 @@
                 "desktop-symbol",
                 "platzierungsraster",
                 "neutrales raster",
-                "9x9-raster",
+                "3x3-raster",
+                "abgerundetes raster",
                 "symbol ziehen",
                 "rasterhilfe"
             ],
@@ -51,7 +55,8 @@
                 "ícone da área de trabalho",
                 "grade de posicionamento",
                 "grade neutra",
-                "grade 9x9",
+                "grade 3x3",
+                "grade arredondada",
                 "arrastar ícone",
                 "guia de grade"
             ],
@@ -60,7 +65,8 @@
                 "icona del desktop",
                 "griglia di posizionamento",
                 "griglia neutra",
-                "griglia 9x9",
+                "griglia 3x3",
+                "griglia arrotondata",
                 "trascinare icona",
                 "guida a griglia"
             ]

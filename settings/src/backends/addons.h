@@ -2,7 +2,7 @@
 // Add-ons: built-in desktop features included in every normal Raye Shade
 // installation. Each is an on/off switch in riftshellrc [Addons], which the
 // shell and the desktop follow live through KConfigWatcher:
-//   DesktopIconOutline      neutral 9 x 9 icon placement grid (default on)
+//   DesktopIconOutline      neutral 3 x 3 rounded icon placement grid (default on)
 //   DesktopEntryAnimations  wallpaper fade/zoom + taskbar reveal (default on)
 //   AnimatedWallpaper       theme-matched animated wallpaper (default off)
 #pragma once

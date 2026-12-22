@@ -81,6 +81,7 @@ def test_script_names_the_shared_visual_components():
                   "1672x941.png",
                   "/usr/share/plasma/wallpapers/org.rift.animated",
                   "/usr/share/rift/wallpapers/motion",
+                  "*.mp4",
                   "rift-eye.png",
                   "opentype/inter",
                   "InterDisplay"):
@@ -91,8 +92,8 @@ def test_script_names_the_shared_visual_components():
                 "lookandfeel/org.rift.night.desktop/contents/splash/Splash.qml",
                 "wallpaper/Rift/contents/images/1671x941.png",
                 "wallpaper/Rift-Lumen/contents/images/1672x941.png",
-                "wallpaper-animated/motion/rift-dark.webm",
-                "wallpaper-animated/motion/rift-light.webm",
+                "wallpaper-animated/motion/sombre_rapide_4K.mp4",
+                "wallpaper-animated/motion/clair_rapide_4K.mp4",
                 "assets/logo/rift-eye.png"):
         assert os.path.isfile(os.path.join(ROOT, rel)), rel
 

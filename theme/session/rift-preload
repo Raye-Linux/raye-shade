@@ -37,7 +37,7 @@ warm_dir() {
         find "$d" -maxdepth "$depth" -type f \( \
             -name '*.qml' -o -name '*.js' -o -name qmldir -o -name '*.json' \
             -o -name '*.svg' -o -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' \
-            -o -name '*.webp' -o -name '*.webm' -o -name '*.xml' \
+            -o -name '*.webp' -o -name '*.webm' -o -name '*.mp4' -o -name '*.xml' \
             -o -name '*.conf' -o -name '*.desktop' \) \
             -exec cat -- {} + >/dev/null 2>&1 || :
     done

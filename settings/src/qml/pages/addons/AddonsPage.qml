@@ -36,7 +36,7 @@ PageScaffold {
         iconName: "org.rift.settings-addons"
         iconFallback: "preferences-desktop"
         title: i18nc("@title", "Desktop icon placement grid")
-        description: i18nc("@info", "Show a subtle 9 × 9 neutral placement grid around the desktop grid cell where a dragged icon will be placed")
+        description: i18nc("@info", "Show a subtle 3 × 3 rounded neutral placement grid around the desktop grid cell where a dragged icon will be placed")
         checked: addons.desktopIconOutline
         onToggled: addons.desktopIconOutline = checked
     }
