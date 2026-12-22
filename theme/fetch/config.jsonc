@@ -1,9 +1,9 @@
 // fastfetch, the Rift way: the Rift logo next to the usual details.
 // The colours are the terminal's own palette, not fixed values: the logo
-// goes from dark gray (90) through gray (37) and bright white (97) to
-// gray (37), like its gray gradient; gray for the labels and bright white
-// for the title. Rift Night draws them light and Rift Day dark, so the
-// logo and the labels read well on both.
+// goes from silver (35) through white (37) and bright white (97) to
+// white (37), in four bands like its gray gradient; silver for the labels
+// and bright white for the title. Rift Night and Rift Day each map every
+// one to a shade that reads well on their background.
 // brightColor off: fastfetch would make every key bold and bright.
 //
 // The logo is a text file: "file" says so, so fastfetch never tries it as
@@ -19,11 +19,11 @@
     "logo": {
         "type": "file",
         "source": "/usr/share/rift/fetch/rift.txt",
-        "color": { "1": "90", "2": "37", "3": "97", "4": "37" },
+        "color": { "1": "35", "2": "37", "3": "97", "4": "37" },
         "padding": { "top": 1, "right": 3 }
     },
     "display": {
-        "color": { "keys": "37", "title": "1;97" },
+        "color": { "keys": "35", "title": "1;97" },
         "brightColor": false,
         "separator": "  "
     },

@@ -16,10 +16,11 @@ function covered(windows) {
     return false
 }
 
-// a full-screen window counts even with "rest when covered" off: that is a
-// game or a film, and the wallpaper under it is never seen
+// reduced motion: no moving wallpaper at all; a full-screen window counts
+// even with "rest when covered" off: that is a game or a film, and the
+// wallpaper under it is never seen
 function shouldRest(o) {
-    if (!o.visible)
+    if (!o.visible || o.reducedMotion)
         return true
     if (o.fullScreen)
         return true

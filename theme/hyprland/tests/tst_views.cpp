@@ -118,6 +118,27 @@ private Q_SLOTS:
         QVERIFY(b.value(QStringLiteral("source")).toUrl().isEmpty());
     }
 
+    void animatedFollowsItsStill()
+    {
+        const QString still = write(QStringLiteral("still.jpg"), "x");
+        const QString video = write(QStringLiteral("motion.webm"), "x");
+        const QString rc = write(QStringLiteral("animated"),
+            "[Containments][1]\nformfactor=0\nlastScreen=0\nwallpaperplugin=org.rift.animated\n\n"
+            "[Containments][1][Wallpaper][org.rift.animated][General]\nStill=file://" + still.toUtf8()
+            + "\nSource=file://" + video.toUtf8() + "\n");
+        const QVariantMap b = Views::readBackground(rc, 0, QSize(1920, 1080));
+        QCOMPARE(b.value(QStringLiteral("source")).toUrl(), QUrl::fromLocalFile(still));
+        // a video alone is not a picture, and a still that is gone is not one
+        const QString noStill = write(QStringLiteral("animated-no-still"),
+            "[Containments][1]\nformfactor=0\nlastScreen=0\nwallpaperplugin=org.rift.animated\n\n"
+            "[Containments][1][Wallpaper][org.rift.animated][General]\nSource=file:///a.mp4\n");
+        QVERIFY(Views::readBackground(noStill, 0, QSize(1920, 1080)).isEmpty());
+        const QString goneStill = write(QStringLiteral("animated-gone"),
+            "[Containments][1]\nformfactor=0\nlastScreen=0\nwallpaperplugin=org.rift.animated\n\n"
+            "[Containments][1][Wallpaper][org.rift.animated][General]\nStill=file:///missing/still.jpg\n");
+        QVERIFY(Views::readBackground(goneStill, 0, QSize(1920, 1080)).isEmpty());
+    }
+
     void nothingToFollow()
     {
         // no file, another kind of wallpaper, a picture that is gone: the

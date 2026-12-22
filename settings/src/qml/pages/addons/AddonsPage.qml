@@ -1,0 +1,73 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Add-ons: the built-in desktop add-ons included in every Raye Shade
+// installation. Each switch writes riftshellrc [Addons], which the shell
+// and the desktop follow live; turning one off leaves its files installed.
+import QtQuick
+import QtQuick.Layouts
+import org.rift.settings
+
+PageScaffold {
+    id: page
+
+    crumbs: Router.route === "addons/desktop"
+        ? [{ text: i18nc("@title settings category", "Add-ons"), target: "addons" },
+           { text: i18nc("@title settings page", "Desktop add-ons") }]
+        : [{ text: i18nc("@title settings category", "Add-ons") }]
+
+    AddonsSettings { id: addons }
+
+    Text {
+        Layout.fillWidth: true
+        Layout.bottomMargin: Theme.s4
+        text: i18nc("@info", "Built-in desktop add-ons included in every Raye Shade installation. Turning one off hides it without uninstalling anything.")
+        font: Theme.body
+        color: Theme.textSecondary
+        wrapMode: Text.Wrap
+    }
+
+    SectionHeader {
+        text: i18nc("@title:group", "Desktop add-ons")
+        first: true
+    }
+
+    ToggleCard {
+        objectName: "desktopIconOutlineToggle"
+        searchId: "desktop-icon-outline"
+        iconName: "org.rift.settings-addons"
+        iconFallback: "preferences-desktop"
+        title: i18nc("@title", "Desktop icon placement outline")
+        description: i18nc("@info", "Show the blue rounded-square outline on the desktop grid cell where a dragged icon will be placed")
+        checked: addons.desktopIconOutline
+        onToggled: addons.desktopIconOutline = checked
+    }
+
+    ToggleCard {
+        objectName: "desktopEntryAnimationsToggle"
+        searchId: "desktop-entry-animations"
+        iconName: "org.rift.settings-addons"
+        iconFallback: "preferences-desktop"
+        title: i18nc("@title", "Desktop entry animations")
+        description: i18nc("@info", "Fade and gently zoom in the wallpaper when the desktop appears, then reveal the taskbar from the bottom edge")
+        checked: addons.desktopEntryAnimations
+        onToggled: addons.desktopEntryAnimations = checked
+    }
+
+    ToggleCard {
+        objectName: "animatedWallpaperToggle"
+        searchId: "animated-wallpaper"
+        iconName: "org.rift.settings-addons"
+        iconFallback: "preferences-desktop"
+        title: i18nc("@title", "Animated Wallpaper")
+        description: i18nc("@info", "Use the Rift animation that matches the light or dark theme as the desktop wallpaper; a still picture is shown when animations are reduced")
+        checked: addons.animatedWallpaper
+        onToggled: addons.animatedWallpaper = checked
+    }
+
+    Text {
+        Layout.fillWidth: true
+        text: i18nc("@info", "Animations follow the reduced-motion setting and stay off when animation effects are disabled.")
+        font: Theme.caption
+        color: Theme.textSecondary
+        wrapMode: Text.Wrap
+    }
+}

@@ -154,6 +154,7 @@ QString BackgroundSettings::animatedScript(const QUrl &source, const QUrl &still
     return forEveryDesktop(animatedPlugin,
                            QStringLiteral("    d.writeConfig(\"Source\", %1);\n"
                                           "    d.writeConfig(\"Still\", %2);\n"
+                                          "    d.writeConfig(\"FillMode\", 2);\n"
                                           "    d.writeConfig(\"PauseCovered\", %3);\n"
                                           "    d.writeConfig(\"PauseOnBattery\", %4);\n")
                                .arg(quoted(source.toString()), quoted(still.toString()), flag(pauseCovered), flag(pauseOnBattery)));

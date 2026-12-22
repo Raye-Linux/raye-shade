@@ -128,9 +128,12 @@ QVariantMap Views::readBackground(const QString &appletsrc, int screen, const QS
                                               : QColor(general.readEntry("Color", QString()).trimmed());
         return colour.isValid() ? QVariantMap{{QStringLiteral("color"), colour}} : QVariantMap();
     }
-    if (plugin != QLatin1String("org.kde.image"))
+    // the Hyprland wallpaper is a still picture: an animated wallpaper
+    // follows through its still, never through the video file
+    const bool animated = plugin == QLatin1String("org.rift.animated");
+    if (!animated && plugin != QLatin1String("org.kde.image"))
         return {};
-    const QString image = general.readEntry("Image");
+    const QString image = general.readEntry(animated ? "Still" : "Image");
     if (image.isEmpty())
         return {};
     const QString path = QUrl::fromUserInput(image, {}, QUrl::AssumeLocalFile).toLocalFile();

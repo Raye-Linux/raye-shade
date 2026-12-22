@@ -42,6 +42,11 @@ FocusScope {
     property alias mediaSlot: media.data
 
     readonly property bool hintVisible: hint.opacity > 0
+    // the lock picture has loaded (or failed): the view can be shown
+    readonly property bool backdropReady: backdrop.ready
+    // false while the sign-in screen is still being prepared: the lock view
+    // takes no input until its visuals are ready
+    property bool inputEnabled: true
 
     signal dismissRequested(string text)
     signal activity()
@@ -53,16 +58,24 @@ FocusScope {
     }
 
     function dismiss(text) {
-        if (!shown)
+        if (!shown || !inputEnabled)
             return
         poke()
         dismissRequested(text)
     }
 
-    enabled: shown
+    enabled: shown && inputEnabled
     // back on the lock view: the hint waits its delay again
     onShownChanged: {
         if (shown) {
+            hint.waiting = true
+            hintTimer.restart()
+        }
+    }
+    // shown when ready: the hint waits its delay from then, not from the
+    // moment the screen was still being prepared
+    onInputEnabledChanged: {
+        if (shown && inputEnabled) {
             hint.waiting = true
             hintTimer.restart()
         }

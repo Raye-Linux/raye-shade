@@ -5,8 +5,9 @@
 #   image/build-packages.sh [OPTIONS] PACKAGE...
 #   image/build-packages.sh all
 #
-#   PACKAGE   raye-security, raye-security-audit, raye-security-defaults or
-#             raye-security-branding; "all" builds every add-on package.
+#   PACKAGE   raye-security, raye-security-audit, raye-security-tools,
+#             raye-security-defaults or raye-security-branding; "all" builds
+#             every add-on package.
 #   --out DIR     output directory (default: $OUT_DIR or image/out)
 #   --cache DIR   build cache directory (default: $CACHE_DIR or OUT_DIR/cache)
 #   --force       rebuild selected packages even when the cache is current
@@ -28,7 +29,7 @@ set -eu
 
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 repo=$(CDPATH= cd -- "$here/.." && pwd)
-packages="raye-security raye-security-audit raye-security-defaults raye-security-branding"
+packages="raye-security raye-security-audit raye-security-tools raye-security-defaults raye-security-branding"
 
 out=${OUT_DIR:-"$here/out"}
 cache=${CACHE_DIR:-}

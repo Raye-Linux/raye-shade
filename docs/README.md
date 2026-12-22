@@ -26,3 +26,10 @@ The 3.0 ISO installed `raye-security-branding` 1.1 from
 `packaging/overlay/raye-security-branding` together with the three 1.0 security
 add-on packages from `packages/`. The earlier 1.0 add-on branding source in
 `packages/raye-security-branding` is preserved unchanged.
+
+## Security add-on work (source-only)
+
+Source-only security add-on work (`raye-security-tools` and live Start-menu
+security catalog state) is documented in [3.0/COMPONENTS.md](3.0/COMPONENTS.md),
+[3.0/ARCHITECTURE.md](3.0/ARCHITECTURE.md) §7 and [3.0/BUILD.md](3.0/BUILD.md).
+It is not part of the verified 2026-12-20 official ISO.

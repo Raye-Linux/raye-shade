@@ -16,6 +16,7 @@ and writes only the selected `.deb` files plus `SHA256SUMS`:
 ```sh
 image/build-packages.sh raye-security-branding
 image/build-packages.sh raye-security-audit
+image/build-packages.sh raye-security-tools
 image/build-packages.sh raye-security-defaults
 image/build-packages.sh raye-security
 image/build-packages.sh all
@@ -57,6 +58,11 @@ maintainers' publish/image workflow.
 - **Audit helper** (`raye-security-audit`): read-only local report, JSON or
   text, atomic mode-0600 output, secret redaction, optional on-demand
   scanners.
+- **Tools helper** (`raye-security-tools`, local add-on not in the verified
+  2026-12-20 ISO): Python 3 stdlib-only inventory/repair/optional install/
+  uninstall/verify helper for the 42-tool catalog; five truthful states, plans
+  by default, changes only with `--apply`; 17 unpackaged tools reported
+  `unsupported`; never bundles tools or modifies official base files.
 - **Defaults** (`raye-security-defaults`): reversible sysctl hardening,
   opportunistic DoT with empty `FallbackDNS=`, conservative local auditd
   rules with `raye-shade-*` keys, automatic rkhunter/chkrootkit cron

@@ -1,0 +1,23 @@
+# Warm the shared, non-sensitive visual components (sign-in module, splash,
+# Rift shell and desktop QML, wallpapers, theme motion files, fonts) into
+# the page cache before the sign-in screen is shown. It runs before the
+# display manager, reads only world-readable system files and never touches
+# an account's data, so authentication and its isolation stay untouched.
+[Unit]
+Description=Preload the Rift login and desktop visuals
+ConditionPathExists=/usr/libexec/rift-preload
+After=local-fs.target
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/rift-preload
+Nice=10
+TimeoutStartSec=15
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=display-manager.service

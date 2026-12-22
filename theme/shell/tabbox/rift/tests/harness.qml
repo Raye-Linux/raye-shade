@@ -37,7 +37,7 @@ Window {
 
     Image {
         anchors.fill: parent
-        source: Qt.resolvedUrl("../../../../wallpaper/Rift/contents/images/1670x942.webp")
+        source: Qt.resolvedUrl("../../../../wallpaper/Rift/contents/images/wallpaper-dark-mode.png")
         fillMode: Image.PreserveAspectCrop
     }
 

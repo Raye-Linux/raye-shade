@@ -14,7 +14,7 @@ target_compile_definitions(tst_start PRIVATE
 add_dependencies(tst_start riftshellplugin)
 add_test(NAME start-applet COMMAND tst_start)
 set_tests_properties(start-applet PROPERTIES TIMEOUT 120 ENVIRONMENT
-    "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;HOME=${CMAKE_CURRENT_BINARY_DIR}/home;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/home/.config;XDG_CACHE_HOME=${CMAKE_CURRENT_BINARY_DIR}/home/.cache")
+    "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;HOME=${CMAKE_CURRENT_BINARY_DIR}/home;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/home/.config;XDG_CACHE_HOME=${CMAKE_CURRENT_BINARY_DIR}/home/.cache;RAYE_SECURITY_TOOLS_BIN=${CMAKE_CURRENT_BINARY_DIR}/no-raye-security-tools")
 
 add_executable(start_harness harness.cpp)
 target_link_libraries(start_harness PRIVATE Qt6::Gui Qt6::Qml Qt6::Quick KF6::I18n KF6::I18nQml)

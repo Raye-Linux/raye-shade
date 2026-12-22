@@ -1,11 +1,17 @@
-// The cybersecurity tool catalog of Rift OS 2.0, in the Start menu: the
+// The cybersecurity tool catalog of Raye Shade, in the Start menu: the
 // authorized-use notice, a search field and category chips over the 42
 // tools of the pack. Catalog names, categories and descriptions are shown
-// verbatim from tools.json (never translated). Only tools whose executable
-// is confirmed in this image have a launcher; the rest say "Not included in
-// this ISO" and cannot be clicked. Nothing here runs on its own or takes a
-// target: a click on an included tool only opens its local launcher, with
-// no arguments.
+// verbatim from tools.json (never translated).
+//
+// Status comes from the raye-security-tools helper when it is installed
+// (org.rift.shell's SecurityTools): installed, absent, unsupported,
+// requires-hardware-driver-service or installed-but-failing, with only the
+// actions the helper can really perform. Without the helper the page falls
+// back to the static ISO status (included / not included); it never offers
+// an install for a tool without a verified archive package. Nothing here
+// runs on its own, takes a target or starts a service: Open only opens the
+// local launcher with no arguments, and Install/Repair/Uninstall call the
+// helper's privileged action which shows its own pkexec prompt.
 import QtQuick
 import QtQuick.Controls as QQC
 import QtQuick.Templates as T
@@ -20,11 +26,24 @@ FocusScope {
     id: view
 
     property var backend: null
+    // The live inventory bridge; tests may substitute a stand-in object
+    // with available/tools/busy/lastMessage and install/repair/uninstall.
+    property var liveTools: (typeof SecurityTools !== "undefined") ? SecurityTools : null
     property string query: ""
     property string category: ""
     readonly property var filtered: Catalog.filter(view.query, view.category)
     readonly property int resultCount: filtered.length
     readonly property var categoryChoices: [""].concat(Catalog.categories)
+    readonly property bool liveAvailable: view.liveTools !== null
+                                           && view.liveTools.available === true
+                                           && view.liveTools.tools !== undefined
+    readonly property string actionMessage: {
+        if (!view.liveAvailable)
+            return ""
+        if (view.liveTools.busy === true)
+            return i18nd("rift_shell_start", "Working…")
+        return view.liveTools.lastMessage || ""
+    }
 
     function reset() {
         query = ""
@@ -42,9 +61,59 @@ FocusScope {
         category = name
         list.positionViewAtBeginning()
     }
+    function refreshLive() {
+        if (view.liveTools && typeof view.liveTools.refresh === "function")
+            view.liveTools.refresh()
+    }
+    function recordFor(toolId) {
+        if (!view.liveAvailable)
+            return null
+        return view.liveTools.tools[toolId] || null
+    }
     function launch(tool) {
-        if (tool && tool.available === true && tool.launcherId !== "" && view.backend)
-            view.backend.launch(tool.launcherId)
+        if (tool && tool.available === true && tool.launcherId !== "" && view.backend) {
+            const record = view.recordFor(tool.id)
+            if (record === null || record.state === "installed")
+                view.backend.launch(tool.launcherId)
+        }
+    }
+    function perform(action, toolId) {
+        if (!view.liveAvailable || view.liveTools.busy === true)
+            return
+        if (action === "install")
+            view.liveTools.install(toolId)
+        else if (action === "repair")
+            view.liveTools.repair(toolId)
+        else if (action === "uninstall")
+            view.liveTools.uninstall(toolId)
+    }
+    function statusFor(row) {
+        const record = view.recordFor(row.modelData.id)
+        if (record !== null) {
+            if (record.state === "installed")
+                return i18nd("rift_shell_start", "Installed")
+            if (record.state === "absent")
+                return i18nd("rift_shell_start", "Not installed")
+            if (record.state === "unsupported")
+                return i18nd("rift_shell_start", "Unsupported")
+            if (record.state === "requires-hardware-driver-service")
+                return i18nd("rift_shell_start", "Requires hardware, driver or service")
+            if (record.state === "installed-but-failing")
+                return i18nd("rift_shell_start", "Installed but failing")
+        }
+        return row.modelData.available === true
+               ? i18nd("rift_shell_start", "Included in this ISO")
+               : i18nd("rift_shell_start", "Not included in this ISO")
+    }
+    function detailFor(row) {
+        const record = view.recordFor(row.modelData.id)
+        if (record !== null)
+            return record.detail || ""
+        if (row.modelData.available === true)
+            return ""
+        return row.modelData.installable === true
+               ? i18nd("rift_shell_start", "Available from the Ubuntu archive when the tools helper is installed.")
+               : (row.modelData.note || "")
     }
     onQueryChanged: {
         if (field.text !== query)
@@ -53,6 +122,8 @@ FocusScope {
     }
     onCategoryChanged: list.currentIndex = filtered.length > 0 ? 0 : -1
     onFilteredChanged: list.currentIndex = filtered.length > 0 ? 0 : -1
+    Component.onCompleted: view.refreshLive()
+    onVisibleChanged: if (visible) view.refreshLive()
 
     // Authorized-use notice, always above the list
     Rectangle {
@@ -180,11 +251,27 @@ FocusScope {
         }
     }
 
+    // Result of the last install/repair/uninstall action, from the helper.
+    Text {
+        id: actionMessage
+        objectName: "securityActionMessage"
+        anchors { left: parent.left; right: parent.right; top: chips.bottom; topMargin: 6 }
+        visible: view.actionMessage !== ""
+        height: visible ? implicitHeight : 0
+        text: view.actionMessage
+        font: Tokens.caption
+        color: ShellTokens.textSecondary
+        wrapMode: Text.Wrap
+        maximumLineCount: 2
+        elide: Text.ElideRight
+        textFormat: Text.PlainText
+    }
+
     // The tools, in catalog order
     ListView {
         id: list
         objectName: "securityToolList"
-        anchors { left: parent.left; right: parent.right; top: chips.bottom; topMargin: 8; bottom: parent.bottom }
+        anchors { left: parent.left; right: parent.right; top: actionMessage.visible ? actionMessage.bottom : chips.bottom; topMargin: 8; bottom: parent.bottom }
         clip: true
         model: view.filtered
         boundsBehavior: Flickable.StopAtBounds
@@ -219,25 +306,36 @@ FocusScope {
             id: row
             required property int index
             required property var modelData
-            readonly property bool available: modelData.available === true
-            readonly property string toolId: modelData.id
-            readonly property string launcherId: modelData.launcherId || ""
+            readonly property var record: view.recordFor(row.modelData.id)
+            readonly property bool live: row.record !== null
+            readonly property string liveState: row.live ? row.record.state : ""
+            readonly property bool openable: row.live
+                                             ? (row.liveState === "installed" && row.modelData.launcherId !== "")
+                                             : (row.modelData.available === true && row.modelData.launcherId !== "")
+            readonly property bool canInstall: row.live && row.record.can_install === true
+                                               && row.modelData.installable === true
+            readonly property bool canRepair: row.live && row.record.can_repair === true
+            readonly property bool canUninstall: row.live && row.record.can_uninstall === true
+            readonly property string statusText: view.statusFor(row)
+            readonly property string detailText: view.detailFor(row)
             objectName: "securityToolRow"
             width: ListView.view.width - 12
-            height: 84
-            enabled: available
-            hoverEnabled: available
+            height: 96
+            // A row is reachable only when it has a truthful action; an
+            // unsupported tool in the fallback or live catalog is inert.
+            enabled: row.openable || row.canInstall || row.canRepair || row.canUninstall
+            hoverEnabled: true
             focusPolicy: Qt.NoFocus
             Accessible.name: modelData.name
-            Accessible.description: modelData.description
-            onClicked: view.launch(modelData)
+            Accessible.description: row.statusText + (row.detailText !== "" ? " — " + row.detailText : "")
+            onClicked: if (row.openable) view.launch(row.modelData)
 
             background: Rectangle {
                 anchors.fill: parent
                 anchors.margins: 1
                 radius: Tokens.radiusControl
-                color: row.available && row.down ? ShellTokens.pressFill
-                     : row.available && row.hovered ? ShellTokens.hoverFill : "transparent"
+                color: row.down && row.openable ? ShellTokens.pressFill
+                     : row.hovered ? ShellTokens.hoverFill : "transparent"
                 FocusRing {
                     radius: Tokens.radiusControl
                     shown: list.activeFocus && list.currentIndex === row.index
@@ -253,7 +351,7 @@ FocusScope {
                     source: row.modelData.icon || "applications-other"
                     color: ShellTokens.text
                     isMask: true
-                    opacity: row.available ? 1 : 0.5
+                    opacity: row.openable || row.canInstall || row.canRepair || row.canUninstall ? 1 : 0.5
                 }
                 Column {
                     anchors { left: toolIcon.right; leftMargin: 12; right: statusArea.left; rightMargin: 10; top: parent.top; topMargin: 8 }
@@ -288,37 +386,66 @@ FocusScope {
                         textFormat: Text.PlainText
                     }
                 }
-                Column {
+                Item {
                     id: statusArea
-                    anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
-                    width: 156
-                    spacing: 4
-                    Text {
-                        objectName: "securityToolStatus"
-                        width: parent.width
-                        horizontalAlignment: Text.AlignRight
-                        wrapMode: Text.Wrap
-                        text: row.available ? i18nd("rift_shell_start", "Included in this ISO")
-                                             : i18nd("rift_shell_start", "Not included in this ISO")
-                        font: Tokens.caption
-                        color: ShellTokens.textSecondary
-                        textFormat: Text.PlainText
-                    }
-                    Rectangle {
-                        visible: row.available
-                        anchors.right: parent.right
-                        width: openLabel.implicitWidth + 20
-                        height: 24
-                        radius: Tokens.radiusControl
-                        color: ShellTokens.accent
+                    anchors { right: parent.right; rightMargin: 10; top: parent.top; topMargin: 8; bottom: parent.bottom; bottomMargin: 8 }
+                    width: 176
+                    Column {
+                        anchors { left: parent.left; right: parent.right; top: parent.top }
+                        spacing: 2
                         Text {
-                            id: openLabel
-                            objectName: "securityOpenAction"
-                            anchors.centerIn: parent
-                            text: i18nd("rift_shell_start", "Open")
+                            objectName: "securityToolStatus"
+                            width: parent.width
+                            horizontalAlignment: Text.AlignRight
+                            wrapMode: Text.Wrap
+                            text: row.statusText
                             font: Tokens.caption
-                            color: ShellTokens.textOnAccent
+                            color: ShellTokens.textSecondary
                             textFormat: Text.PlainText
+                        }
+                        Text {
+                            objectName: "securityToolDetail"
+                            visible: text !== ""
+                            width: parent.width
+                            horizontalAlignment: Text.AlignRight
+                            text: row.detailText
+                            font: Tokens.caption
+                            color: ShellTokens.textSecondary
+                            wrapMode: Text.Wrap
+                            maximumLineCount: 2
+                            elide: Text.ElideRight
+                            textFormat: Text.PlainText
+                            opacity: 0.85
+                        }
+                    }
+                    Row {
+                        anchors { right: parent.right; bottom: parent.bottom }
+                        spacing: 4
+                        SecurityActionButton {
+                            objectName: "securityOpenAction"
+                            visible: row.openable
+                            label: i18nd("rift_shell_start", "Open")
+                            primary: true
+                            onClicked: view.launch(row.modelData)
+                        }
+                        SecurityActionButton {
+                            objectName: "securityInstallAction"
+                            visible: row.canInstall
+                            label: i18nd("rift_shell_start", "Install")
+                            primary: true
+                            onClicked: view.perform("install", row.modelData.id)
+                        }
+                        SecurityActionButton {
+                            objectName: "securityRepairAction"
+                            visible: row.canRepair
+                            label: i18nd("rift_shell_start", "Repair")
+                            onClicked: view.perform("repair", row.modelData.id)
+                        }
+                        SecurityActionButton {
+                            objectName: "securityUninstallAction"
+                            visible: row.canUninstall
+                            label: i18nd("rift_shell_start", "Uninstall")
+                            onClicked: view.perform("uninstall", row.modelData.id)
                         }
                     }
                 }

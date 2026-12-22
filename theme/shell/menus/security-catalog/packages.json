@@ -1,0 +1,351 @@
+{
+    "schema": 1,
+    "archive": "Ubuntu 26.04 (resolute) archive",
+    "tools": {
+        "nmap": {
+            "installable": true,
+            "package": "nmap",
+            "packages": [
+                "nmap"
+            ],
+            "source": "Ubuntu 26.04 (resolute) archive package",
+            "note": ""
+        },
+        "netdiscover": {
+            "installable": true,
+            "package": "netdiscover",
+            "packages": [
+                "netdiscover"
+            ],
+            "source": "Ubuntu 26.04 (resolute) archive package",
+            "note": ""
+        },
+        "arp-scan": {
+            "installable": true,
+            "package": "arp-scan",
+            "packages": [
+                "arp-scan"
+            ],
+            "source": "Ubuntu 26.04 (resolute) archive package",
+            "note": ""
+        },
+        "theharvester": {
+            "installable": false,
+            "package": "",
+            "packages": [],
+            "source": "",
+            "note": "Not packaged in the Ubuntu 26.04 (resolute) archive; no automatic install is offered."
+        },
+        "recon-ng": {
+            "installable": true,
+            "package": "recon-ng",
+            "packages": [
+                "recon-ng"
+            ],
+            "source": "Ubuntu 26.04 (resolute) archive package",
+            "note": ""
+        },
+        "maltego": {
+            "installable": false,
+            "package": "",
+            "packages": [],
+            "source": "",
+            "note": "Vendor-distributed tool with its own licence; no automatic install is offered."
+        },
+        "owasp-zap": {
+            "installable": false,
+            "package": "",
+            "packages": [],
+            "source": "",
+            "note": "Not packaged in the Ubuntu 26.04 (resolute) archive; install ZAP from the official project if needed; no automatic install is offered."
+        },
+        "burp-suite": {
+            "installable": false,
+            "package": "",
+            "packages": [],
+            "source": "",
+            "note": "Vendor-distributed tool with its own licence; no automatic install is offered."
+        },
+        "nikto": {
+            "installable": true,
+            "package": "nikto",
+            "packages": [
+                "nikto"
+            ],
+            "source": "Ubuntu 26.04 (resolute) multiverse archive package",
+            "note": ""
+        },
+        "whatweb": {
+            "installable": true,
+            "package": "whatweb",
+            "packages": [
+                "whatweb"
+            ],
+            "source": "Ubuntu 26.04 (resolute) archive package",
+            "note": ""
+        },
+        "wireshark": {
+            "installable": true,
+            "package": "wireshark",
+            "packages": [
+                "wireshark"
+            ],
+            "source": "Ubuntu 26.04 (resolute) archive package",
+            "note": ""
+        },
+        "tcpdump": {
+            "installable": true,
+            "package": "tcpdump",
+            "packages": [
+                "tcpdump"
+            ],
+            "source": "Ubuntu 26.04 (resolute) archive package",
+            "note": ""
+        },
+        "tshark": {
+            "installable": true,
+            "package": "tshark",
+            "packages": [
+                "tshark"
+            ],
+            "source": "Ubuntu 26.04 (resolute) archive package",
+            "note": ""
+        },
+        "zeek": {
+            "installable": false,
+            "package": "",
+            "packages": [],
+            "source": "",
+            "note": "Not built for the Ubuntu 26.04 (resolute) archive; no automatic install is offered."
+        },
+        "kismet": {
+            "installable": false,
+            "package": "",
+            "packages": [],
+            "source": "",
+            "note": "Not packaged in the Ubuntu 26.04 (resolute) archive; no automatic install is offered."
+        },
+        "aircrack-ng": {
+            "installable": true,
+            "package": "aircrack-ng",
+            "packages": [
+                "aircrack-ng"
+            ],
+            "source": "Ubuntu 26.04 (resolute) archive package",
+            "note": ""
+        },
+        "john": {
+            "installable": true,
+            "package": "john",
+            "packages": [
+                "john"
+            ],
+            "source": "Ubuntu 26.04 (resolute) archive package",
+            "note": ""
+        },
+        "hashcat": {
+            "installable": true,
+            "package": "hashcat",
+            "packages": [
+                "hashcat"
+            ],
+            "source": "Ubuntu 26.04 (resolute) archive package",
+            "note": ""
+        },
+        "autopsy": {
+            "installable": true,
+            "package": "autopsy",
+            "packages": [
+                "autopsy"
+            ],
+            "source": "Ubuntu 26.04 (resolute) archive package",
+            "note": ""
+        },
+        "sleuthkit": {
+            "installable": true,
+            "package": "sleuthkit",
+            "packages": [
+                "sleuthkit"
+            ],
+            "source": "Ubuntu 26.04 (resolute) archive package",
+            "note": ""
+        },
+        "volatility3": {
+            "installable": false,
+            "package": "",
+            "packages": [],
+            "source": "",
+            "note": "Not packaged in the Ubuntu 26.04 (resolute) archive; no automatic install is offered."
+        },
+        "foremost": {
+            "installable": true,
+            "package": "foremost",
+            "packages": [
+                "foremost"
+            ],
+            "source": "Ubuntu 26.04 (resolute) archive package",
+            "note": ""
+        },
+        "ghidra": {
+            "installable": false,
+            "package": "",
+            "packages": [],
+            "source": "",
+            "note": "Not packaged in the Ubuntu 26.04 (resolute) archive and needs a JDK; no automatic install is offered."
+        },
+        "radare2": {
+            "installable": true,
+            "package": "radare2",
+            "packages": [
+                "radare2"
+            ],
+            "source": "Ubuntu 26.04 (resolute) archive package",
+            "note": ""
+        },
+        "cutter": {
+            "installable": false,
+            "package": "",
+            "packages": [],
+            "source": "",
+            "note": "Not packaged in the Ubuntu 26.04 (resolute) archive; no automatic install is offered."
+        },
+        "jadx": {
+            "installable": false,
+            "package": "",
+            "packages": [],
+            "source": "",
+            "note": "Not packaged in the Ubuntu 26.04 (resolute) archive; no automatic install is offered."
+        },
+        "yara": {
+            "installable": true,
+            "package": "yara",
+            "packages": [
+                "yara"
+            ],
+            "source": "Ubuntu 26.04 (resolute) archive package",
+            "note": ""
+        },
+        "capa": {
+            "installable": false,
+            "package": "",
+            "packages": [],
+            "source": "",
+            "note": "Not packaged in the Ubuntu 26.04 (resolute) archive; no automatic install is offered."
+        },
+        "floss": {
+            "installable": false,
+            "package": "",
+            "packages": [],
+            "source": "",
+            "note": "Not packaged in the Ubuntu 26.04 (resolute) archive; no automatic install is offered."
+        },
+        "greenbone": {
+            "installable": true,
+            "package": "gvm",
+            "packages": [
+                "gvm"
+            ],
+            "source": "Ubuntu 26.04 (resolute) archive package",
+            "note": ""
+        },
+        "nuclei": {
+            "installable": false,
+            "package": "",
+            "packages": [],
+            "source": "",
+            "note": "Not packaged in the Ubuntu 26.04 (resolute) archive; no automatic install is offered."
+        },
+        "aflpp": {
+            "installable": true,
+            "package": "afl++",
+            "packages": [
+                "afl++"
+            ],
+            "source": "Ubuntu 26.04 (resolute) archive package",
+            "note": ""
+        },
+        "libfuzzer": {
+            "installable": true,
+            "package": "clang",
+            "packages": [
+                "clang",
+                "libfuzzer-21-dev"
+            ],
+            "source": "Ubuntu 26.04 (resolute) archive package",
+            "note": ""
+        },
+        "bloodhound": {
+            "installable": false,
+            "package": "",
+            "packages": [],
+            "source": "",
+            "note": "Not packaged in the Ubuntu 26.04 (resolute) archive; no automatic install is offered."
+        },
+        "impacket": {
+            "installable": true,
+            "package": "python3-impacket",
+            "packages": [
+                "python3-impacket"
+            ],
+            "source": "Ubuntu 26.04 (resolute) archive package",
+            "note": ""
+        },
+        "dradis": {
+            "installable": false,
+            "package": "",
+            "packages": [],
+            "source": "",
+            "note": "Not packaged in the Ubuntu 26.04 (resolute) archive; no automatic install is offered."
+        },
+        "faraday": {
+            "installable": false,
+            "package": "",
+            "packages": [],
+            "source": "",
+            "note": "Not packaged in the Ubuntu 26.04 (resolute) archive; no automatic install is offered."
+        },
+        "cyberchef": {
+            "installable": false,
+            "package": "",
+            "packages": [],
+            "source": "",
+            "note": "Not packaged in the Ubuntu 26.04 (resolute) archive; no automatic install is offered."
+        },
+        "binwalk": {
+            "installable": true,
+            "package": "binwalk",
+            "packages": [
+                "binwalk"
+            ],
+            "source": "Ubuntu 26.04 (resolute) archive package",
+            "note": ""
+        },
+        "steghide": {
+            "installable": true,
+            "package": "steghide",
+            "packages": [
+                "steghide"
+            ],
+            "source": "Ubuntu 26.04 (resolute) archive package",
+            "note": ""
+        },
+        "netcat": {
+            "installable": true,
+            "package": "netcat-openbsd",
+            "packages": [
+                "netcat-openbsd"
+            ],
+            "source": "Ubuntu 26.04 (resolute) archive package",
+            "note": ""
+        },
+        "socat": {
+            "installable": true,
+            "package": "socat",
+            "packages": [
+                "socat"
+            ],
+            "source": "Ubuntu 26.04 (resolute) archive package",
+            "note": ""
+        }
+    }
+}

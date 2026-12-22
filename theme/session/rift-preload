@@ -1,0 +1,96 @@
+#!/bin/sh
+# Warm the shared, non-sensitive visual components of the sign-in screen,
+# the login splash and the Rift desktop into the page cache before the
+# sign-in screen is shown (run by rift-preload.service before the display
+# manager starts).
+#
+# Everything here is a world-readable file installed under /usr: the SDDM
+# theme, the shared sign-in module and its pictures, the splash and logout
+# screens, the Rift shell and desktop QML, the supplied wallpapers and
+# theme motion files, Kirigami's Units (the splash reads the motion setting
+# from it) and the Inter faces the sign-in screen and splash draw with.
+#
+# It never opens an account's home, account records or /etc: nothing here
+# may expose user data before authentication, and nothing is started as
+# the user. The files are only read into memory with `cat > /dev/null`;
+# nothing is written, nothing is printed, missing files are skipped, and
+# the script always exits 0 so a missing theme file can only leave startup
+# as slow as it was before. rift-preload.service also sets ProtectHome=yes
+# and ProtectSystem=strict as a second line of defence.
+#
+# RIFT_PRELOAD_ROOT is for the tests: it prefixes every path.
+root=${RIFT_PRELOAD_ROOT:-}
+
+warm() {
+    for f in "$@"; do
+        [ -f "$f" ] || continue
+        cat -- "$f" >/dev/null 2>&1 || :
+    done
+}
+
+# warm_dir DEPTH DIR...  read every visual file in the folders
+warm_dir() {
+    depth=$1
+    shift
+    for d in "$@"; do
+        [ -d "$d" ] || continue
+        find "$d" -maxdepth "$depth" -type f \( \
+            -name '*.qml' -o -name '*.js' -o -name qmldir -o -name '*.json' \
+            -o -name '*.svg' -o -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' \
+            -o -name '*.webp' -o -name '*.webm' -o -name '*.xml' \
+            -o -name '*.conf' -o -name '*.desktop' \) \
+            -exec cat -- {} + >/dev/null 2>&1 || :
+    done
+}
+
+# The sign-in theme itself: SDDM reads it as soon as the display manager
+# starts, before the greeter shows anything.
+warm_dir 1 "$root"/usr/share/sddm/themes/rift
+warm "$root"/usr/share/sddm/themes/rift/theme.conf \
+     "$root"/usr/share/sddm/themes/rift/metadata.desktop
+
+# The shared sign-in module and the Rift shell / token QML: the taskbar,
+# Start, the popups and the lock screen the desktop draws with.
+warm_dir 1 "$root"/usr/lib/*/qt6/qml/org/rift/signin
+warm_dir 5 "$root"/usr/lib/*/qt6/qml/org/rift/shell
+warm_dir 6 "$root"/usr/share/plasma/plasmoids/org.rift.*
+warm_dir 4 "$root"/usr/share/rift/shell
+warm_dir 2 "$root"/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen
+warm_dir 4 "$root"/usr/share/plasma/desktoptheme/rift
+
+# The splash and logout frames: the splash is the same StatusScreen as the
+# greeter's Welcome, so its module and pictures are already warm.
+lnf="$root"/usr/share/plasma/look-and-feel
+for mode in night day; do
+    warm_dir 3 "$lnf/org.rift.$mode.desktop/contents/splash" \
+                 "$lnf/org.rift.$mode.desktop/contents/logout"
+    warm "$lnf/org.rift.$mode.desktop/contents/defaults" \
+         "$lnf/org.rift.$mode.desktop/metadata.json"
+done
+
+# The sign-in pictures: the pre-blurred night wallpapers (software path),
+# the faces, the first-login marker and the corner-bar icons.
+warm_dir 1 "$root"/usr/share/rift/signin
+warm_dir 1 "$root"/usr/share/rift/signin/icons
+
+# The supplied static wallpapers, and the Animated Wallpaper plugin with
+# both theme animations and their still pictures.
+warm "$root"/usr/share/wallpapers/Rift/contents/images/wallpaper-dark-mode.png \
+     "$root"/usr/share/wallpapers/Rift-Lumen/contents/images/wallpaper-light-mode.png \
+     "$root"/usr/share/wallpapers/Rift/metadata.json \
+     "$root"/usr/share/wallpapers/Rift-Lumen/metadata.json
+warm_dir 4 "$root"/usr/share/plasma/wallpapers/org.rift.animated
+warm_dir 1 "$root"/usr/share/rift/wallpapers/motion
+
+# The eye on the first-sign-in frame, Kirigami's Units (the splash asks it
+# for the reduced-motion setting) and the Inter faces the sign-in clock
+# and the splash's words draw with.
+warm "$root"/usr/share/pixmaps/rift-eye.png
+warm_dir 3 "$root"/usr/lib/*/qt6/qml/org/kde/kirigami
+for family in Inter InterDisplay; do
+    for weight in Regular Medium SemiBold Bold; do
+        warm "$root/usr/share/fonts/opentype/inter/$family-$weight.otf"
+    done
+done
+
+exit 0

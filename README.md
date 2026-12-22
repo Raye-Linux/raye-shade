@@ -21,6 +21,7 @@ Raye Shade identity & security overlay
   raye-security-branding 1.1  identity marker + exact supplied logo/wallpaper
   raye-security 1.0           cybersecurity tool-set metapackage
   raye-security-audit 1.0     read-only local security report CLI
+  raye-security-tools 1.0     catalog inventory, repair and optional install helper
   raye-security-defaults 1.0  reversible hardening drop-ins
 
 RiftOS-derived desktop experience source (adapted and branded for Raye Shade)
@@ -85,8 +86,9 @@ and what was not re-verified from this tree alone are documented in
 ## Building and testing
 
 The 3.0 ISO is assembled from three inputs: the patched Raye ISO builder in
-`packaging/raye-iso`, the four overlay deb packages built from
-`packaging/overlay`, and a local repository of RiftOS/Raye Shade packages built
+`packaging/raye-iso`, the overlay deb packages built from `packaging/overlay`
+(four in the verified 2026-12-20 official ISO; five in the local tree, which
+adds `raye-security-tools`), and a local repository of RiftOS/Raye Shade packages built
 or collected from the source tree and from prebuilt RiftOS packages. See
 [`docs/3.0/BUILD.md`](docs/3.0/BUILD.md) and
 [`packaging/README.md`](packaging/README.md) for the exact procedure, workspace
@@ -95,7 +97,7 @@ layout and environment variables.
 Quick checks that work directly from this repository:
 
 ```sh
-# Build the four overlay packages (runs the three security package test suites)
+# Build the overlay packages (local tree: five; runs the four security test suites)
 packaging/overlay/build.sh --out /tmp/raye-shade-overlay
 
 # Earlier add-on package build (runs package tests)
@@ -105,10 +107,40 @@ image/build-packages.sh --out /tmp/raye-shade-addons all
 python3 -m pytest -q -p no:cacheprovider theme/tests theme/tokens
 python3 -m pytest -q -p no:cacheprovider installer/tests
 python3 -m pytest -q -p no:cacheprovider packages/raye-security-audit/tests packages/raye-security-defaults/tests
+python3 -m pytest -q -p no:cacheprovider packages/raye-security-tools/tests theme/tests/shell/test_security_catalog.py
+python3 theme/shell/menus/gen-security-catalog.py --check
 ```
 
 Known pre-existing test failures unrelated to 3.0 source publication are listed
 in [`docs/3.0/PUBLICATION.md`](docs/3.0/PUBLICATION.md).
+
+## Source-only security add-on work (2026-12-20)
+
+These additions are in the source tree on
+`feat/complete-raye-shade-3.0-source`: they are **not part of the verified
+2026-12-20 official ISO**. No official Raye Linux base source or identity file
+is modified.
+
+- **`raye-security-tools`** (`packages/raye-security-tools`, 1.0): Python 3
+  standard-library CLI for the 42-tool catalog. Reports five truthful states
+  (`installed`, `absent`, `unsupported`, `installed-but-failing`,
+  `requires-hardware-driver-service`), prints plans by default and changes the
+  system only with `--apply`; repairs Impacket wrappers, Aircrack-ng helpers,
+  Hashcat's OpenCL ICD and libFuzzer runtime, and keeps 17 unpackaged tools
+  `unsupported`. Compatible with official Raye Linux 3.0 (`ID=raye`,
+  `VERSION_ID=3.*`, `VERSION_CODENAME=resolute`); refuses mutation on other
+  bases unless `--force` is given for testing.
+- **Live Start-menu security state**: `SecurityTools` QML singleton
+  (`theme/shell/lib/src/securitytools.{h,cpp}`) reads the helper's inventory
+  and runs optional install/repair/uninstall actions; `SecurityView.qml` shows
+  the real state and falls back to the static catalog when the helper is absent.
+  `theme/shell/menus/security-catalog/packages.json` maps verified Ubuntu 26.04
+  packages and compiles into `securitycatalog.js` via `gen-security-catalog.py`.
+
+See [`docs/3.0/COMPONENTS.md`](docs/3.0/COMPONENTS.md),
+[`docs/3.0/ARCHITECTURE.md`](docs/3.0/ARCHITECTURE.md) §7 and
+[`docs/3.0/BUILD.md`](docs/3.0/BUILD.md) for local checks and the verification
+deferred to the Raye Linux developer VM.
 
 ## Earlier add-on packages (1.0, preserved)
 

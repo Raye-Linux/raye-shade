@@ -81,6 +81,10 @@ class ShellSettings : public QObject
 
     // [Sound] a short sound when the volume is changed from the shell
     Q_PROPERTY(bool volumeChime READ volumeChime NOTIFY soundChanged)
+    // [Addons] built-in desktop add-ons
+    Q_PROPERTY(bool desktopIconOutline READ desktopIconOutline NOTIFY addonsChanged)
+    Q_PROPERTY(bool desktopEntryAnimations READ desktopEntryAnimations NOTIFY addonsChanged)
+    Q_PROPERTY(bool animatedWallpaper READ animatedWallpaper NOTIFY addonsChanged)
     // [Search]
     Q_PROPERTY(QStringList searchRecent READ searchRecent NOTIFY searchChanged)
     // kwinrc [Wayland]: the on-screen keyboard is on (Settings > Text input)
@@ -157,6 +161,10 @@ public:
     bool lockBadges() const;
     bool volumeChime() const;
 
+    bool desktopIconOutline() const;
+    bool desktopEntryAnimations() const;
+    bool animatedWallpaper() const;
+
     QStringList searchRecent() const;
     // puts a search first in [Search] Recent (nothing when RecentSearches is off)
     Q_INVOKABLE void addRecentSearch(const QString &text);
@@ -194,6 +202,7 @@ Q_SIGNALS:
     void quickSettingsChanged();
     void notificationsChanged();
     void soundChanged();
+    void addonsChanged();
     void searchChanged();
     void jumpListsChanged();
     // any change, with the group and the keys the writer named

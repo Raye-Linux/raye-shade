@@ -39,6 +39,15 @@ Window {
     // how thick the surface is (a strip when hidden)
     readonly property int thickness: Logic.surfaceHeight(ShellTokens.taskbarHeight, hidden)
 
+    // Taskbar appearance: opacity plus a reveal across its thickness from the
+    // screen edge once the desktop starts. Window geometry, layer-shell anchors
+    // and the bar's y stay fixed, so the bottom edge stays on the screen edge
+    // and nothing slides the taskbar upward. Reduced motion shows it at once.
+    readonly property bool motionEnabled: ShellSettings.desktopEntryAnimations
+        && ShellTokens.durationNormal > 0 && ShellTokens.durationFast > 0 && ShellTokens.durationSlow > 0
+    property real appear: motionEnabled ? 0 : 1
+    readonly property int appearDelay: ShellTokens.durationSlow + ShellTokens.durationFaster
+
     width: vertical ? thickness : (screen ? screen.width : 1280)
     height: vertical ? (screen ? screen.height : 800) : thickness
     color: "transparent"
@@ -69,16 +78,53 @@ Window {
     // a short grace, so a pointer crossing the edge does not flicker the bar
     Timer { id: leave; interval: 500; onTriggered: panel.pointerOn = false }
 
+    // appear once the background reveal has settled; reduced motion starts at 1
+    Timer {
+        id: appearTimer
+        interval: panel.motionEnabled ? panel.appearDelay : 0
+        running: false
+        onTriggered: appearAnimation.restart()
+    }
+    NumberAnimation {
+        id: appearAnimation
+        target: panel
+        property: "appear"
+        to: 1
+        duration: panel.motionEnabled ? ShellTokens.durationNormal : 0
+        easing: Motion.entrance
+    }
+    Component.onCompleted: if (panel.motionEnabled) appearTimer.restart()
+    // turning the add-on off finishes any reveal at once in the final state
+    onMotionEnabledChanged: {
+        if (!panel.motionEnabled) {
+            appearTimer.stop()
+            appearAnimation.stop()
+            appear = 1
+        }
+    }
+
     // the bar itself keeps its full height; the window clips it when hidden
     Item {
         id: bar
+        objectName: "panelBar"
         width: panel.vertical ? ShellTokens.taskbarHeight : parent.width
         height: panel.vertical ? parent.height : ShellTokens.taskbarHeight
         // against the screen edge: the window clips the rest when hidden
         x: panel.edge === "right" ? parent.width - width : 0
         y: panel.edge === "bottom" ? parent.height - height : 0
-        opacity: panel.hidden ? 0.01 : 1
-        Behavior on opacity { NumberAnimation { duration: ShellTokens.durationFast } }
+        opacity: (panel.hidden ? 0.01 : 1) * panel.appear
+        Behavior on opacity {
+            enabled: panel.appear >= 1
+            NumberAnimation { duration: panel.motionEnabled ? ShellTokens.durationFast : 0 }
+        }
+        // thickness-axis reveal anchored on the screen edge: the bottom edge
+        // of a bottom bar never moves, there is no gap and no upward slide
+        transform: Scale {
+            origin.x: panel.edge === "right" ? bar.width : 0
+            origin.y: panel.edge === "bottom" ? bar.height : 0
+            xScale: panel.vertical ? 0.92 + 0.08 * panel.appear : 1
+            yScale: panel.vertical ? 1 : 0.92 + 0.08 * panel.appear
+        }
 
         // the acrylic: Hyprland blurs what is behind (layerrule rift-acrylic)
         Rectangle {

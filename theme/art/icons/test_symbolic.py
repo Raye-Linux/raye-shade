@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lib  # noqa: E402
 import symbolic  # noqa: E402
 
-THEMES = ("Raye Shade", "Raye Shade-Dark")
+THEMES = ("Rift", "Rift-Dark")
 SVG = "{http://www.w3.org/2000/svg}"
 
 # Names Plasma 6.6's network, volume, battery, Bluetooth and
@@ -96,7 +96,7 @@ def _drawn(theme: str):
                 yield sd, p
 
 
-@pytest.mark.parametrize("theme,mode", [("Raye Shade", "light"), ("Raye Shade-Dark", "dark")])
+@pytest.mark.parametrize("theme,mode", [("Rift", "light"), ("Rift-Dark", "dark")])
 def test_drawings_follow_the_colour_scheme(theme, mode):
     count = 0
     for sd, p in _drawn(theme):
@@ -121,8 +121,8 @@ def test_drawings_follow_the_colour_scheme(theme, mode):
 
 def test_light_and_dark_inks_differ():
     assert symbolic.INK["light"].lower() != symbolic.INK["dark"].lower()
-    light = open(os.path.join(status_dir("Raye Shade", "16"), "audio-volume-high.svg")).read()
-    dark = open(os.path.join(status_dir("Raye Shade-Dark", "16"), "audio-volume-high.svg")).read()
+    light = open(os.path.join(status_dir("Rift", "16"), "audio-volume-high.svg")).read()
+    dark = open(os.path.join(status_dir("Rift-Dark", "16"), "audio-volume-high.svg")).read()
     assert re.sub(r"<style.*?</style>", "", light) == re.sub(r"<style.*?</style>", "", dark)
     assert light != dark
 

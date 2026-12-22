@@ -90,6 +90,17 @@ and archive keyring remain authoritative.
 5. **Window resizing** — KDecoration `extTop = extSize` when unmaximized;
    top edge/corners, sides, bottom and corners all resize; 0 when maximized.
 
+## Source-only security add-ons (not in the verified ISO)
+
+These additions are in the source tree only; the verified 2026-12-20 ISO
+and its 2089-package manifest are unchanged, and nothing here is built into
+an official image. No official Raye Linux base file is modified.
+
+| Area | Local addition | Local verification |
+|---|---|---|
+| Security tool helper | `packages/raye-security-tools` (1.0): stdlib-only CLI `inventory`, `repair`, `install`, `uninstall`, `verify`; 42-tool catalog; plans by default, `--apply` required for changes; `--root`/`--json`; base guard `ID=raye`, `VERSION_ID=3.*`, `VERSION_CODENAME=resolute`; explicit fixes for Impacket wrappers, Aircrack-ng helpers, Hashcat `pocl-opencl-icd` and libFuzzer runtime; 17 unpackaged tools stay `unsupported`; uninstall removes only generated marker wrappers, never base packages | `tests/test_security_tools.py` 17 passed (synthetic roots, host untouched) |
+| Security catalog live state | `theme/shell/menus/security-catalog/packages.json` maps verified Ubuntu 26.04 packages; `gen-security-catalog.py --check`; C++ `SecurityTools` singleton (`theme/shell/lib/src/securitytools.{h,cpp}`) reads helper inventory and performs optional actions via pkexec; `SecurityView.qml`/`SecurityActionButton.qml` display live state with static fallback when helper is absent or in tests | catalog `--check` passed (42 tools, 25 enabled); focused pytest included catalog and helper tests |
+
 ## Known limitations and unresolved items
 
 See [`PUBLICATION.md`](PUBLICATION.md) for the publication-time list. Summary:
@@ -110,3 +121,13 @@ See [`PUBLICATION.md`](PUBLICATION.md) for the publication-time list. Summary:
   (recorded in `PUBLICATION.md`).
 - Non-visible upstream technical metadata (`Rift OS` in some packaging fields,
   SPDX/copyright comments, public certificate subjects) is retained.
+
+Local source-only security add-on limitations:
+
+- The 17 unpackaged cybersecurity tools remain `unsupported`; no packages or
+  fake launchers are invented.
+- `gvm-start` runtime initialization, an Aircrack-ng wireless adapter/driver and
+  Hashcat's OpenCL runtime are real hardware/service prerequisites reported by
+  the helper; they are not faked.
+- CMake/C++ builds and live inventory/repair/install checks of the helper remain
+  deferred to the Raye Linux developer VM.

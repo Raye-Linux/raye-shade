@@ -1,0 +1,246 @@
+Subject: desktop add-on: blue rounded-square placement outline on the target cell
+
+While a desktop icon is dragged, the desktop gave no visual clue which grid
+cell the icon would land in. Icons moved only once the drag ended and the
+pointer could sit between cells with no placement frame at all.
+
+Now, while an icon (file, folder, application launcher or link) is dragged
+on the desktop's manual grid, a single blue rounded-square placement
+outline appears on the grid cell that will receive it. It uses the same
+cell, cursor-offset and free-cell math as the drop handler, so it follows
+the grid, stays aligned with the icon, and never draws a second overlapping
+outline. The outer halo and inner bright outline ease in briefly and
+respect reduced-motion settings. The built-in Add-ons switch in Raye Shade
+Settings (riftshellrc [Addons] DesktopIconOutline, default on) shows or
+hides the outline at once; with it off the drag outline is not drawn and
+icon positioning, snapping and the grid stay unchanged.
+
+Reason: the placement cell is computed by the containment's own GridView,
+Positioner and FolderModel drop code; a look-and-feel package, config key
+or external script cannot see a drag in progress or draw inside the
+desktop's icon grid.
+
+--- a/containments/desktop/package/contents/ui/FolderView.qml
++++ b/containments/desktop/package/contents/ui/FolderView.qml
+@@ -13,6 +13,7 @@
+ import org.kde.plasma.components as PlasmaComponents
+ import org.kde.kquickcontrolsaddons
+ 
++import org.rift.shell
+ import org.kde.private.desktopcontainment.folder as Folder
+ import "code/FolderTools.js" as FolderTools
+ 
+@@ -94,6 +95,7 @@
+ 
+         if (child !== null && child === main.backButton) {
+             hoveredItem = null;
++            clearPlacementIndicator();
+             main.backButton.handleDragMove();
+         } else {
+             if (main.backButton && main.backButton.containsDrag) {
+@@ -108,10 +110,14 @@
+             } else {
+                 hoveredItem = null;
+             }
++
++            updatePlacementIndicator(pos, item);
+         }
+     }
+ 
+     function endDragMove() {
++        clearPlacementIndicator();
++
+         if (main.backButton && main.backButton.active) {
+             main.backButton.endDragMove();
+         } else if (hoveredItem && !hoveredItem.popupDialog) {
+@@ -119,6 +125,95 @@
+         }
+     }
+ 
++    function placementCellFor(index) {
++        if (index < 0 || !positioner.enabled || root.useListViewMode
++                || positioner.perStripe <= 0 || gridView.cellWidth <= 0 || gridView.cellHeight <= 0) {
++            return null;
++        }
++
++        const stripe = positioner.perStripe;
++        let col = 0;
++        let row = 0;
++        if (gridView.flow === GridView.FlowLeftToRight) {
++            col = index % stripe;
++            row = Math.floor(index / stripe);
++            if (gridView.effectiveLayoutDirection === Qt.RightToLeft) {
++                col = stripe - 1 - col;
++            }
++        } else {
++            row = index % stripe;
++            col = Math.floor(index / stripe);
++            if (gridView.effectiveLayoutDirection === Qt.RightToLeft) {
++                col = -(col + 1);
++            }
++        }
++
++        return Qt.rect(col * gridView.cellWidth, row * gridView.cellHeight,
++                       gridView.cellWidth, gridView.cellHeight);
++    }
++
++    function clearPlacementIndicator() {
++        gridView.placementIndex = -1;
++    }
++
++    // Rift: the grid cell the current desktop drag will land in. The
++    // arithmetic mirrors FolderModel onMove() below and Positioner::move(),
++    // so the frame follows the same cell the drop will really use.
++    function updatePlacementIndicator(dropPos, itemUnderPointer) {
++        if (!ShellSettings.desktopIconOutline || !main.dragging || !positioner.enabled
++                || root.useListViewMode || gridView.dragSourceIndex < 0
++                || gridView.cellWidth <= 0 || gridView.cellHeight <= 0
++                || positioner.perStripe <= 0) {
++            clearPlacementIndicator();
++            return;
++        }
++
++        // A non-blank icon under the pointer receives the drop (a folder
++        // takes it in, a file refuses it): no grid cell will be used.
++        if (itemUnderPointer && !itemUnderPointer.blank) {
++            clearPlacementIndicator();
++            return;
++        }
++
++        const sourceRow = positioner.map(gridView.dragSourceIndex);
++        if (sourceRow < 0) {
++            clearPlacementIndicator();
++            return;
++        }
++
++        const offset = dir.dragCursorOffset(sourceRow);
++        const rows = gridView.flow === GridView.FlowLeftToRight;
++        let itemX = dropPos.x + offset.x + (listener.dragX % gridView.cellWidth) + (gridView.cellWidth / 2);
++        let itemY = dropPos.y + offset.y + (listener.dragY % gridView.cellHeight) + gridView.verticalDropHitscanOffset;
++
++        if (gridView.effectiveLayoutDirection === Qt.RightToLeft) {
++            itemX -= (rows ? gridView.contentX : gridView.originX);
++            itemX = (rows ? gridView.width : gridView.contentItem.width) - itemX;
++        }
++
++        let col = rows ? Math.floor(itemX / gridView.cellWidth) : Math.floor(itemY / gridView.cellHeight);
++        let row = rows ? Math.floor(itemY / gridView.cellHeight) : Math.floor(itemX / gridView.cellWidth);
++
++        if (col === positioner.perStripe) {
++            col -= 1;
++        }
++        if (col < 0 || row < 0 || col >= positioner.perStripe) {
++            clearPlacementIndicator();
++            return;
++        }
++
++        let to = (row * positioner.perStripe) + col;
++        if (to !== gridView.dragSourceIndex) {
++            // Positioner::move() slides a move to the next free cell when
++            // the target is taken; show where it will really end up.
++            while (!positioner.isBlank(to)) {
++                ++to;
++            }
++        }
++
++        gridView.placementIndex = to;
++    }
++
+     function dropItemAt(pos) {
+         let item = gridView.safeItemAt(pos.x, pos.y);
+ 
+@@ -164,6 +259,13 @@
+         function onSelectionDone() {
+             main.generateDragImage();
+         }
++
++        function onDraggingChanged() {
++            if (!dir.dragging) {
++                gridView.placementIndex = -1;
++                gridView.dragSourceIndex = -1;
++            }
++        }
+     }
+ 
+     Connections {
+@@ -531,6 +633,8 @@
+                     dragY = mouse.y;
+                     gridView.verticalDropHitscanOffset = pressedItem.iconArea.y + (pressedItem.iconArea.height / 2);
+                     gridView.iconsLanded = false;
++                    gridView.dragSourceIndex = pressedItem.index;
++                    gridView.placementIndex = pressedItem.index;
+                     dir.dragSelected(mouse.x, mouse.y);
+                     dragX = -1;
+                     dragY = -1;
+@@ -701,6 +805,11 @@
+ 
+                 property FolderItemDelegate hoveredItem: null
+ 
++                // Rift: where a drag started and the grid cell the placement
++                // outline marks while it is in flight
++                property int dragSourceIndex: -1
++                property int placementIndex: -1
++
+                 property int anchorIndex: 0
+                 property bool ctrlPressed: false
+                 property bool shiftPressed: false
+@@ -1232,6 +1341,59 @@
+                 }
+             }
+ 
++            // Rift: one rounded-square placement outline on the cell a dragged
++            // desktop icon will land in. It lives in the grid's content item
++            // so it scrolls with the icons and is clipped to the viewport. It
++            // only draws: it takes no input and never covers the drag ghost.
++            Item {
++                id: placementIndicator
++                objectName: "desktopIconPlacementIndicator"
++                parent: gridView.contentItem
++                z: 99998
++
++                readonly property var cell: main.placementCellFor(gridView.placementIndex)
++                readonly property bool active: ShellSettings.desktopIconOutline
++                    && main.dragging && gridView.placementIndex >= 0 && positioner.enabled
++                    && !root.useListViewMode && cell !== null
++                readonly property real inset: Math.max(1, Math.round(Kirigami.Units.smallSpacing * 0.5))
++                readonly property real ringInset: Math.max(4, Math.round(Math.min(width, height) * 0.07))
++
++                x: cell !== null ? cell.x + inset : 0
++                y: cell !== null ? cell.y + inset : 0
++                width: cell !== null ? Math.max(0, cell.width - inset * 2) : 0
++                height: cell !== null ? Math.max(0, cell.height - inset * 2) : 0
++
++                visible: opacity > 0.001
++                opacity: active ? 1 : 0
++                Behavior on opacity {
++                    NumberAnimation {
++                        duration: Kirigami.Units.longDuration <= 1 ? 0 : 120
++                        easing.type: Easing.OutCubic
++                    }
++                }
++
++                readonly property real cornerRadius: Math.max(8, Math.min(width, height) * 0.22)
++
++                // soft blue plate inside a thin outer halo
++                Rectangle {
++                    anchors.fill: parent
++                    radius: placementIndicator.cornerRadius
++                    color: Qt.rgba(0.10, 0.48, 0.98, 0.32)
++                    border.width: 2
++                    border.color: Qt.rgba(0.40, 0.74, 1.0, 0.55)
++                }
++
++                // crisp inner outline, matching the double ring of the reference
++                Rectangle {
++                    anchors.fill: parent
++                    anchors.margins: placementIndicator.ringInset
++                    radius: Math.max(4, placementIndicator.cornerRadius - placementIndicator.ringInset)
++                    color: "transparent"
++                    border.width: 2
++                    border.color: Qt.rgba(0.78, 0.92, 1.0, 0.95)
++                }
++            }
++
+             Kirigami.InlineMessage {
+                 width: parent.width / 2.0
+                 anchors.horizontalCenter: parent.horizontalCenter

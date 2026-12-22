@@ -26,7 +26,8 @@ var categories = [
 ]
 
 // Every tool of the pack, with its catalog fields verbatim and its
-// local status. Only available tools have a launcherId.
+// local status. Only available tools have a launcherId; installable
+// tools have a verified archive package, unsupported tools never do.
 var tools = [
     {
         "id": "nmap",
@@ -39,7 +40,14 @@ var tools = [
         "launch": "terminal",
         "icon": "system-search",
         "available": true,
-        "launcherId": "org.rift.cybersecurity.nmap.desktop"
+        "launcherId": "org.rift.cybersecurity.nmap.desktop",
+        "installable": true,
+        "package": "nmap",
+        "packages": [
+            "nmap"
+        ],
+        "installSource": "Ubuntu 26.04 (resolute) archive package",
+        "note": ""
     },
     {
         "id": "netdiscover",
@@ -52,7 +60,14 @@ var tools = [
         "launch": "terminal",
         "icon": "system-search",
         "available": true,
-        "launcherId": "org.rift.cybersecurity.netdiscover.desktop"
+        "launcherId": "org.rift.cybersecurity.netdiscover.desktop",
+        "installable": true,
+        "package": "netdiscover",
+        "packages": [
+            "netdiscover"
+        ],
+        "installSource": "Ubuntu 26.04 (resolute) archive package",
+        "note": ""
     },
     {
         "id": "arp-scan",
@@ -65,7 +80,14 @@ var tools = [
         "launch": "terminal",
         "icon": "system-search",
         "available": true,
-        "launcherId": "org.rift.cybersecurity.arp-scan.desktop"
+        "launcherId": "org.rift.cybersecurity.arp-scan.desktop",
+        "installable": true,
+        "package": "arp-scan",
+        "packages": [
+            "arp-scan"
+        ],
+        "installSource": "Ubuntu 26.04 (resolute) archive package",
+        "note": ""
     },
     {
         "id": "theharvester",
@@ -79,7 +101,12 @@ var tools = [
         "launch": "terminal",
         "icon": "applications-internet",
         "available": false,
-        "launcherId": ""
+        "launcherId": "",
+        "installable": false,
+        "package": "",
+        "packages": [],
+        "installSource": "",
+        "note": "Not packaged in the Ubuntu 26.04 (resolute) archive; no automatic install is offered."
     },
     {
         "id": "recon-ng",
@@ -92,7 +119,14 @@ var tools = [
         "launch": "terminal",
         "icon": "applications-internet",
         "available": true,
-        "launcherId": "org.rift.cybersecurity.recon-ng.desktop"
+        "launcherId": "org.rift.cybersecurity.recon-ng.desktop",
+        "installable": true,
+        "package": "recon-ng",
+        "packages": [
+            "recon-ng"
+        ],
+        "installSource": "Ubuntu 26.04 (resolute) archive package",
+        "note": ""
     },
     {
         "id": "maltego",
@@ -105,7 +139,12 @@ var tools = [
         "launch": "gui",
         "icon": "applications-internet",
         "available": false,
-        "launcherId": ""
+        "launcherId": "",
+        "installable": false,
+        "package": "",
+        "packages": [],
+        "installSource": "",
+        "note": "Vendor-distributed tool with its own licence; no automatic install is offered."
     },
     {
         "id": "owasp-zap",
@@ -119,7 +158,12 @@ var tools = [
         "launch": "gui",
         "icon": "security-high",
         "available": false,
-        "launcherId": ""
+        "launcherId": "",
+        "installable": false,
+        "package": "",
+        "packages": [],
+        "installSource": "",
+        "note": "Not packaged in the Ubuntu 26.04 (resolute) archive; install ZAP from the official project if needed; no automatic install is offered."
     },
     {
         "id": "burp-suite",
@@ -133,7 +177,12 @@ var tools = [
         "launch": "gui",
         "icon": "security-high",
         "available": false,
-        "launcherId": ""
+        "launcherId": "",
+        "installable": false,
+        "package": "",
+        "packages": [],
+        "installSource": "",
+        "note": "Vendor-distributed tool with its own licence; no automatic install is offered."
     },
     {
         "id": "nikto",
@@ -146,7 +195,14 @@ var tools = [
         "launch": "terminal",
         "icon": "security-high",
         "available": true,
-        "launcherId": "org.rift.cybersecurity.nikto.desktop"
+        "launcherId": "org.rift.cybersecurity.nikto.desktop",
+        "installable": true,
+        "package": "nikto",
+        "packages": [
+            "nikto"
+        ],
+        "installSource": "Ubuntu 26.04 (resolute) multiverse archive package",
+        "note": ""
     },
     {
         "id": "whatweb",
@@ -159,7 +215,14 @@ var tools = [
         "launch": "terminal",
         "icon": "security-high",
         "available": true,
-        "launcherId": "org.rift.cybersecurity.whatweb.desktop"
+        "launcherId": "org.rift.cybersecurity.whatweb.desktop",
+        "installable": true,
+        "package": "whatweb",
+        "packages": [
+            "whatweb"
+        ],
+        "installSource": "Ubuntu 26.04 (resolute) archive package",
+        "note": ""
     },
     {
         "id": "wireshark",
@@ -172,7 +235,14 @@ var tools = [
         "launch": "gui",
         "icon": "utilities-system-monitor",
         "available": true,
-        "launcherId": "org.rift.cybersecurity.wireshark.desktop"
+        "launcherId": "org.rift.cybersecurity.wireshark.desktop",
+        "installable": true,
+        "package": "wireshark",
+        "packages": [
+            "wireshark"
+        ],
+        "installSource": "Ubuntu 26.04 (resolute) archive package",
+        "note": ""
     },
     {
         "id": "tcpdump",
@@ -185,7 +255,14 @@ var tools = [
         "launch": "terminal",
         "icon": "utilities-system-monitor",
         "available": true,
-        "launcherId": "org.rift.cybersecurity.tcpdump.desktop"
+        "launcherId": "org.rift.cybersecurity.tcpdump.desktop",
+        "installable": true,
+        "package": "tcpdump",
+        "packages": [
+            "tcpdump"
+        ],
+        "installSource": "Ubuntu 26.04 (resolute) archive package",
+        "note": ""
     },
     {
         "id": "tshark",
@@ -198,7 +275,14 @@ var tools = [
         "launch": "terminal",
         "icon": "utilities-system-monitor",
         "available": true,
-        "launcherId": "org.rift.cybersecurity.tshark.desktop"
+        "launcherId": "org.rift.cybersecurity.tshark.desktop",
+        "installable": true,
+        "package": "tshark",
+        "packages": [
+            "tshark"
+        ],
+        "installSource": "Ubuntu 26.04 (resolute) archive package",
+        "note": ""
     },
     {
         "id": "zeek",
@@ -211,7 +295,12 @@ var tools = [
         "launch": "terminal",
         "icon": "utilities-system-monitor",
         "available": false,
-        "launcherId": ""
+        "launcherId": "",
+        "installable": false,
+        "package": "",
+        "packages": [],
+        "installSource": "",
+        "note": "Not built for the Ubuntu 26.04 (resolute) archive; no automatic install is offered."
     },
     {
         "id": "kismet",
@@ -224,7 +313,12 @@ var tools = [
         "launch": "terminal",
         "icon": "preferences-system-network",
         "available": false,
-        "launcherId": ""
+        "launcherId": "",
+        "installable": false,
+        "package": "",
+        "packages": [],
+        "installSource": "",
+        "note": "Not packaged in the Ubuntu 26.04 (resolute) archive; no automatic install is offered."
     },
     {
         "id": "aircrack-ng",
@@ -237,7 +331,14 @@ var tools = [
         "launch": "terminal",
         "icon": "preferences-system-network",
         "available": true,
-        "launcherId": "org.rift.cybersecurity.aircrack-ng.desktop"
+        "launcherId": "org.rift.cybersecurity.aircrack-ng.desktop",
+        "installable": true,
+        "package": "aircrack-ng",
+        "packages": [
+            "aircrack-ng"
+        ],
+        "installSource": "Ubuntu 26.04 (resolute) archive package",
+        "note": ""
     },
     {
         "id": "john",
@@ -250,7 +351,14 @@ var tools = [
         "launch": "terminal",
         "icon": "lock",
         "available": true,
-        "launcherId": "org.rift.cybersecurity.john.desktop"
+        "launcherId": "org.rift.cybersecurity.john.desktop",
+        "installable": true,
+        "package": "john",
+        "packages": [
+            "john"
+        ],
+        "installSource": "Ubuntu 26.04 (resolute) archive package",
+        "note": ""
     },
     {
         "id": "hashcat",
@@ -263,7 +371,14 @@ var tools = [
         "launch": "terminal",
         "icon": "lock",
         "available": true,
-        "launcherId": "org.rift.cybersecurity.hashcat.desktop"
+        "launcherId": "org.rift.cybersecurity.hashcat.desktop",
+        "installable": true,
+        "package": "hashcat",
+        "packages": [
+            "hashcat"
+        ],
+        "installSource": "Ubuntu 26.04 (resolute) archive package",
+        "note": ""
     },
     {
         "id": "autopsy",
@@ -276,7 +391,14 @@ var tools = [
         "launch": "gui",
         "icon": "utilities-log-viewer",
         "available": true,
-        "launcherId": "org.rift.cybersecurity.autopsy.desktop"
+        "launcherId": "org.rift.cybersecurity.autopsy.desktop",
+        "installable": true,
+        "package": "autopsy",
+        "packages": [
+            "autopsy"
+        ],
+        "installSource": "Ubuntu 26.04 (resolute) archive package",
+        "note": ""
     },
     {
         "id": "sleuthkit",
@@ -291,7 +413,14 @@ var tools = [
         "launch": "terminal",
         "icon": "utilities-log-viewer",
         "available": true,
-        "launcherId": "org.rift.cybersecurity.sleuthkit.desktop"
+        "launcherId": "org.rift.cybersecurity.sleuthkit.desktop",
+        "installable": true,
+        "package": "sleuthkit",
+        "packages": [
+            "sleuthkit"
+        ],
+        "installSource": "Ubuntu 26.04 (resolute) archive package",
+        "note": ""
     },
     {
         "id": "volatility3",
@@ -304,7 +433,12 @@ var tools = [
         "launch": "terminal",
         "icon": "utilities-log-viewer",
         "available": false,
-        "launcherId": ""
+        "launcherId": "",
+        "installable": false,
+        "package": "",
+        "packages": [],
+        "installSource": "",
+        "note": "Not packaged in the Ubuntu 26.04 (resolute) archive; no automatic install is offered."
     },
     {
         "id": "foremost",
@@ -317,7 +451,14 @@ var tools = [
         "launch": "terminal",
         "icon": "utilities-log-viewer",
         "available": true,
-        "launcherId": "org.rift.cybersecurity.foremost.desktop"
+        "launcherId": "org.rift.cybersecurity.foremost.desktop",
+        "installable": true,
+        "package": "foremost",
+        "packages": [
+            "foremost"
+        ],
+        "installSource": "Ubuntu 26.04 (resolute) archive package",
+        "note": ""
     },
     {
         "id": "ghidra",
@@ -330,7 +471,12 @@ var tools = [
         "launch": "gui",
         "icon": "applications-engineering",
         "available": false,
-        "launcherId": ""
+        "launcherId": "",
+        "installable": false,
+        "package": "",
+        "packages": [],
+        "installSource": "",
+        "note": "Not packaged in the Ubuntu 26.04 (resolute) archive and needs a JDK; no automatic install is offered."
     },
     {
         "id": "radare2",
@@ -343,7 +489,14 @@ var tools = [
         "launch": "terminal",
         "icon": "applications-engineering",
         "available": true,
-        "launcherId": "org.rift.cybersecurity.radare2.desktop"
+        "launcherId": "org.rift.cybersecurity.radare2.desktop",
+        "installable": true,
+        "package": "radare2",
+        "packages": [
+            "radare2"
+        ],
+        "installSource": "Ubuntu 26.04 (resolute) archive package",
+        "note": ""
     },
     {
         "id": "cutter",
@@ -356,7 +509,12 @@ var tools = [
         "launch": "gui",
         "icon": "applications-engineering",
         "available": false,
-        "launcherId": ""
+        "launcherId": "",
+        "installable": false,
+        "package": "",
+        "packages": [],
+        "installSource": "",
+        "note": "Not packaged in the Ubuntu 26.04 (resolute) archive; no automatic install is offered."
     },
     {
         "id": "jadx",
@@ -370,7 +528,12 @@ var tools = [
         "launch": "gui",
         "icon": "applications-engineering",
         "available": false,
-        "launcherId": ""
+        "launcherId": "",
+        "installable": false,
+        "package": "",
+        "packages": [],
+        "installSource": "",
+        "note": "Not packaged in the Ubuntu 26.04 (resolute) archive; no automatic install is offered."
     },
     {
         "id": "yara",
@@ -383,7 +546,14 @@ var tools = [
         "launch": "terminal",
         "icon": "tools-report-bug",
         "available": true,
-        "launcherId": "org.rift.cybersecurity.yara.desktop"
+        "launcherId": "org.rift.cybersecurity.yara.desktop",
+        "installable": true,
+        "package": "yara",
+        "packages": [
+            "yara"
+        ],
+        "installSource": "Ubuntu 26.04 (resolute) archive package",
+        "note": ""
     },
     {
         "id": "capa",
@@ -396,7 +566,12 @@ var tools = [
         "launch": "terminal",
         "icon": "tools-report-bug",
         "available": false,
-        "launcherId": ""
+        "launcherId": "",
+        "installable": false,
+        "package": "",
+        "packages": [],
+        "installSource": "",
+        "note": "Not packaged in the Ubuntu 26.04 (resolute) archive; no automatic install is offered."
     },
     {
         "id": "floss",
@@ -409,7 +584,12 @@ var tools = [
         "launch": "terminal",
         "icon": "tools-report-bug",
         "available": false,
-        "launcherId": ""
+        "launcherId": "",
+        "installable": false,
+        "package": "",
+        "packages": [],
+        "installSource": "",
+        "note": "Not packaged in the Ubuntu 26.04 (resolute) archive; no automatic install is offered."
     },
     {
         "id": "greenbone",
@@ -423,7 +603,14 @@ var tools = [
         "launch": "terminal",
         "icon": "security-medium",
         "available": true,
-        "launcherId": "org.rift.cybersecurity.greenbone.desktop"
+        "launcherId": "org.rift.cybersecurity.greenbone.desktop",
+        "installable": true,
+        "package": "gvm",
+        "packages": [
+            "gvm"
+        ],
+        "installSource": "Ubuntu 26.04 (resolute) archive package",
+        "note": ""
     },
     {
         "id": "nuclei",
@@ -436,7 +623,12 @@ var tools = [
         "launch": "terminal",
         "icon": "security-medium",
         "available": false,
-        "launcherId": ""
+        "launcherId": "",
+        "installable": false,
+        "package": "",
+        "packages": [],
+        "installSource": "",
+        "note": "Not packaged in the Ubuntu 26.04 (resolute) archive; no automatic install is offered."
     },
     {
         "id": "aflpp",
@@ -449,7 +641,14 @@ var tools = [
         "launch": "terminal",
         "icon": "applications-development",
         "available": true,
-        "launcherId": "org.rift.cybersecurity.aflpp.desktop"
+        "launcherId": "org.rift.cybersecurity.aflpp.desktop",
+        "installable": true,
+        "package": "afl++",
+        "packages": [
+            "afl++"
+        ],
+        "installSource": "Ubuntu 26.04 (resolute) archive package",
+        "note": ""
     },
     {
         "id": "libfuzzer",
@@ -462,7 +661,15 @@ var tools = [
         "launch": "terminal",
         "icon": "applications-development",
         "available": true,
-        "launcherId": "org.rift.cybersecurity.libfuzzer.desktop"
+        "launcherId": "org.rift.cybersecurity.libfuzzer.desktop",
+        "installable": true,
+        "package": "clang",
+        "packages": [
+            "clang",
+            "libfuzzer-21-dev"
+        ],
+        "installSource": "Ubuntu 26.04 (resolute) archive package",
+        "note": ""
     },
     {
         "id": "bloodhound",
@@ -475,7 +682,12 @@ var tools = [
         "launch": "gui",
         "icon": "preferences-system",
         "available": false,
-        "launcherId": ""
+        "launcherId": "",
+        "installable": false,
+        "package": "",
+        "packages": [],
+        "installSource": "",
+        "note": "Not packaged in the Ubuntu 26.04 (resolute) archive; no automatic install is offered."
     },
     {
         "id": "impacket",
@@ -489,7 +701,14 @@ var tools = [
         "launch": "terminal",
         "icon": "preferences-system",
         "available": true,
-        "launcherId": "org.rift.cybersecurity.impacket.desktop"
+        "launcherId": "org.rift.cybersecurity.impacket.desktop",
+        "installable": true,
+        "package": "python3-impacket",
+        "packages": [
+            "python3-impacket"
+        ],
+        "installSource": "Ubuntu 26.04 (resolute) archive package",
+        "note": ""
     },
     {
         "id": "dradis",
@@ -502,7 +721,12 @@ var tools = [
         "launch": "gui",
         "icon": "view-list-details",
         "available": false,
-        "launcherId": ""
+        "launcherId": "",
+        "installable": false,
+        "package": "",
+        "packages": [],
+        "installSource": "",
+        "note": "Not packaged in the Ubuntu 26.04 (resolute) archive; no automatic install is offered."
     },
     {
         "id": "faraday",
@@ -515,7 +739,12 @@ var tools = [
         "launch": "gui",
         "icon": "view-list-details",
         "available": false,
-        "launcherId": ""
+        "launcherId": "",
+        "installable": false,
+        "package": "",
+        "packages": [],
+        "installSource": "",
+        "note": "Not packaged in the Ubuntu 26.04 (resolute) archive; no automatic install is offered."
     },
     {
         "id": "cyberchef",
@@ -528,7 +757,12 @@ var tools = [
         "launch": "gui",
         "icon": "utilities-terminal",
         "available": false,
-        "launcherId": ""
+        "launcherId": "",
+        "installable": false,
+        "package": "",
+        "packages": [],
+        "installSource": "",
+        "note": "Not packaged in the Ubuntu 26.04 (resolute) archive; no automatic install is offered."
     },
     {
         "id": "binwalk",
@@ -541,7 +775,14 @@ var tools = [
         "launch": "terminal",
         "icon": "utilities-terminal",
         "available": true,
-        "launcherId": "org.rift.cybersecurity.binwalk.desktop"
+        "launcherId": "org.rift.cybersecurity.binwalk.desktop",
+        "installable": true,
+        "package": "binwalk",
+        "packages": [
+            "binwalk"
+        ],
+        "installSource": "Ubuntu 26.04 (resolute) archive package",
+        "note": ""
     },
     {
         "id": "steghide",
@@ -554,7 +795,14 @@ var tools = [
         "launch": "terminal",
         "icon": "utilities-terminal",
         "available": true,
-        "launcherId": "org.rift.cybersecurity.steghide.desktop"
+        "launcherId": "org.rift.cybersecurity.steghide.desktop",
+        "installable": true,
+        "package": "steghide",
+        "packages": [
+            "steghide"
+        ],
+        "installSource": "Ubuntu 26.04 (resolute) archive package",
+        "note": ""
     },
     {
         "id": "netcat",
@@ -568,7 +816,14 @@ var tools = [
         "launch": "terminal",
         "icon": "utilities-terminal",
         "available": true,
-        "launcherId": "org.rift.cybersecurity.netcat.desktop"
+        "launcherId": "org.rift.cybersecurity.netcat.desktop",
+        "installable": true,
+        "package": "netcat-openbsd",
+        "packages": [
+            "netcat-openbsd"
+        ],
+        "installSource": "Ubuntu 26.04 (resolute) archive package",
+        "note": ""
     },
     {
         "id": "socat",
@@ -581,7 +836,14 @@ var tools = [
         "launch": "terminal",
         "icon": "utilities-terminal",
         "available": true,
-        "launcherId": "org.rift.cybersecurity.socat.desktop"
+        "launcherId": "org.rift.cybersecurity.socat.desktop",
+        "installable": true,
+        "package": "socat",
+        "packages": [
+            "socat"
+        ],
+        "installSource": "Ubuntu 26.04 (resolute) archive package",
+        "note": ""
     }
 ]
 

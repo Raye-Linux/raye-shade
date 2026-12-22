@@ -9,6 +9,7 @@
 #   stdioguard      apps start with 0, 1 and 2 open, from a shell that has none
 #   launcherentry   the counts applications publish about themselves,
 #                   and the badge a gone application must not leave behind
+#   securitytools   the cybersecurity catalog's live inventory and actions
 #
 # gallery.qml is not a test: it shows every piece, to look at under Xvfb.
 
@@ -22,7 +23,7 @@ set(_rift_lib_test_env
 
 find_program(RIFT_DBUS_RUN_SESSION dbus-run-session)
 
-foreach(_test shellsettings updatestate recentlyadded components appjumplist launcherentry volumechime stdioguard)
+foreach(_test shellsettings updatestate recentlyadded components appjumplist launcherentry volumechime stdioguard securitytools)
     add_executable(tst_lib_${_test} tst_${_test}.cpp)
     target_link_libraries(tst_lib_${_test} PRIVATE riftshell_logic Qt6::Test)
     target_compile_definitions(tst_lib_${_test} PRIVATE

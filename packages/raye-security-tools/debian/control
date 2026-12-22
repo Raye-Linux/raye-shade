@@ -1,0 +1,28 @@
+Source: raye-security-tools
+Section: admin
+Priority: optional
+Maintainer: Vivihi01 <285834645+Vivihi01@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13),
+               python3,
+               python3-pytest <!nocheck>
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Vcs-Git: https://github.com/Raye-Linux/security.git
+Vcs-Browser: https://github.com/Raye-Linux/security
+
+Package: raye-security-tools
+Architecture: all
+Depends: python3,
+         ${misc:Depends}
+Description: inventory, repair and optional install for Raye Shade security tools
+ raye-security-tools reports the real state of the 42 tools in the Raye
+ Shade cybersecurity catalog as installed, absent, unsupported,
+ requires-hardware-driver-service or installed-but-failing. It plans and,
+ only with --apply, repairs missing wrappers or dependencies of failing
+ tools, optionally installs tools that have a verified Ubuntu 26.04
+ (resolute) archive package, and cleanly removes them again.
+ .
+ It bundles no third-party software, offers no install for tools without
+ an archive package, runs no scan, starts no service, writes no system
+ setting on its own and never contacts a target. Package work is delegated
+ to apt-get and needs administrator privileges.

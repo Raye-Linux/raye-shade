@@ -279,8 +279,8 @@ def night(w, h, grain=1.8):
 # --- the packages ------------------------------------------------------
 
 # folder: (Name, Name[fr], draw)
-# Rift and Rift-Lumen are the exact supplied wallpaper-dark-mode.webp and
-# wallpaper-light-mode.webp files: never drawn, never overwritten here.
+# Rift and Rift-Lumen are the exact supplied wallpaper-dark-mode.png and
+# wallpaper-light-mode.png files: never drawn, never overwritten here.
 WALLPAPERS = {
     "Rift-Strata": ("Strata", "Strates", strata),
     "Rift-Ridge": ("Ridge", "Crêtes", ridge),

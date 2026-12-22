@@ -4,7 +4,7 @@
 # (the one Plasma and Files use), at 16, 24, 32 and 48 px, on Raye Shade Night
 # and on Raye Shade Day:
 #
-#   python3 art/icons/sheet.py out.png [--display :N] [--theme Raye Shade-Dark]
+#   python3 art/icons/sheet.py out.png [--display :N] [--theme Rift-Dark]
 #                              [--context places,devices]
 #
 # Needs Xvfb, qml6 and ImageMagick's import. Starts its own Xvfb on the
@@ -66,7 +66,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Contact sheet of the Raye Shade icons.")
     ap.add_argument("out")
     ap.add_argument("--display", default=":99")
-    ap.add_argument("--theme", default="Raye Shade")
+    ap.add_argument("--theme", default="Rift")
     ap.add_argument("--context", default="places,devices,mimetypes")
     args = ap.parse_args()
     theme_dir = os.path.join(ROOT, "icons", args.theme)

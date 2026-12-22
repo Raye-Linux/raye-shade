@@ -94,4 +94,26 @@ TestCase {
         compare(s.mode, "welcome")
         s.destroy()
     }
+
+    // The Welcome frame appears complete, over the night base, and stays
+    // once shown if the backdrop has to load its picture again.
+    function test_frame_waits_for_its_backdrop() {
+        var s = make({ markerUrl: "file:///nonexistent/first-login.png" })
+        var base = findChild(s, "splashBase")
+        var status = findChild(s, "status")
+        verify(base)
+        verify(status)
+        tryVerify(function () { return s.showingFrame }, 3000)
+        verify(!base.visible)
+        compare(status.opacity, 1)
+        status.picture = "file:///nonexistent/reload.png"
+        verify(!status.backdropReady, "the new picture starts loading")
+        verify(!s.frameReady)
+        verify(s.showingFrame, "the shown frame is not taken away")
+        verify(!base.visible)
+        compare(status.opacity, 1)
+        tryVerify(function () { return status.backdropReady }, 3000)
+        verify(!base.visible)
+        s.destroy()
+    }
 }

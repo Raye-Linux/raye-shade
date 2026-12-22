@@ -82,6 +82,19 @@ public:
     // what the accent is for a kdeglobals: AccentColor, else the selection
     static QColor accentOf(const KConfigGroup &general, const KConfigGroup &selection);
 
+    // the theme's own wallpaper: the supplied picture (Rift for dark,
+    // Rift-Lumen for light), or its motion file when Animated Wallpaper is on
+    static QUrl themeImage(const QString &mode);
+    static QUrl motionSource(const QString &mode);
+    static QUrl motionStill(const QString &mode);
+    static QString themeWallpaperScript(const QString &mode, bool animated);
+    // the mode in the user's kdeglobals
+    static QString modeFromGlobals();
+    // applies the theme wallpaper on every desktop for a mode, and for the
+    // mode in use; the desktop follows the Add-ons switch live
+    static void applyThemeWallpaper(const QString &mode);
+    static void reapplyThemeWallpaper();
+
 Q_SIGNALS:
     void changed();
 

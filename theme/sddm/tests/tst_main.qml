@@ -72,7 +72,7 @@ TestCase {
         }
     }
 
-    function make(extra, usersComponent) {
+    function makePreparing(extra, usersComponent) {
         var props = {
             greeter: createTemporaryObject(greeterComponent, test),
             users: createTemporaryObject(usersComponent || threeUsers, test),
@@ -86,7 +86,11 @@ TestCase {
             props[k] = extra[k]
         var loader = createTemporaryObject(mainComponent, test, { props: props })
         tryVerify(function () { return loader.status === Loader.Ready })
-        var main = loader.item
+        return loader.item
+    }
+
+    function make(extra, usersComponent) {
+        var main = makePreparing(extra, usersComponent)
         main.forceActiveFocus()
         tryVerify(function () { return main.ready })
         return main
@@ -117,6 +121,35 @@ TestCase {
         verify(lock.shown)
         verify(lock.activeFocus)
         verify(!part(main, "signInColumn").enabled)
+    }
+
+    // The shared pictures are loaded before the lock view is shown: the
+    // cover is the night colour (never black), takes no input, and goes as
+    // soon as the lock, sign-in, welcome and secondary pictures are ready.
+    function test_visuals_are_preloaded_before_the_lock_is_shown() {
+        var main = makePreparing({})
+        verify(!main.visualsReady, "the shared pictures load asynchronously")
+        var cover = part(main, "preloadCover")
+        verify(cover.visible)
+        verify(Qt.colorEqual(cover.color, RiftPalette.night))
+        var lock = part(main, "lockView")
+        verify(!lock.enabled)
+        verify(!part(main, "statusScreen").visible)
+        main.forceActiveFocus()
+        keyClick(Qt.Key_S)
+        mouseClick(main, 600, 400)
+        compare(main.view, "lock")
+        compare(part(main, "signInColumn").passwordField.text, "")
+        tryVerify(function () { return main.visualsReady && main.ready }, 3000)
+        verify(!cover.visible)
+        verify(lock.enabled)
+        verify(lock.activeFocus)
+        verify(part(main, "statusScreen").backdropReady)
+        keyClick(Qt.Key_A)
+        compare(main.view, "signin")
+        verify(part(main, "signInColumn").passwordField.inputItem.activeFocus)
+        keyClick(Qt.Key_B)
+        compare(part(main, "signInColumn").passwordField.text, "b")
     }
 
     // the key that lifts the curtain is not typed; the next ones are
@@ -187,6 +220,7 @@ TestCase {
         compare(main.view, "welcome")
         var status = part(main, "statusScreen")
         compare(status.mode, "welcome")
+        verify(status.backdropReady, "the Welcome frame was prepared before login")
         tryCompare(status, "opacity", 1)
         tryCompare(part(main, "signInColumn"), "opacity", 0)
         verify(!part(main, "cornerBar").visible || part(main, "cornerBar").opacity === 0)
@@ -555,7 +589,7 @@ TestCase {
     }
 
     function test_pictureFromConfig() {
-        var file = Qt.resolvedUrl("../../wallpaper/Rift/contents/images/1670x942.webp").toString()
+        var file = Qt.resolvedUrl("../../wallpaper/Rift/contents/images/wallpaper-dark-mode.png").toString()
         var main = make({ themeConfig: { background: file } })
         compare(part(main, "lockView").picture.toString(), file)
         wait(300)

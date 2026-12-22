@@ -155,14 +155,34 @@ These focused ISO-verification suites were not all re-run during publication;
 the publication-time table above records what was actually re-run from the
 prepared tree.
 
+### Security add-on verification (source tree, 2026-12-20)
+
+Run locally with Python 3.14 and Qt 6.10.2 offscreen tools (`/usr/lib/qt6/bin`);
+no full/heavy package or ISO builds were performed after this source revert.
+
+| Check | Result |
+|---|---|
+| Focused pytest (`tests/test_overlay.py theme/tests/shell/test_security_catalog.py packages/raye-security-tools/tests desktop/tests/test_patches.py desktop/tests/test_revision.py`) | **105 passed, 4 skipped** in 20.53 s (security wiring/catalog/tools plus restored desktop baseline) |
+| `python3 theme/shell/menus/gen-security-catalog.py --check` | Passed: `security catalog is current: 42 tools, 25 enabled`. |
+
+**Deferred to the Raye Linux developer VM / real hardware (not run locally):**
+CMake builds of `tst_securitytools` and `tst_start`; building/installing/
+uninstalling the overlay `.deb` packages (including `raye-security-tools`,
+rollback and base-update compatibility on supported Raye Linux 3.0); live
+inventory/repair/install checks; and any ISO build (only when explicitly
+requested). Static pytest checks above are not a substitute for those builds
+or runtime checks.
+
 ### Checks usable directly on a checkout
 
 ```sh
 python3 -m pytest -q -p no:cacheprovider packages/raye-security/tests
 python3 -m pytest -q -p no:cacheprovider packages/raye-security-audit/tests
+python3 -m pytest -q -p no:cacheprovider packages/raye-security-tools/tests
 python3 -m pytest -q -p no:cacheprovider packages/raye-security-defaults/tests
 python3 -m pytest -q -p no:cacheprovider packages/raye-security-branding/tests
-python3 -m pytest -q -p no:cacheprovider tests/test_overlay.py
+python3 -m pytest -q -p no:cacheprovider tests/test_overlay.py theme/tests/shell/test_security_catalog.py
+python3 theme/shell/menus/gen-security-catalog.py --check
 image/build-packages.sh --out /tmp/raye-addons all
 packaging/overlay/build.sh --out /tmp/raye-overlay
 ```

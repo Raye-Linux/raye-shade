@@ -185,4 +185,26 @@ TestCase {
         verify(found.indexOf("network-wired.svg") >= 0, found)
         verify(found.indexOf("battery-050.svg") >= 0, found)
     }
+
+    // the greeter keeps the lock view silent until the shared pictures are
+    // loaded
+    function test_input_waits_until_enabled() {
+        var v = make({ inputEnabled: false })
+        verify(!v.enabled)
+        v.dismiss("")
+        keyClick(Qt.Key_A)
+        mouseClick(v, 400, 300)
+        compare(dismissSpy.count, 0)
+        v.inputEnabled = true
+        verify(v.enabled)
+        v.forceActiveFocus()
+        keyClick(Qt.Key_B)
+        compare(dismissSpy.count, 1)
+        compare(dismissSpy.signalArguments[0][0], "b")
+    }
+
+    function test_backdrop_ready() {
+        var v = make()
+        tryVerify(function () { return v.backdropReady }, 3000)
+    }
 }
