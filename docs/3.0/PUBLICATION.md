@@ -5,6 +5,7 @@
 **Integration branch:** `dev` (feature branch `feat/complete-raye-shade-3.0-source`)
 **Source publication commit:** `58001b633fde231d6873ed03634088964f1fd777`
 **Pull request:** https://github.com/Raye-Linux/raye-shade/pull/8 (targets `dev`, open)
+**Repository status:** [`Raye-Linux/raye-shade`](https://github.com/Raye-Linux/raye-shade) is the active Raye Shade development repository and source of truth. [`Vivihi01/security`](https://github.com/Vivihi01/security) is **ARCHIVED / LEGACY / DEPRECATED** (superseded by Raye Shade, preserved for history only) and is not an active development repository or source of truth. See [`../PROJECT_INVENTORY.md`](../PROJECT_INVENTORY.md).
 
 ## 1. What was published
 

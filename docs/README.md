@@ -1,5 +1,14 @@
 # Raye Shade documentation
 
+## Repository status inventory
+
+- [PROJECT_INVENTORY.md](PROJECT_INVENTORY.md) — active and legacy repository
+  status. [`Raye-Linux/raye-shade`](https://github.com/Raye-Linux/raye-shade) is
+  the active Raye Shade development repository and source of truth.
+  [`Vivihi01/security`](https://github.com/Vivihi01/security) is **ARCHIVED /
+  LEGACY / DEPRECATED**, superseded by Raye Shade and preserved for history
+  only.
+
 ## Current source tree (Raye Shade 3.0)
 
 - [3.0/ARCHITECTURE.md](3.0/ARCHITECTURE.md) — layers, build pipeline, live boot
