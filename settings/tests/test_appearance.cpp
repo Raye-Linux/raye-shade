@@ -229,21 +229,22 @@ private Q_SLOTS:
                  (QStringList{QStringLiteral("0 plugin org.kde.image"),
                               QStringLiteral("0 Wallpaper/org.kde.image/General Image=\"file:///usr/share/wallpapers/Rift-Lumen/\""),
                               QStringLiteral("0 Wallpaper/org.kde.image/General FillMode=2")}));
-        // add-on on: the matching Rift animation, with its still for reduced motion
+        // add-on on: the matching supplied 4K MP4 with its still for reduced motion;
+        // the theme animation is never paused just for battery or a covered desktop
         QCOMPARE(runScript(AppearanceSettings::themeWallpaperScript(QStringLiteral("dark"), true), 1),
                  (QStringList{QStringLiteral("0 plugin org.rift.animated"),
-                              QStringLiteral("0 Wallpaper/org.rift.animated/General Source=\"file:///usr/share/rift/wallpapers/motion/rift-dark.webm\""),
-                              QStringLiteral("0 Wallpaper/org.rift.animated/General Still=\"file:///usr/share/rift/wallpapers/motion/rift-dark.jpg\""),
+                              QStringLiteral("0 Wallpaper/org.rift.animated/General Source=\"file:///usr/share/rift/wallpapers/motion/sombre_rapide_4K.mp4\""),
+                              QStringLiteral("0 Wallpaper/org.rift.animated/General Still=\"file:///usr/share/rift/wallpapers/motion/sombre_rapide_4K.jpg\""),
                               QStringLiteral("0 Wallpaper/org.rift.animated/General FillMode=2"),
-                              QStringLiteral("0 Wallpaper/org.rift.animated/General PauseCovered=true"),
-                              QStringLiteral("0 Wallpaper/org.rift.animated/General PauseOnBattery=true")}));
+                              QStringLiteral("0 Wallpaper/org.rift.animated/General PauseCovered=false"),
+                              QStringLiteral("0 Wallpaper/org.rift.animated/General PauseOnBattery=false")}));
         QCOMPARE(runScript(AppearanceSettings::themeWallpaperScript(QStringLiteral("light"), true), 1),
                  (QStringList{QStringLiteral("0 plugin org.rift.animated"),
-                              QStringLiteral("0 Wallpaper/org.rift.animated/General Source=\"file:///usr/share/rift/wallpapers/motion/rift-light.webm\""),
-                              QStringLiteral("0 Wallpaper/org.rift.animated/General Still=\"file:///usr/share/rift/wallpapers/motion/rift-light.jpg\""),
+                              QStringLiteral("0 Wallpaper/org.rift.animated/General Source=\"file:///usr/share/rift/wallpapers/motion/clair_rapide_4K.mp4\""),
+                              QStringLiteral("0 Wallpaper/org.rift.animated/General Still=\"file:///usr/share/rift/wallpapers/motion/clair_rapide_4K.jpg\""),
                               QStringLiteral("0 Wallpaper/org.rift.animated/General FillMode=2"),
-                              QStringLiteral("0 Wallpaper/org.rift.animated/General PauseCovered=true"),
-                              QStringLiteral("0 Wallpaper/org.rift.animated/General PauseOnBattery=true")}));
+                              QStringLiteral("0 Wallpaper/org.rift.animated/General PauseCovered=false"),
+                              QStringLiteral("0 Wallpaper/org.rift.animated/General PauseOnBattery=false")}));
         QVERIFY(AppearanceSettings::themeWallpaperScript(QStringLiteral("other"), true).isEmpty());
         QCOMPARE(runScript(AppearanceSettings::themeWallpaperScript(QStringLiteral("other"), true), 1), QStringList());
 

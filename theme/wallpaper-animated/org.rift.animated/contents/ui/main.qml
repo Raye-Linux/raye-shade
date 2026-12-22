@@ -35,6 +35,15 @@ WallpaperItem {
     readonly property url playerSource: player.source
     readonly property url gifSource: gifView.source
     readonly property bool stillShown: still.visible
+    // decoded video frames delivered to the VideoOutput: proves the picture is
+    // actually moving, not only that the player is in PlayingState
+    property int framesDecoded: 0
+    readonly property int playerPosition: player.position
+    readonly property int playerMediaStatus: player.mediaStatus
+    readonly property int playerError: player.error
+    readonly property int playerLoops: player.loops
+    readonly property bool videoVisible: video.visible
+    property bool reloading: false
 
     property int releaseAfter: 30000
     property bool released: false
@@ -140,7 +149,7 @@ WallpaperItem {
         visible: root.released || root.holdingStill
                  || (root.gif ? gifView.status !== AnimatedImage.Ready
                               : player.playbackState === MediaPlayer.StoppedState
-                                || player.error !== MediaPlayer.NoError)
+                                && player.error === MediaPlayer.NoError)
     }
     Image {
         id: lastFrame
@@ -152,11 +161,44 @@ WallpaperItem {
     // --- video ---
     MediaPlayer {
         id: player
-        source: root.gif || root.released || root.holdingStill ? "" : root.source
+        source: root.gif || root.released || root.holdingStill || root.reloading ? "" : root.source
         loops: MediaPlayer.Infinite
+        autoPlay: !root.resting && !root.released && !root.holdingStill && !root.reloading
         videoOutput: video
         // no audioOutput: a wallpaper is silent
-        onMediaStatusChanged: if (mediaStatus === MediaPlayer.LoadedMedia) root.apply()
+        onSourceChanged: {
+            if (String(source) !== "" && !root.resting && !root.released && !root.holdingStill)
+                root.apply()
+        }
+        onMediaStatusChanged: {
+            if (mediaStatus === MediaPlayer.LoadedMedia
+                    || mediaStatus === MediaPlayer.BufferedMedia
+                    || mediaStatus === MediaPlayer.StalledMedia) {
+                root.apply()
+            } else if (mediaStatus === MediaPlayer.InvalidMedia) {
+                root.scheduleReload("invalid media")
+            } else if (mediaStatus === MediaPlayer.EndOfMedia && !root.resting) {
+                // loops is Infinite; if a backend stops at the loop point,
+                // restart instead of leaving a still frame on screen
+                root.restartPlayback()
+            }
+        }
+        onPlaybackStateChanged: {
+            if (playbackState === MediaPlayer.StoppedState
+                    && !root.gif && !root.resting && !root.released && !root.holdingStill
+                    && !root.reloading && String(source) !== ""
+                    && mediaStatus !== MediaPlayer.LoadingMedia
+                    && mediaStatus !== MediaPlayer.InvalidMedia
+                    && mediaStatus !== MediaPlayer.EndOfMedia) {
+                startWatchdog.restart()
+            }
+        }
+        onErrorOccurred: function(error, errorString) {
+            if (error !== MediaPlayer.NoError) {
+                console.warn("org.rift.animated: cannot play", String(root.source), errorString)
+                root.scheduleReload(errorString)
+            }
+        }
     }
     VideoOutput {
         id: video
@@ -164,6 +206,29 @@ WallpaperItem {
         visible: !root.gif
         fillMode: root.fill === Image.PreserveAspectFit ? VideoOutput.PreserveAspectFit
                 : root.fill === Image.Stretch ? VideoOutput.Stretch : VideoOutput.PreserveAspectCrop
+    }
+    Connections {
+        target: video.videoSink
+        function onVideoFrameChanged(frame) {
+            root.framesDecoded++
+        }
+    }
+    Timer {
+        id: startWatchdog
+        interval: 200
+        repeat: false
+        onTriggered: {
+            if (!root.gif && !root.resting && !root.released && !root.holdingStill
+                    && !root.reloading && String(player.source) !== ""
+                    && player.playbackState !== MediaPlayer.PlayingState)
+                root.restartPlayback()
+        }
+    }
+    Timer {
+        id: reloadTimer
+        interval: 1500
+        repeat: false
+        onTriggered: root.reloading = false
     }
 
     // --- GIF: stepped by a timer, so a 60 fps GIF is drawn at the cap ---
@@ -222,6 +287,9 @@ WallpaperItem {
             if (url)
                 lastFrame.source = url
             root.released = true
+            startWatchdog.stop()
+            reloadTimer.stop()
+            root.reloading = false
             player.stop()
         }
         if (!root.gif && String(root.configuration.Still) === "" && video.width > 0)
@@ -230,23 +298,57 @@ WallpaperItem {
             drop("")
     }
 
+    function scheduleReload(reason) {
+        if (root.gif || root.resting || root.released || root.holdingStill || root.reloading)
+            return
+        console.warn("org.rift.animated: retrying", String(root.source), reason)
+        root.reloading = true
+        startWatchdog.stop()
+        reloadTimer.restart()
+    }
+
+    function restartPlayback() {
+        if (root.gif || root.resting || root.released || root.holdingStill)
+            return
+        if (String(root.source) === "")
+            return
+        if (player.mediaStatus === MediaPlayer.InvalidMedia) {
+            scheduleReload("invalid media")
+            return
+        }
+        if (player.playbackState !== MediaPlayer.PlayingState)
+            player.play()
+        startWatchdog.restart()
+    }
+
     function apply() {
         if (root.gif) {
             stepper.running = !root.resting && gifView.status === AnimatedImage.Ready && !gifView.playing
         } else if (root.resting) {
-            player.pause()
-        } else {
-            player.play()
+            startWatchdog.stop()
+            if (!root.released)
+                player.pause()
+        } else if (!root.reloading && String(root.source) !== "") {
+            if (player.playbackState !== MediaPlayer.PlayingState)
+                player.play()
+            startWatchdog.restart()
         }
     }
     onRestingChanged: {
         if (!resting)
             ++releaseTicket
+        else
+            startWatchdog.stop()
         if (!resting && released) {
             released = false
             lastFrame.source = ""
         }
         apply()
     }
-    onSourceChanged: apply()
+    onSourceChanged: {
+        reloading = false
+        reloadTimer.stop()
+        startWatchdog.stop()
+        apply()
+    }
 }

@@ -1,5 +1,5 @@
 # The Raye Shade wallpapers: the Dark and Light defaults are the exact
-# supplied artwork (wallpaper-dark-mode.png / wallpaper-light-mode.png),
+# supplied artwork (1671x941.png / 1672x941.png),
 # and the remaining Rift-* wallpapers are drawn by art/wallpapers.py.
 import hashlib
 import json
@@ -15,10 +15,10 @@ INSTALL = (REPO / "debian" / "rift-theme.install").read_text(encoding="utf-8")
 FIXED = sorted(p for p in WALL.iterdir()
                if p.name.startswith("Rift") and (p / "contents" / "images").is_dir())
 SUPPLIED = {
-    "Rift": ("wallpaper-dark-mode.png",
+    "Rift": ("1671x941.png",
              "49db41b76f3dbdb4a9ec17aded10b704e5775dd43a4c66a9a6aebdbd70ebb2b4",
              (1671, 941)),
-    "Rift-Lumen": ("wallpaper-light-mode.png",
+    "Rift-Lumen": ("1672x941.png",
                    "86c83144293a57b1bdae1aed2e260330108dc734143eadca0f1d6c9f96febb49",
                    (1672, 941)),
 }
@@ -75,6 +75,14 @@ def test_violet_is_a_detail(pkg):
     img = Image.open(pictures(pkg)[0]).convert("HSV").resize((480, 270))
     violet = sum(1 for h, s, v in img.getdata() if 180 <= h <= 215 and s > 60 and v > 60)
     assert violet / (480 * 270) <= 0.03
+
+
+@pytest.mark.parametrize("name", sorted(SUPPLIED))
+def test_default_wallpapers_use_plasma_resolution_filenames(name):
+    """Plasma's image wallpaper plugin only resolves package images named
+    <width>x<height>.<ext>; descriptive names render a blank white screen."""
+    filename, _digest, size = SUPPLIED[name]
+    assert filename == f"{size[0]}x{size[1]}.png"
 
 
 @pytest.mark.parametrize("name", sorted(SUPPLIED))

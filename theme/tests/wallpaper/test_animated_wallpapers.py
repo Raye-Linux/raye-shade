@@ -1,0 +1,83 @@
+"""The theme-matched Animated Wallpapers: the supplied 4K Dark and Light MP4s."""
+import hashlib
+import json
+import pathlib
+
+from PIL import Image
+
+REPO = pathlib.Path(__file__).resolve().parents[2]
+MOTION = REPO / "wallpaper-animated" / "motion"
+PLUGIN = REPO / "wallpaper-animated" / "org.rift.animated"
+SUPPLIED = {
+    "sombre_rapide_4K.mp4": ("daa7e4739f70db067170ee791a7ccd22c1a7af70f1d9774f0020de979a8d2078",
+                             15947214, "Dark", "sombre"),
+    "clair_rapide_4K.mp4": ("bde5a87c8be08328642c0e05e8a688168f30f03ee9b745394e626eb4133d9464",
+                            18785502, "Light", "clair"),
+}
+
+
+def test_supplied_mp4_assets_are_exact_and_replace_the_old_dark_light_files():
+    for name, (digest, size, _mode, _fr) in SUPPLIED.items():
+        path = MOTION / name
+        data = path.read_bytes()
+        assert len(data) == size
+        assert hashlib.sha256(data).hexdigest() == digest
+        assert data[4:8] == b"ftyp", name
+    names = {p.name for p in MOTION.iterdir()}
+    for gone in ("rift-dark.webm", "rift-light.webm", "rift-dark.jpg", "rift-light.jpg"):
+        assert gone not in names, gone
+
+
+def test_each_mp4_has_a_matching_still_and_metadata_preset():
+    meta = json.loads((MOTION / "metadata.json").read_text(encoding="utf-8"))
+    for name, (_digest, _size, mode, french) in SUPPLIED.items():
+        key = pathlib.Path(name).stem
+        still = MOTION / f"{key}.jpg"
+        assert still.is_file(), still
+        with Image.open(still) as im:
+            assert im.format == "JPEG"
+            assert im.size == (1920, 1080)
+        entry = meta[key]
+        assert mode in entry["Name"] and french in entry["Name[fr]"]
+    assert "rift-dark" not in meta and "rift-light" not in meta
+    # The two extra generated motion backgrounds stay available.
+    assert "rift-strata" in meta and "rift-paper" in meta
+
+
+def test_plugin_config_defaults_point_at_the_dark_mp4_and_its_still():
+    text = (PLUGIN / "contents" / "config" / "main.xml").read_text(encoding="utf-8")
+    assert "file:///usr/share/rift/wallpapers/motion/sombre_rapide_4K.mp4" in text
+    assert "file:///usr/share/rift/wallpapers/motion/sombre_rapide_4K.jpg" in text
+    assert "rift-dark.webm" not in text and "rift-light.webm" not in text
+
+
+def test_plugin_autoplays_and_recovers_instead_of_staying_on_the_still():
+    text = (PLUGIN / "contents" / "ui" / "main.qml").read_text(encoding="utf-8")
+    assert "loops: MediaPlayer.Infinite" in text
+    assert "autoPlay:" in text
+    assert "root.framesDecoded++" in text
+    assert "onErrorOccurred:" in text
+    assert "scheduleReload(" in text
+    assert "restartPlayback()" in text
+    assert "startWatchdog.restart()" in text
+    assert "onMediaStatusChanged:" in text
+    assert "MediaPlayer.LoadedMedia" in text and "MediaPlayer.BufferedMedia" in text
+    # An error must not leave the still picture covering the desktop forever.
+    assert "player.error !== MediaPlayer.NoError" not in text
+    assert "player.error === MediaPlayer.NoError" in text
+
+
+def test_packaging_and_preload_carry_the_new_assets_and_multimedia_deps():
+    control = (REPO / "debian" / "control").read_text(encoding="utf-8")
+    assert "qml6-module-qtmultimedia" in control
+    assert "libqt6multimedia6" in control
+    assert "ffmpeg" in control
+    install = (REPO / "debian" / "rift-theme.install").read_text(encoding="utf-8")
+    assert "wallpaper-animated/motion usr/share/rift/wallpapers" in install
+    preload = (REPO / "session" / "rift-preload").read_text(encoding="utf-8")
+    assert "-o -name '*.mp4'" in preload
+    preload_test = (REPO / "session" / "tests" / "test-preload.sh").read_text(encoding="utf-8")
+    for name in SUPPLIED:
+        assert name in preload_test
+    for gone in ("rift-dark.webm", "rift-light.webm", "rift-dark.jpg", "rift-light.jpg"):
+        assert gone not in preload_test

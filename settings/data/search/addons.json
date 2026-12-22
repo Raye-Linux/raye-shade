@@ -3,61 +3,72 @@
     "entries": [
         {
             "id": "addons/desktop#desktop-icon-outline",
-            "label": "Desktop icon placement outline",
-            "label_fr": "Contour de placement des icônes du bureau",
-            "label_es": "Contorno de colocación de iconos del escritorio",
-            "label_de": "Platzierungsrahmen für Desktop-Symbole",
-            "label_pt": "Contorno de posicionamento de ícones da área de trabalho",
-            "label_it": "Contorno di posizionamento delle icone del desktop",
-            "label_uk": "Контур розміщення значків робочого столу",
+            "label": "Desktop icon placement grid",
+            "label_fr": "Grille de placement des icônes du bureau",
+            "label_es": "Cuadrícula de colocación de iconos del escritorio",
+            "label_de": "Platzierungsraster für Desktop-Symbole",
+            "label_pt": "Grade de posicionamento de ícones da área de trabalho",
+            "label_it": "Griglia di posizionamento delle icone del desktop",
+            "label_uk": "Сітка розміщення значків робочого столу",
             "keywords": [
                 "add-ons",
                 "desktop icon",
-                "placement outline",
-                "blue outline",
+                "placement grid",
+                "neutral grid",
+                "3x3 grid",
+                "rounded grid",
                 "drag icon",
-                "grid cell",
-                "selection outline"
+                "grid guide"
             ],
             "keywords_fr": [
                 "modules complémentaires",
                 "icône du bureau",
-                "contour de placement",
-                "contour bleu",
+                "grille de placement",
+                "grille neutre",
+                "grille 3x3",
+                "grille arrondie",
                 "glisser une icône",
-                "grille"
+                "repère de grille"
             ],
             "keywords_es": [
                 "complementos",
                 "icono del escritorio",
-                "contorno de colocación",
-                "contorno azul",
+                "cuadrícula de colocación",
+                "cuadrícula neutra",
+                "cuadrícula 3x3",
+                "cuadrícula redondeada",
                 "arrastrar icono",
-                "cuadrícula"
+                "guía de cuadrícula"
             ],
             "keywords_de": [
                 "erweiterungen",
                 "desktop-symbol",
-                "platzierungsrahmen",
-                "blauer rahmen",
+                "platzierungsraster",
+                "neutrales raster",
+                "3x3-raster",
+                "abgerundetes raster",
                 "symbol ziehen",
-                "raster"
+                "rasterhilfe"
             ],
             "keywords_pt": [
                 "complementos",
                 "ícone da área de trabalho",
-                "contorno de posicionamento",
-                "contorno azul",
+                "grade de posicionamento",
+                "grade neutra",
+                "grade 3x3",
+                "grade arredondada",
                 "arrastar ícone",
-                "grade"
+                "guia de grade"
             ],
             "keywords_it": [
                 "componenti aggiuntivi",
                 "icona del desktop",
-                "contorno di posizionamento",
-                "contorno blu",
+                "griglia di posizionamento",
+                "griglia neutra",
+                "griglia 3x3",
+                "griglia arrotondata",
                 "trascinare icona",
-                "griglia"
+                "guida a griglia"
             ]
         },
         {
@@ -115,12 +126,12 @@
         },
         {
             "id": "addons/desktop#animated-wallpaper",
-            "label": "Animated Wallpaper",
-            "label_fr": "Fond d'écran animé",
-            "label_es": "Fondo de pantalla animado",
-            "label_de": "Animierter Hintergrund",
-            "label_pt": "Papel de parede animado",
-            "label_it": "Sfondo animato",
+            "label": "Animated Wallpapers",
+            "label_fr": "Fonds d'écran animés",
+            "label_es": "Fondos de pantalla animados",
+            "label_de": "Animierte Hintergründe",
+            "label_pt": "Papéis de parede animados",
+            "label_it": "Sfondi animati",
             "label_uk": "Анімовані шпалери",
             "keywords": [
                 "add-ons",

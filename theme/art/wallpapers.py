@@ -279,8 +279,9 @@ def night(w, h, grain=1.8):
 # --- the packages ------------------------------------------------------
 
 # folder: (Name, Name[fr], draw)
-# Rift and Rift-Lumen are the exact supplied wallpaper-dark-mode.png and
-# wallpaper-light-mode.png files: never drawn, never overwritten here.
+# Rift (1671x941.png) and Rift-Lumen (1672x941.png) are the exact supplied
+# PNG wallpapers, named <width>x<height>.png as Plasma requires: never drawn,
+# never overwritten here.
 WALLPAPERS = {
     "Rift-Strata": ("Strata", "Strates", strata),
     "Rift-Ridge": ("Ridge", "Crêtes", ridge),

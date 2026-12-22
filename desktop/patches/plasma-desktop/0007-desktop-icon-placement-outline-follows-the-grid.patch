@@ -1,19 +1,23 @@
-Subject: desktop add-on: blue rounded-square placement outline on the target cell
+Subject: desktop add-on: 3 x 3 rounded neutral placement grid follows the desktop icon grid
 
-While a desktop icon is dragged, the desktop gave no visual clue which grid
-cell the icon would land in. Icons moved only once the drag ended and the
-pointer could sit between cells with no placement frame at all.
+While a desktop icon is dragged, the desktop gave no visual clue where it
+would land. The old blue rounded-square placement plate looked heavy and did
+not match Raye Shade's restrained design.
 
 Now, while an icon (file, folder, application launcher or link) is dragged
-on the desktop's manual grid, a single blue rounded-square placement
-outline appears on the grid cell that will receive it. It uses the same
-cell, cursor-offset and free-cell math as the drop handler, so it follows
-the grid, stays aligned with the icon, and never draws a second overlapping
-outline. The outer halo and inner bright outline ease in briefly and
-respect reduced-motion settings. The built-in Add-ons switch in Raye Shade
-Settings (riftshellrc [Addons] DesktopIconOutline, default on) shows or
-hides the outline at once; with it off the drag outline is not drawn and
-icon positioning, snapping and the grid stay unchanged.
+on the desktop's manual grid, a subtle 3 x 3 placement grid appears centred
+on the grid cell that will receive it. It uses the same cell, cursor-offset
+and free-cell math as the drop handler, so the guide follows the grid and
+shows where the icon will really land. Each of the nine cells is a rounded
+glass tile in neutral theme ink (no accent blue, no filled blue square):
+the target cell is strongest with a soft halo and a quiet rounded dot, while
+its neighbours fade toward the corners. The tiles adapt to Light and Dark
+themes and stay readable over both light and dark wallpapers. The guide
+fades and scales in while dragging, then fades and scales out smoothly when
+the drag ends, and respects reduced-motion settings. The built-in Add-ons
+switch in Raye Shade Settings (riftshellrc [Addons] DesktopIconOutline,
+default on) shows or hides the guide at once; with it off the guide is not
+drawn and icon positioning, snapping and the grid stay unchanged.
 
 Reason: the placement cell is computed by the containment's own GridView,
 Positioner and FolderModel drop code; a look-and-feel package, config key
@@ -38,7 +42,7 @@ desktop's icon grid.
              main.backButton.handleDragMove();
          } else {
              if (main.backButton && main.backButton.containsDrag) {
-@@ -108,10 +110,14 @@
+@@ -108,15 +110,108 @@
              } else {
                  hoveredItem = null;
              }
@@ -53,10 +57,10 @@ desktop's icon grid.
          if (main.backButton && main.backButton.active) {
              main.backButton.endDragMove();
          } else if (hoveredItem && !hoveredItem.popupDialog) {
-@@ -119,6 +125,95 @@
+             hoveredItem = null;
          }
-     }
- 
++    }
++
 +    function placementCellFor(index) {
 +        if (index < 0 || !positioner.enabled || root.useListViewMode
 +                || positioner.perStripe <= 0 || gridView.cellWidth <= 0 || gridView.cellHeight <= 0) {
@@ -90,7 +94,7 @@ desktop's icon grid.
 +
 +    // Rift: the grid cell the current desktop drag will land in. The
 +    // arithmetic mirrors FolderModel onMove() below and Positioner::move(),
-+    // so the frame follows the same cell the drop will really use.
++    // so the placement grid is centred on the cell the drop will really use.
 +    function updatePlacementIndicator(dropPos, itemUnderPointer) {
 +        if (!ShellSettings.desktopIconOutline || !main.dragging || !positioner.enabled
 +                || root.useListViewMode || gridView.dragSourceIndex < 0
@@ -144,25 +148,23 @@ desktop's icon grid.
 +        }
 +
 +        gridView.placementIndex = to;
-+    }
-+
-     function dropItemAt(pos) {
-         let item = gridView.safeItemAt(pos.x, pos.y);
+     }
  
-@@ -164,6 +259,13 @@
+     function dropItemAt(pos) {
+@@ -163,6 +258,13 @@
+         // but we have to call it after a selection is done
          function onSelectionDone() {
              main.generateDragImage();
-         }
++        }
 +
 +        function onDraggingChanged() {
 +            if (!dir.dragging) {
 +                gridView.placementIndex = -1;
 +                gridView.dragSourceIndex = -1;
 +            }
-+        }
+         }
      }
  
-     Connections {
 @@ -531,6 +633,8 @@
                      dragY = mouse.y;
                      gridView.verticalDropHitscanOffset = pressedItem.iconArea.y + (pressedItem.iconArea.height / 2);
@@ -172,72 +174,184 @@ desktop's icon grid.
                      dir.dragSelected(mouse.x, mouse.y);
                      dragX = -1;
                      dragY = -1;
-@@ -701,6 +805,11 @@
+@@ -700,6 +804,11 @@
+                 property bool iconsLanded: false
  
                  property FolderItemDelegate hoveredItem: null
- 
++
 +                // Rift: where a drag started and the grid cell the placement
-+                // outline marks while it is in flight
++                // grid is centred on while it is in flight
 +                property int dragSourceIndex: -1
 +                property int placementIndex: -1
-+
+ 
                  property int anchorIndex: 0
                  property bool ctrlPressed: false
-                 property bool shiftPressed: false
-@@ -1232,6 +1341,59 @@
+@@ -1232,6 +1341,171 @@
                  }
              }
  
-+            // Rift: one rounded-square placement outline on the cell a dragged
-+            // desktop icon will land in. It lives in the grid's content item
-+            // so it scrolls with the icons and is clipped to the viewport. It
-+            // only draws: it takes no input and never covers the drag ghost.
-+            Item {
-+                id: placementIndicator
-+                objectName: "desktopIconPlacementIndicator"
++            // Rift: a subtle 3 x 3 rounded placement guide centred on the
++            // cell a dragged desktop icon will land in. It lives in the
++            // grid's content item so it scrolls with the icons and is clipped
++            // to the viewport. It only draws: it takes no input and never
++            // covers the drag ghost.
++            Canvas {
++                id: placementGrid
++                objectName: "desktopIconPlacementGrid"
 +                parent: gridView.contentItem
 +                z: 99998
++                antialiasing: true
 +
 +                readonly property var cell: main.placementCellFor(gridView.placementIndex)
 +                readonly property bool active: ShellSettings.desktopIconOutline
 +                    && main.dragging && gridView.placementIndex >= 0 && positioner.enabled
 +                    && !root.useListViewMode && cell !== null
-+                readonly property real inset: Math.max(1, Math.round(Kirigami.Units.smallSpacing * 0.5))
-+                readonly property real ringInset: Math.max(4, Math.round(Math.min(width, height) * 0.07))
++                    && gridView.cellWidth > 0 && gridView.cellHeight > 0
++                readonly property color tint: Kirigami.Theme.textColor
++                readonly property int edge: Math.max(6, Math.round(Math.min(gridView.cellWidth, gridView.cellHeight) * 0.09))
++                // keep the last cell while the guide fades out after release
++                property var frozenCell: null
 +
-+                x: cell !== null ? cell.x + inset : 0
-+                y: cell !== null ? cell.y + inset : 0
-+                width: cell !== null ? Math.max(0, cell.width - inset * 2) : 0
-+                height: cell !== null ? Math.max(0, cell.height - inset * 2) : 0
++                onCellChanged: {
++                    if (cell !== null) {
++                        frozenCell = cell;
++                        requestPaint();
++                    }
++                }
++
++                x: frozenCell !== null ? frozenCell.x - gridView.cellWidth - edge : 0
++                y: frozenCell !== null ? frozenCell.y - gridView.cellHeight - edge : 0
++                width: 3 * gridView.cellWidth + 2 * edge
++                height: 3 * gridView.cellHeight + 2 * edge
 +
 +                visible: opacity > 0.001
 +                opacity: active ? 1 : 0
++                scale: active ? 1 : 0.96
++                transformOrigin: Item.Center
 +                Behavior on opacity {
 +                    NumberAnimation {
-+                        duration: Kirigami.Units.longDuration <= 1 ? 0 : 120
++                        duration: Kirigami.Units.longDuration <= 1 ? 0 : (placementGrid.active ? 160 : 280)
++                        easing.type: placementGrid.active ? Easing.OutCubic : Easing.InOutQuad
++                    }
++                }
++                Behavior on scale {
++                    NumberAnimation {
++                        duration: Kirigami.Units.longDuration <= 1 ? 0 : 220
 +                        easing.type: Easing.OutCubic
 +                    }
 +                }
 +
-+                readonly property real cornerRadius: Math.max(8, Math.min(width, height) * 0.22)
++                onTintChanged: requestPaint()
++                onWidthChanged: requestPaint()
++                onHeightChanged: requestPaint()
++                onEdgeChanged: requestPaint()
++                onActiveChanged: if (active) requestPaint()
++                Component.onCompleted: requestPaint()
 +
-+                // soft blue plate inside a thin outer halo
-+                Rectangle {
-+                    anchors.fill: parent
-+                    radius: placementIndicator.cornerRadius
-+                    color: Qt.rgba(0.10, 0.48, 0.98, 0.32)
-+                    border.width: 2
-+                    border.color: Qt.rgba(0.40, 0.74, 1.0, 0.55)
-+                }
++                onPaint: {
++                    const ctx = getContext("2d");
++                    const w = width;
++                    const h = height;
++                    const cw = gridView.cellWidth;
++                    const ch = gridView.cellHeight;
++                    const m = edge;
++                    if (w <= 0 || h <= 0 || cw <= 0 || ch <= 0) {
++                        return;
++                    }
++                    ctx.clearRect(0, 0, w, h);
 +
-+                // crisp inner outline, matching the double ring of the reference
-+                Rectangle {
-+                    anchors.fill: parent
-+                    anchors.margins: placementIndicator.ringInset
-+                    radius: Math.max(4, placementIndicator.cornerRadius - placementIndicator.ringInset)
-+                    color: "transparent"
-+                    border.width: 2
-+                    border.color: Qt.rgba(0.78, 0.92, 1.0, 0.95)
++                    // Neutral theme ink, quantised to a pure grey so no accent
++                    // hue leaks in. On dark themes light ink sits on a dark
++                    // translucent tile; on light themes dark ink sits on a
++                    // light one, so the guide stays visible over both light
++                    // and dark wallpapers.
++                    const lum = Math.round(((tint.r + tint.g + tint.b) / 3) * 255);
++                    const darkTheme = lum >= 128;
++                    const ink = lum;
++                    const paper = darkTheme ? 8 : 250;
++                    const rgba = function(level, alpha) {
++                        return "rgba(" + level + "," + level + "," + level + "," + alpha + ")";
++                    };
++                    const rounded = function(x, y, ww, hh, r) {
++                        const rr = Math.min(r, ww / 2, hh / 2);
++                        ctx.beginPath();
++                        ctx.moveTo(x + rr, y);
++                        ctx.lineTo(x + ww - rr, y);
++                        ctx.quadraticCurveTo(x + ww, y, x + ww, y + rr);
++                        ctx.lineTo(x + ww, y + hh - rr);
++                        ctx.quadraticCurveTo(x + ww, y + hh, x + ww - rr, y + hh);
++                        ctx.lineTo(x + rr, y + hh);
++                        ctx.quadraticCurveTo(x, y + hh, x, y + hh - rr);
++                        ctx.lineTo(x, y + rr);
++                        ctx.quadraticCurveTo(x, y, x + rr, y);
++                        ctx.closePath();
++                    };
++
++                    const padX = Math.max(3, Math.round(cw * 0.075));
++                    const padY = Math.max(3, Math.round(ch * 0.075));
++                    const tw = cw - 2 * padX;
++                    const th = ch - 2 * padY;
++                    const radius = Math.max(6, Math.min(18, Math.round(Math.min(tw, th) * 0.24)));
++                    // The target cell is clear; its neighbours are quieter,
++                    // the four corners quieter still.
++                    const weights = [0.50, 0.68, 0.50,
++                                     0.68, 1.00, 0.68,
++                                     0.50, 0.68, 0.50];
++                    ctx.lineJoin = "round";
++
++                    for (let row = 0; row < 3; ++row) {
++                        for (let col = 0; col < 3; ++col) {
++                            const idx = row * 3 + col;
++                            const center = idx === 4;
++                            const weight = weights[idx];
++                            const x = m + col * cw + padX;
++                            const y = m + row * ch + padY;
++
++                            // soft neutral halo on the target cell only
++                            if (center) {
++                                rounded(x - 1, y - 1, tw + 2, th + 2, radius + 1);
++                                ctx.lineWidth = 7;
++                                ctx.strokeStyle = rgba(ink, 0.10);
++                                ctx.stroke();
++                                rounded(x - 1, y - 1, tw + 2, th + 2, radius + 1);
++                                ctx.lineWidth = 3;
++                                ctx.strokeStyle = rgba(ink, 0.16);
++                                ctx.stroke();
++                            }
++
++                            // rounded glass tile: subtle neutral fill, never
++                            // an accent-blue block
++                            const fillAlpha = (center ? (darkTheme ? 0.44 : 0.56)
++                                                      : (darkTheme ? 0.24 : 0.32)) * (0.55 + 0.45 * weight);
++                            rounded(x, y, tw, th, radius);
++                            ctx.fillStyle = rgba(paper, fillAlpha);
++                            ctx.fill();
++
++                            // soft top sheen for rounded depth
++                            const gradient = ctx.createLinearGradient(x, y, x, y + th);
++                            gradient.addColorStop(0, rgba(ink, center ? 0.12 : 0.05));
++                            gradient.addColorStop(0.5, rgba(ink, 0.0));
++                            gradient.addColorStop(1, rgba(paper, center ? 0.16 : 0.08));
++                            rounded(x, y, tw, th, radius);
++                            ctx.fillStyle = gradient;
++                            ctx.fill();
++
++                            // neutral rounded outline; the target cell is
++                            // stronger, the surrounding eight stay faint
++                            rounded(x, y, tw, th, radius);
++                            ctx.lineWidth = center ? 1.6 : 1.0;
++                            ctx.strokeStyle = rgba(ink, center ? 0.78 : 0.24 * weight + 0.08);
++                            ctx.stroke();
++
++                            // one quiet rounded dot marks the target cell
++                            if (center) {
++                                const dw = Math.max(4, Math.round(Math.min(tw, th) * 0.14));
++                                rounded(x + (tw - dw) / 2, y + (th - dw) / 2, dw, dw, dw * 0.42);
++                                ctx.fillStyle = rgba(ink, 0.62);
++                                ctx.fill();
++                            }
++                        }
++                    }
 +                }
 +            }
 +

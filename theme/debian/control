@@ -112,9 +112,11 @@ Architecture: all
 # the desktop's shell package, and apt has to refuse rather than hand over a
 # desktop that cannot draw its own bar.
 Depends: breeze,
+         ffmpeg,
          fonts-cascadia-code,
          fonts-inter,
          libglib2.0-bin,
+         libqt6multimedia6,
          plasma-workspace,
          plymouth-theme-rift,
          python3,
@@ -126,7 +128,7 @@ Depends: breeze,
          ${misc:Depends}
 Description: Rift OS desktop look
  The Rift look for Plasma: dark colours with a gray accent, the Inter
- font, six wallpapers and two animated ones, the Rift logo on the Start
+ font, six wallpapers and two 4K animated ones, the Rift logo on the Start
  button, a centred taskbar, the login splash and the login screen
  background.
  .

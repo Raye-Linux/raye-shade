@@ -7,11 +7,11 @@
   <group name="General">
     <entry name="Source" type="Url">
       <label>The GIF, mp4 or webm file</label>
-      <default>file:///usr/share/rift/wallpapers/motion/rift-strata.webm</default>
+      <default>file:///usr/share/rift/wallpapers/motion/sombre_rapide_4K.mp4</default>
     </entry>
     <entry name="Still" type="Url">
-      <label>A picture shown while the file loads, and when it can't be read</label>
-      <default>file:///usr/share/rift/wallpapers/motion/rift-strata.jpg</default>
+      <label>A picture shown while the video loads and when motion is reduced</label>
+      <default>file:///usr/share/rift/wallpapers/motion/sombre_rapide_4K.jpg</default>
     </entry>
     <entry name="FillMode" type="Int">
       <label>Qt Quick fill mode</label>

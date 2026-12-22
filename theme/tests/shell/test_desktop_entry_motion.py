@@ -121,3 +121,57 @@ def test_addons_switches_default_on_and_gate_both_features():
              / "0007-desktop-icon-placement-outline-follows-the-grid.patch").read_text(encoding="utf-8")
     assert "import org.rift.shell" in patch
     assert "ShellSettings.desktopIconOutline" in patch
+    # the placement guide is a neutral 3 x 3 rounded grid, not a blue filled square
+    assert "desktopIconPlacementGrid" in patch
+    assert "3 x 3" in patch
+    assert "for (let row = 0; row < 3; ++row)" in patch
+    assert "weights = [0.50, 0.68, 0.50," in patch
+    assert "const radius" in patch
+    assert "Behavior on opacity" in patch
+    assert "Behavior on scale" in patch
+    assert "Easing.OutCubic" in patch
+    assert "destination-in" not in patch
+    assert "const columns = 9;" not in patch
+    assert "const rows = 9;" not in patch
+    assert "9 x 9" not in patch
+    assert "Kirigami.Theme.textColor" in patch
+    assert "Qt.rgba(0.10, 0.48, 0.98" not in patch
+    assert "placementIndicator" not in patch
+    # the icon placement/drop logic is untouched
+    assert "function placementCellFor(index)" in patch
+    assert "function updatePlacementIndicator(dropPos, itemUnderPointer)" in patch
+
+
+def test_desktop_placement_guide_is_rounded_3x3_and_fades_smoothly():
+    patch = (Path(ROOT).parent / "desktop" / "patches" / "plasma-desktop"
+             / "0007-desktop-icon-placement-outline-follows-the-grid.patch").read_text(encoding="utf-8")
+    # appears only while dragging and keeps its last cell while fading out
+    assert "ShellSettings.desktopIconOutline" in patch
+    assert "main.dragging && gridView.placementIndex >= 0" in patch
+    assert "clearPlacementIndicator();" in patch
+    assert "frozenCell" in patch
+    assert "visible: opacity > 0.001" in patch
+    # a real 3 x 3 grid of rounded tiles, not just renamed lines
+    assert "for (let row = 0; row < 3; ++row)" in patch
+    assert "for (let col = 0; col < 3; ++col)" in patch
+    assert "quadraticCurveTo" in patch
+    assert "const radius = Math.max(6" in patch
+    assert "const weights = [0.50, 0.68, 0.50," in patch
+    assert "soft neutral halo on the target cell only" in patch
+    # neutral theme-derived Light/Dark colours, readable on either wallpaper
+    assert "const lum = Math.round(((tint.r + tint.g + tint.b) / 3) * 255)" in patch
+    assert "const darkTheme = lum >= 128" in patch
+    assert "const paper = darkTheme ? 8 : 250" in patch
+    assert "Qt.rgba(0.10, 0.48, 0.98" not in patch
+    # smooth opacity and scale transitions, instant with reduced motion
+    assert "opacity: active ? 1 : 0" in patch
+    assert "scale: active ? 1 : 0.96" in patch
+    assert "Behavior on opacity" in patch
+    assert "Behavior on scale" in patch
+    assert "placementGrid.active ? 160 : 280" in patch
+    assert "Easing.OutCubic" in patch and "Easing.InOutQuad" in patch
+    assert "Kirigami.Units.longDuration <= 1 ? 0 :" in patch
+    # icon placement/drop code stays untouched
+    assert "function placementCellFor(index)" in patch
+    assert "function updatePlacementIndicator(dropPos, itemUnderPointer)" in patch
+    assert "function dropItemAt(pos)" in patch

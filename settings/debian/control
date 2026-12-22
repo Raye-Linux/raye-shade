@@ -23,6 +23,7 @@ Package: rift-settings
 Architecture: any
 Depends: libnotify-bin, qml6-module-org-kde-kirigami, qml6-module-qtquick-layouts,
          qml6-module-qtquick-controls, qml6-module-qtmultimedia,
+         libqt6multimedia6, ffmpeg,
          qml6-module-org-kde-kcmutils, qml6-module-org-kde-layershell,
          systemsettings, kde-cli-tools, libkf6kcmutils-bin, rift-update,
          bluedevil, plasma-nm, power-profiles-daemon, accountsservice,
