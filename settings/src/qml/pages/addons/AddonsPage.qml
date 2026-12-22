@@ -35,8 +35,8 @@ PageScaffold {
         searchId: "desktop-icon-outline"
         iconName: "org.rift.settings-addons"
         iconFallback: "preferences-desktop"
-        title: i18nc("@title", "Desktop icon placement outline")
-        description: i18nc("@info", "Show the blue rounded-square outline on the desktop grid cell where a dragged icon will be placed")
+        title: i18nc("@title", "Desktop icon placement grid")
+        description: i18nc("@info", "Show a subtle 9 × 9 neutral placement grid around the desktop grid cell where a dragged icon will be placed")
         checked: addons.desktopIconOutline
         onToggled: addons.desktopIconOutline = checked
     }
@@ -57,8 +57,8 @@ PageScaffold {
         searchId: "animated-wallpaper"
         iconName: "org.rift.settings-addons"
         iconFallback: "preferences-desktop"
-        title: i18nc("@title", "Animated Wallpaper")
-        description: i18nc("@info", "Use the Rift animation that matches the light or dark theme as the desktop wallpaper; a still picture is shown when animations are reduced")
+        title: i18nc("@title", "Animated Wallpapers")
+        description: i18nc("@info", "Use the animated wallpaper that matches the light or dark theme instead of the static picture; a still image is shown when animations are reduced")
         checked: addons.animatedWallpaper
         onToggled: addons.animatedWallpaper = checked
     }

@@ -121,3 +121,11 @@ def test_addons_switches_default_on_and_gate_both_features():
              / "0007-desktop-icon-placement-outline-follows-the-grid.patch").read_text(encoding="utf-8")
     assert "import org.rift.shell" in patch
     assert "ShellSettings.desktopIconOutline" in patch
+    # the placement guide is a neutral 9 x 9 grid, not a blue filled square
+    assert "desktopIconPlacementGrid" in patch
+    assert "const columns = 9;" in patch
+    assert "const rows = 9;" in patch
+    assert "destination-in" in patch
+    assert "Kirigami.Theme.textColor" in patch
+    assert "Qt.rgba(0.10, 0.48, 0.98" not in patch
+    assert "placementIndicator" not in patch
