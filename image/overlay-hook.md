@@ -51,7 +51,7 @@ merge/add mode in `Raye-Linux/iso/tools/publish-repo` is required to add a
 single changed add-on `.deb` to the existing suite without replacing the
 base package set; see `docs/UPSTREAM.md`.
 
-## What Raye Shade packages rely on
+## What Raye Shade packages rely on >
 
 - All archive tools in `raye-security` exist in Ubuntu 26.04 (`resolute`);
   no package version is pinned.
@@ -68,7 +68,7 @@ base package set; see `docs/UPSTREAM.md`.
   scanner packages being absent or stopped.
 - Preseed answers debconf so image builds and offline updates never prompt.
 
-## Status
+## Status >
 
 - Add-on packages build and test with `dpkg-buildpackage` on Ubuntu 26.04;
   compatibility with the actual Raye Linux 3.0 archive is verified in the
