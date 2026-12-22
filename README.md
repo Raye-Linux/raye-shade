@@ -32,7 +32,7 @@ Official Raye Linux 3.0 base (unchanged identity)
   raye-release, raye-archive-keyring, raye-system, raye-kernel, Ubuntu base
 ```
 
-Full details:
+Full details: >
 
 - [`docs/3.0/ARCHITECTURE.md`](docs/3.0/ARCHITECTURE.md) — layers, live boot
   and session flow, theme/shell architecture, branding/asset flow, build
