@@ -22,7 +22,7 @@ integration on top.
 | [`Vivihi01/security`](https://github.com/Vivihi01/security) | **ARCHIVED / LEGACY / DEPRECATED** | Former cybersecurity-edition project, superseded by Raye Shade. Preserved for history only; do not use it for active development, as a source of truth for Raye Shade, or for new commits, features, or pull requests. |
 
 See [`docs/PROJECT_INVENTORY.md`](docs/PROJECT_INVENTORY.md) for the project
-repository inventory and status policy.
+repository status, the OS source map and where to edit key components.
 
 ## How it is built >
 

@@ -2,9 +2,11 @@
 
 ## Repository status inventory
 
-- [PROJECT_INVENTORY.md](PROJECT_INVENTORY.md) — active and legacy repository
-  status. [`Raye-Linux/raye-shade`](https://github.com/Raye-Linux/raye-shade) is
-  the active Raye Shade development repository and source of truth.
+- [PROJECT_INVENTORY.md](PROJECT_INVENTORY.md) — clear source map: active and
+  legacy repository status, where the OS source lives, and which files to edit
+  for common desktop, installer, security and ISO changes.
+  [`Raye-Linux/raye-shade`](https://github.com/Raye-Linux/raye-shade) is the
+  active Raye Shade development repository and source of truth.
   [`Vivihi01/security`](https://github.com/Vivihi01/security) is **ARCHIVED /
   LEGACY / DEPRECATED**, superseded by Raye Shade and preserved for history
   only.
