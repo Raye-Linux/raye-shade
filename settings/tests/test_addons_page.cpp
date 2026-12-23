@@ -178,6 +178,17 @@ private Q_SLOTS:
         clickRow(&view, animated);
         QVERIFY(!animated->property("checked").toBool());
         QCOMPARE(group().readEntry("AnimatedWallpaper", false), false);
+
+        QQuickItem *glassy = rowWithId(view.rootObject(), QStringLiteral("glassy"));
+        QVERIFY2(glassy, "the Glassy desktop switch is not on the page");
+        QVERIFY(!glassy->property("checked").toBool());
+        QVERIFY(!group().hasKey("Glassy"));
+        clickRow(&view, glassy);
+        QVERIFY(glassy->property("checked").toBool());
+        QCOMPARE(group().readEntry("Glassy", false), true);
+        QCOMPARE(group().readEntry("AnimatedWallpaper", false), false);
+        clickRow(&view, glassy);
+        QCOMPARE(group().readEntry("Glassy", false), false);
     }
 };
 

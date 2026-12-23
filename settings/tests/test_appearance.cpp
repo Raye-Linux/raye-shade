@@ -207,7 +207,7 @@ private Q_SLOTS:
     {
         const QStringList log = runScript(BackgroundSettings::animatedScript(QUrl::fromLocalFile(QStringLiteral("/v/sea.webm")),
                                                                              QUrl::fromLocalFile(QStringLiteral("/v/sea.jpg")), true, false), 2);
-        QCOMPARE(log.size(), 12);
+        QCOMPARE(log.size(), 14);
         QCOMPARE(log.at(0), QStringLiteral("0 plugin org.rift.animated"));
         QCOMPARE(log.at(1), QStringLiteral("0 Wallpaper/org.rift.animated/General Source=\"file:///v/sea.webm\""));
         QCOMPARE(log.at(2), QStringLiteral("0 Wallpaper/org.rift.animated/General Still=\"file:///v/sea.jpg\""));
@@ -215,7 +215,8 @@ private Q_SLOTS:
         QCOMPARE(log.at(3), QStringLiteral("0 Wallpaper/org.rift.animated/General FillMode=2"));
         QCOMPARE(log.at(4), QStringLiteral("0 Wallpaper/org.rift.animated/General PauseCovered=true"));
         QCOMPARE(log.at(5), QStringLiteral("0 Wallpaper/org.rift.animated/General PauseOnBattery=false"));
-        QCOMPARE(log.at(6), QStringLiteral("1 plugin org.rift.animated"));
+        QCOMPARE(log.at(6), QStringLiteral("0 Wallpaper/org.rift.animated/General Glass=false"));
+        QCOMPARE(log.at(7), QStringLiteral("1 plugin org.rift.animated"));
     }
 
     void themeWallpaperFollowsModeAndAddon()
@@ -237,14 +238,40 @@ private Q_SLOTS:
                               QStringLiteral("0 Wallpaper/org.rift.animated/General Still=\"file:///usr/share/rift/wallpapers/motion/sombre_rapide_4K.jpg\""),
                               QStringLiteral("0 Wallpaper/org.rift.animated/General FillMode=2"),
                               QStringLiteral("0 Wallpaper/org.rift.animated/General PauseCovered=false"),
-                              QStringLiteral("0 Wallpaper/org.rift.animated/General PauseOnBattery=false")}));
+                              QStringLiteral("0 Wallpaper/org.rift.animated/General PauseOnBattery=false"),
+                              QStringLiteral("0 Wallpaper/org.rift.animated/General Glass=false")}));
         QCOMPARE(runScript(AppearanceSettings::themeWallpaperScript(QStringLiteral("light"), true), 1),
                  (QStringList{QStringLiteral("0 plugin org.rift.animated"),
                               QStringLiteral("0 Wallpaper/org.rift.animated/General Source=\"file:///usr/share/rift/wallpapers/motion/clair_rapide_4K.mp4\""),
                               QStringLiteral("0 Wallpaper/org.rift.animated/General Still=\"file:///usr/share/rift/wallpapers/motion/clair_rapide_4K.jpg\""),
                               QStringLiteral("0 Wallpaper/org.rift.animated/General FillMode=2"),
                               QStringLiteral("0 Wallpaper/org.rift.animated/General PauseCovered=false"),
-                              QStringLiteral("0 Wallpaper/org.rift.animated/General PauseOnBattery=false")}));
+                              QStringLiteral("0 Wallpaper/org.rift.animated/General PauseOnBattery=false"),
+                              QStringLiteral("0 Wallpaper/org.rift.animated/General Glass=false")}));
+        // Glassy: the still theme picture through the plugin, or the animation, both with the glass
+        const QStringList still = runScript(AppearanceSettings::themeWallpaperScript(QStringLiteral("light"), false, true), 1);
+        QVERIFY(still.contains(QStringLiteral("0 plugin org.rift.animated")));
+        QVERIFY(still.contains(QStringLiteral("0 Wallpaper/org.rift.animated/General Source=\"\"")));
+        QVERIFY(still.contains(QStringLiteral("0 Wallpaper/org.rift.animated/General Still=\"file:///usr/share/wallpapers/Rift-Lumen/contents/images/1672x941.png\"")));
+        QVERIFY(still.contains(QStringLiteral("0 Wallpaper/org.rift.animated/General Glass=true")));
+        QVERIFY(QFile::exists(QString::fromUtf8(QT_TESTCASE_SOURCEDIR) + QStringLiteral("/../theme/wallpaper/Rift-Lumen/contents/images/1672x941.png")));
+        QVERIFY(QFile::exists(QString::fromUtf8(QT_TESTCASE_SOURCEDIR) + QStringLiteral("/../theme/wallpaper/Rift/contents/images/1671x941.png")));
+        const QStringList moving = runScript(AppearanceSettings::themeWallpaperScript(QStringLiteral("dark"), true, true), 1);
+        QVERIFY(moving.contains(QStringLiteral("0 Wallpaper/org.rift.animated/General Source=\"file:///usr/share/rift/wallpapers/motion/sombre_rapide_4K.mp4\"")));
+        QVERIFY(moving.contains(QStringLiteral("0 Wallpaper/org.rift.animated/General Glass=true")));
+
+        // the taskbar's Plasma style goes to glass and back; another style is left alone
+        const auto style = [this] {
+            return KConfig(m_config + QLatin1String("/plasmarc"), KConfig::SimpleConfig).group(QStringLiteral("Theme")).readEntry("name", QString());
+        };
+        AppearanceSettings::applyPlasmaStyle(true);
+        QCOMPARE(style(), QStringLiteral("rift-glass"));
+        AppearanceSettings::applyPlasmaStyle(false);
+        QCOMPARE(style(), QString());
+        writeFile(m_config + QLatin1String("/plasmarc"), "[Theme]\nname=other\n");
+        AppearanceSettings::applyPlasmaStyle(false);
+        QCOMPARE(style(), QStringLiteral("other"));
+
         QVERIFY(AppearanceSettings::themeWallpaperScript(QStringLiteral("other"), true).isEmpty());
         QCOMPARE(runScript(AppearanceSettings::themeWallpaperScript(QStringLiteral("other"), true), 1), QStringList());
 

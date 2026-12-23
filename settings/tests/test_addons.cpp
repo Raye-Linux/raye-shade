@@ -27,6 +27,7 @@ private Q_SLOTS:
         QVERIFY(addons.desktopIconOutline());
         QVERIFY(addons.desktopEntryAnimations());
         QVERIFY(!addons.animatedWallpaper());
+        QVERIFY(!addons.glassy());
         // reading a default writes nothing
         QVERIFY(!QFile::exists(file));
     }
@@ -49,12 +50,13 @@ private Q_SLOTS:
         {
             QFile f(file);
             QVERIFY(f.open(QIODevice::WriteOnly));
-            f.write("[Addons]\nDesktopIconOutline=maybe\nDesktopEntryAnimations=\nAnimatedWallpaper=maybe\n");
+            f.write("[Addons]\nDesktopIconOutline=maybe\nDesktopEntryAnimations=\nAnimatedWallpaper=maybe\nGlassy=maybe\n");
         }
         AddonsSettings addons(file);
         QVERIFY(addons.desktopIconOutline());
         QVERIFY(addons.desktopEntryAnimations());
         QVERIFY(!addons.animatedWallpaper());
+        QVERIFY(!addons.glassy());
     }
 
     void eachToggleWritesAndPersists()
@@ -98,6 +100,11 @@ private Q_SLOTS:
             // the same value again writes nothing and does not signal
             addons.setAnimatedWallpaper(true);
             QCOMPARE(changed.count(), 3);
+            addons.setGlassy(true);
+            QCOMPARE(changed.count(), 4);
+            QVERIFY(addons.glassy());
+            QVERIFY(addons.animatedWallpaper());
+            QCOMPARE(KConfig(file, KConfig::SimpleConfig).group(QStringLiteral("Addons")).readEntry("Glassy", false), true);
         }
         // a new Settings/session reads the persisted choices
         {
@@ -111,7 +118,11 @@ private Q_SLOTS:
             QVERIFY(again.animatedWallpaper());
             again.setDesktopEntryAnimations(true);
             QVERIFY(again.desktopEntryAnimations());
+            QVERIFY(again.glassy());
             again.setAnimatedWallpaper(false);
+            QVERIFY(again.glassy());
+            again.setGlassy(false);
+            QVERIFY(!again.glassy());
             QVERIFY(!again.animatedWallpaper());
             QCOMPARE(KConfig(file, KConfig::SimpleConfig).group(QStringLiteral("Addons"))
                          .readEntry("DesktopIconOutline", true), true);

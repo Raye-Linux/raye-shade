@@ -118,6 +118,8 @@ private Q_SLOTS:
         QVERIFY(d.desktopIconOutline());
         QVERIFY(d.desktopEntryAnimations());
         QVERIFY(!d.animatedWallpaper());
+        QVERIFY(!d.glassy());
+        QVERIFY(ShellSettings(config("[Addons]\nGlassy=true\n")).glassy());
         ShellSettings on(config("[Addons]\nAnimatedWallpaper=true\n"));
         QVERIFY(on.animatedWallpaper());
         QVERIFY(on.desktopIconOutline());

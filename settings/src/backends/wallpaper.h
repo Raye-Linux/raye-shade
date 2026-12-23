@@ -93,7 +93,7 @@ public:
     static QString pictureScript(const QUrl &image, int fillMode);
     static QString colorScript(const QColor &color);
     static QString slideshowScript(const QString &folder, int intervalSeconds, bool shuffle);
-    static QString animatedScript(const QUrl &source, const QUrl &still, bool pauseCovered, bool pauseOnBattery);
+    static QString animatedScript(const QUrl &source, const QUrl &still, bool pauseCovered, bool pauseOnBattery, bool glassy = false);
     // "30000/1001" -> 29.97 (ffprobe's rates), 0 when unreadable
     static double parseRate(const QString &rate);
     static bool needsLighterCopy(double fps, int height);
@@ -108,6 +108,7 @@ public:
         QString mode = QStringLiteral("picture");
         QUrl image;
         QUrl animation;
+        bool glassy = false;
         bool pauseCovered = true;
         bool pauseOnBattery = true;
         int fillMode = 2;
@@ -143,6 +144,7 @@ private:
     bool m_failed = false;
     QVariantList m_wallpapers;
     QUrl m_animation;
+    bool m_glassy = false; // the Glassy add-on draws over it
     QVariantList m_animations;
     bool m_pauseCovered = true;
     bool m_pauseOnBattery = true;

@@ -204,7 +204,7 @@ QUrl AppearanceSettings::motionStill(const QString &mode)
     return {};
 }
 
-QString AppearanceSettings::themeWallpaperScript(const QString &mode, bool animated)
+QString AppearanceSettings::themeWallpaperScript(const QString &mode, bool animated, bool glassy)
 {
     if (mode != QLatin1String("light") && mode != QLatin1String("dark"))
         return {};
@@ -214,14 +214,21 @@ QString AppearanceSettings::themeWallpaperScript(const QString &mode, bool anima
         // paused for battery, a maximized window or system animation effects
         // (light mode turns those off on low-memory PCs), so an animated
         // wallpaper the person chose explicitly never looks static or frozen.
-        return BackgroundSettings::animatedScript(motionSource(mode), motionStill(mode), false, false);
+        return BackgroundSettings::animatedScript(motionSource(mode), motionStill(mode), false, false, glassy);
+    }
+    if (glassy) {
+        // the theme's own picture, drawn by the plugin that has the glass
+        const QUrl picture(themeImage(mode).toString()
+                           + (mode == QLatin1String("light") ? QLatin1String("contents/images/1672x941.png")
+                                                             : QLatin1String("contents/images/1671x941.png")));
+        return BackgroundSettings::animatedScript(QUrl(), picture, false, false, true);
     }
     return BackgroundSettings::pictureScript(themeImage(mode), BackgroundSettings::fillModeNumber(QStringLiteral("fill")));
 }
 
 void AppearanceSettings::applyThemeWallpaper(const QString &mode)
 {
-    const QString script = themeWallpaperScript(mode, AddonsSettings::animatedWallpaperEnabled());
+    const QString script = themeWallpaperScript(mode, AddonsSettings::animatedWallpaperEnabled(), AddonsSettings::glassyEnabled());
     if (script.isEmpty())
         return;
     QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.kde.plasmashell"),
@@ -237,6 +244,23 @@ void AppearanceSettings::reapplyThemeWallpaper()
     const QString mode = modeFromGlobals();
     if (!mode.isEmpty())
         applyThemeWallpaper(mode);
+}
+
+void AppearanceSettings::applyPlasmaStyle(bool glassy)
+{
+    const QString glass = QStringLiteral("rift-glass");
+    KSharedConfigPtr plasmarc = KSharedConfig::openConfig(QStringLiteral("plasmarc"));
+    plasmarc->reparseConfiguration();
+    KConfigGroup theme = plasmarc->group(QStringLiteral("Theme"));
+    const bool current = theme.readEntry("name", QString()) == glass;
+    if (glassy == current)
+        return;
+    // Plasma follows the key live, as plasma-apply-desktoptheme writes it
+    if (glassy)
+        theme.writeEntry("name", glass, KConfig::Notify);
+    else
+        theme.revertToDefault("name", KConfig::Notify);
+    plasmarc->sync();
 }
 
 QColor AppearanceSettings::accentOf(const KConfigGroup &general, const KConfigGroup &selection)
@@ -307,6 +331,8 @@ bool AppearanceSettings::applyTheme(const QString &id)
         } else {
             applyAccent(accent);
         }
+        // the theme names its own Plasma style: put the glass back
+        applyPlasmaStyle(AddonsSettings::glassyEnabled());
         applyWallpaper(id);
         syncGtk();
         reload();

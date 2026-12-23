@@ -59,7 +59,8 @@ for path in ("opaque/dialogs/background.svg", "opaque/widgets/tooltip.svg"):
 EXPECTED["widgets/translucentbackground.svg"] = (frame_names() | hints() | hints(kind="inset")
                                                  | SHADOW)
 for path in ("widgets/panel-background.svg", "translucent/widgets/panel-background.svg",
-             "solid/widgets/panel-background.svg"):
+             "solid/widgets/panel-background.svg",
+             "../rift-glass/translucent/widgets/panel-background.svg"):
     EXPECTED[path] = (frame_names() | MASK | hints() | hints(kind="inset") | SHADOW
                       | {"thick-center"} | hints("thick-"))
 EXPECTED["opaque/widgets/panel-background.svg"] = (frame_names() | MASK | hints()
@@ -150,6 +151,17 @@ def test_taskbar_is_square_acrylic_with_a_top_line():
     assert " A" not in text
     # the content keeps 1 px from the top line
     assert hint_size(text, "hint-top-margin")[1] == 1
+
+
+def test_glass_taskbar_is_clearer_and_falls_back_to_rift():
+    text = FILES["../rift-glass/translucent/widgets/panel-background.svg"]
+    assert 'fill-opacity="%s"' % ps.num(ps.GLASS_OPACITY) in text
+    assert 'fill="url(#rift-gradient-' in text.split('id="center"')[1].split("</g>")[0]
+    folder = os.path.join(os.path.dirname(ps.OUT), "rift-glass")
+    # KSvg reads one file and Plasma the other
+    for name, key in (("config", "FallbackImageSet=rift"), ("plasmarc", "FallbackTheme=rift")):
+        with open(os.path.join(folder, name), encoding="utf-8") as f:
+            assert key in f.read().splitlines()
 
 
 def test_shadows_are_outside_the_frame_and_soft():

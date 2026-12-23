@@ -1,0 +1,3 @@
+# KSvg reads its fallback from this file, Plasma from plasmarc: both are needed
+[Settings]
+FallbackImageSet=rift
