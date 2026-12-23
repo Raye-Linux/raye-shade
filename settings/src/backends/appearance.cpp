@@ -210,9 +210,10 @@ QString AppearanceSettings::themeWallpaperScript(const QString &mode, bool anima
         return {};
     if (animated) {
         // Cover every screen. The plugin still rests while the desktop is
-        // hidden, reduced motion is on or a full-screen window covers it; the
-        // theme animation is not paused merely for battery or a maximized
-        // window, so it never looks frozen after selecting it.
+        // hidden or a full-screen window covers it; the theme animation is not
+        // paused for battery, a maximized window or system animation effects
+        // (light mode turns those off on low-memory PCs), so an animated
+        // wallpaper the person chose explicitly never looks static or frozen.
         return BackgroundSettings::animatedScript(motionSource(mode), motionStill(mode), false, false);
     }
     return BackgroundSettings::pictureScript(themeImage(mode), BackgroundSettings::fillModeNumber(QStringLiteral("fill")));

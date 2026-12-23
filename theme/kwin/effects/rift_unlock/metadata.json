@@ -1,0 +1,20 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Raye Shade"
+            }
+        ],
+        "Category": "Appearance",
+        "Description": "After unlocking, the desktop fades in from black and the taskbar slides into place",
+        "Description[fr]": "Après le déverrouillage, le bureau apparaît en fondu depuis le noir et la barre des tâches glisse à sa place",
+        "EnabledByDefault": true,
+        "Id": "rift_unlock",
+        "License": "GPL",
+        "Name": "Raye Shade unlock",
+        "Name[fr]": "Déverrouillage Raye Shade"
+    },
+    "X-KDE-Ordering": 60,
+    "X-Plasma-API": "javascript"
+}

@@ -29,6 +29,8 @@ rift_popupsEnabled=true
 # one, soft and doubled for 250 ms: Raye Shade's opens the real window out
 maximizeEnabled=false
 rift_maximizeEnabled=true
+# unlocking: the desktop fades in from black, then the taskbar slides in
+rift_unlockEnabled=true
 # shell scripts: snap layouts, and Win+M to minimise everything
 org.rift.snapEnabled=true
 minimizeallEnabled=true

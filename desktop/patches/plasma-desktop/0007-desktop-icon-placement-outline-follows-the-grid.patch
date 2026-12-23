@@ -11,7 +11,7 @@ and free-cell math as the drop handler, so the guide follows the grid and
 shows where the icon will really land. Each of the nine cells is a rounded
 glass tile in neutral theme ink (no accent blue, no filled blue square):
 the target cell is strongest with a soft halo and a quiet rounded dot, while
-its neighbours fade toward the corners. The tiles adapt to Light and Dark
+its neighbours fade progressively and the four corners are almost invisible. The tiles adapt to Light and Dark
 themes and stay readable over both light and dark wallpapers. The guide
 fades and scales in while dragging, then fades and scales out smoothly when
 the drag ends, and respects reduced-motion settings. The built-in Add-ons
@@ -292,11 +292,11 @@ desktop's icon grid.
 +                    const tw = cw - 2 * padX;
 +                    const th = ch - 2 * padY;
 +                    const radius = Math.max(6, Math.min(18, Math.round(Math.min(tw, th) * 0.24)));
-+                    // The target cell is clear; its neighbours are quieter,
-+                    // the four corners quieter still.
-+                    const weights = [0.50, 0.68, 0.50,
-+                                     0.68, 1.00, 0.68,
-+                                     0.50, 0.68, 0.50];
++                    // The target cell is clear; its neighbours fade in
++                    // steps toward the corners, which are almost invisible.
++                    const weights = [0.07, 0.34, 0.07,
++                                     0.34, 1.00, 0.34,
++                                     0.07, 0.34, 0.07];
 +                    ctx.lineJoin = "round";
 +
 +                    for (let row = 0; row < 3; ++row) {
@@ -321,26 +321,26 @@ desktop's icon grid.
 +
 +                            // rounded glass tile: subtle neutral fill, never
 +                            // an accent-blue block
-+                            const fillAlpha = (center ? (darkTheme ? 0.44 : 0.56)
-+                                                      : (darkTheme ? 0.24 : 0.32)) * (0.55 + 0.45 * weight);
++                            const fillAlpha = center ? (darkTheme ? 0.44 : 0.56)
++                                                     : (darkTheme ? 0.42 : 0.54) * weight;
 +                            rounded(x, y, tw, th, radius);
 +                            ctx.fillStyle = rgba(paper, fillAlpha);
 +                            ctx.fill();
 +
 +                            // soft top sheen for rounded depth
 +                            const gradient = ctx.createLinearGradient(x, y, x, y + th);
-+                            gradient.addColorStop(0, rgba(ink, center ? 0.12 : 0.05));
++                            gradient.addColorStop(0, rgba(ink, center ? 0.12 : 0.10 * weight));
 +                            gradient.addColorStop(0.5, rgba(ink, 0.0));
-+                            gradient.addColorStop(1, rgba(paper, center ? 0.16 : 0.08));
++                            gradient.addColorStop(1, rgba(paper, center ? 0.16 : 0.12 * weight));
 +                            rounded(x, y, tw, th, radius);
 +                            ctx.fillStyle = gradient;
 +                            ctx.fill();
 +
 +                            // neutral rounded outline; the target cell is
-+                            // stronger, the surrounding eight stay faint
++                            // strongest and the outer tiles fade out radially
 +                            rounded(x, y, tw, th, radius);
 +                            ctx.lineWidth = center ? 1.6 : 1.0;
-+                            ctx.strokeStyle = rgba(ink, center ? 0.78 : 0.24 * weight + 0.08);
++                            ctx.strokeStyle = rgba(ink, center ? 0.78 : 0.62 * weight);
 +                            ctx.stroke();
 +
 +                            // one quiet rounded dot marks the target cell

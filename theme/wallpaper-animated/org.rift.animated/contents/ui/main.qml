@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Rift's animated wallpaper: a video (mp4, webm) or a GIF, silent and
 // looping. It rests -- the last frame stays -- while a maximized or
-// full-screen window covers this screen, on battery, and when the
-// desktop is hidden. After 30 s of rest the file is let go and the still
-// picture shown instead, so the decoder's memory goes back. Videos go through Qt Multimedia's FFmpeg backend, which
-// decodes on the graphics card (VA-API) when the machine has a driver.
+// full-screen window covers this screen (when asked to), on battery (when
+// asked to), and when the desktop is hidden. After 30 s of rest the file is
+// let go and the still picture shown instead, so the decoder's memory goes
+// back. Turning animation effects off in the system (for example light mode
+// on a low-memory PC) does not freeze an animated wallpaper the person chose
+// explicitly: it keeps playing instead of silently falling back to its still.
+// Videos go through Qt Multimedia's FFmpeg backend.
 import QtQuick
 import QtMultimedia
 import org.kde.plasma.plasmoid
@@ -19,15 +22,6 @@ WallpaperItem {
     readonly property bool gif: Rest.isGif(source)
     readonly property int maxFps: root.configuration.MaxFps
     readonly property int fill: root.configuration.FillMode
-    readonly property bool hasStill: String(root.configuration.Still || "") !== ""
-
-    // KDE's animation speed (Kirigami Units): with reduced motion nothing
-    // moves and a video or GIF with a still picture is not even loaded.
-    // The tests set reducedMotionOverride instead.
-    readonly property QtObject systemMotion: createSystemMotion()
-    property bool reducedMotionOverride: false
-    readonly property bool reducedMotion: reducedMotionOverride || (systemMotion ? systemMotion.reduced : false)
-    readonly property bool holdingStill: reducedMotion && hasStill
 
     // what the tests look at
     readonly property bool moving: gif ? stepper.running : player.playbackState === MediaPlayer.PlayingState
@@ -64,21 +58,8 @@ WallpaperItem {
         covered: root.covered,
         pauseCovered: root.configuration.PauseCovered,
         onBattery: root.onBattery,
-        pauseOnBattery: root.configuration.PauseOnBattery,
-        reducedMotion: root.reducedMotion
+        pauseOnBattery: root.configuration.PauseOnBattery
     })
-
-    function createSystemMotion() {
-        try {
-            return Qt.createQmlObject(
-                "import QtQuick\nimport org.kde.kirigami as K\n"
-                + "QtObject { readonly property bool reduced: K.Units.longDuration <= 1 }",
-                root, "AnimatedMotion")
-        } catch (e) {
-            // no Kirigami here: motion stays on
-            return null
-        }
-    }
 
     P5Support.DataSource {
         id: power
@@ -146,7 +127,7 @@ WallpaperItem {
         fillMode: root.fill
         asynchronous: true
         sourceSize: Qt.size(root.width * Screen.devicePixelRatio, root.height * Screen.devicePixelRatio)
-        visible: root.released || root.holdingStill
+        visible: root.released
                  || (root.gif ? gifView.status !== AnimatedImage.Ready
                               : player.playbackState === MediaPlayer.StoppedState
                                 && player.error === MediaPlayer.NoError)
@@ -161,13 +142,13 @@ WallpaperItem {
     // --- video ---
     MediaPlayer {
         id: player
-        source: root.gif || root.released || root.holdingStill || root.reloading ? "" : root.source
+        source: root.gif || root.released || root.reloading ? "" : root.source
         loops: MediaPlayer.Infinite
-        autoPlay: !root.resting && !root.released && !root.holdingStill && !root.reloading
+        autoPlay: !root.resting && !root.released && !root.reloading
         videoOutput: video
         // no audioOutput: a wallpaper is silent
         onSourceChanged: {
-            if (String(source) !== "" && !root.resting && !root.released && !root.holdingStill)
+            if (String(source) !== "" && !root.resting && !root.released)
                 root.apply()
         }
         onMediaStatusChanged: {
@@ -185,7 +166,7 @@ WallpaperItem {
         }
         onPlaybackStateChanged: {
             if (playbackState === MediaPlayer.StoppedState
-                    && !root.gif && !root.resting && !root.released && !root.holdingStill
+                    && !root.gif && !root.resting && !root.released
                     && !root.reloading && String(source) !== ""
                     && mediaStatus !== MediaPlayer.LoadingMedia
                     && mediaStatus !== MediaPlayer.InvalidMedia
@@ -218,7 +199,7 @@ WallpaperItem {
         interval: 200
         repeat: false
         onTriggered: {
-            if (!root.gif && !root.resting && !root.released && !root.holdingStill
+            if (!root.gif && !root.resting && !root.released
                     && !root.reloading && String(player.source) !== ""
                     && player.playbackState !== MediaPlayer.PlayingState)
                 root.restartPlayback()
@@ -236,7 +217,7 @@ WallpaperItem {
         id: gifView
         anchors.fill: parent
         visible: root.gif && status === AnimatedImage.Ready
-        source: root.gif && !root.released && !root.holdingStill ? root.source : ""
+        source: root.gif && !root.released ? root.source : ""
         fillMode: root.fill
         cache: false
         playing: false
@@ -299,7 +280,7 @@ WallpaperItem {
     }
 
     function scheduleReload(reason) {
-        if (root.gif || root.resting || root.released || root.holdingStill || root.reloading)
+        if (root.gif || root.resting || root.released || root.reloading)
             return
         console.warn("org.rift.animated: retrying", String(root.source), reason)
         root.reloading = true
@@ -308,7 +289,7 @@ WallpaperItem {
     }
 
     function restartPlayback() {
-        if (root.gif || root.resting || root.released || root.holdingStill)
+        if (root.gif || root.resting || root.released)
             return
         if (String(root.source) === "")
             return

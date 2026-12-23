@@ -5,8 +5,9 @@
 // Views, as Windows: the lock view (picture, clock, date, status icons,
 // media card) -> any key, click, wheel or swipe -> the sign-in view for
 // the session's user (blurred picture, picture, name, password field,
-// "Switch user", corner bar) -> unlocking fades straight to the desktop,
-// no "Welcome".
+// "Switch user", corner bar) -> unlocking: a soft black circle grows from
+// the middle until the screen is black, no "Welcome". KWin's rift_unlock
+// effect then fades the black into the desktop.
 //
 // In:  authenticator   the greeter's authenticators (or a test double):
 //                      startAuthenticating(), respond(), properties
@@ -22,10 +23,11 @@
 //      share           the LockShare of all the screens, or null for a
 //                      view of its own (see LockShare.qml)
 // Out: suspendRequested()  hibernateRequested()
-//      unlocked()      authentication succeeded and the fade is done; the
+//      unlocked()      authentication succeeded and the screen is black; the
 //                      greeter must quit now
 // Do:  clearPassword()
 import QtQuick
+import QtQuick.Shapes
 import org.rift.signin
 import "hints.js" as Hints
 
@@ -234,7 +236,7 @@ FocusScope {
             if (Motion.normal === 0)
                 ui.unlocked()
             else
-                fadeOut.start()
+                closing.start()
         }
         function onPasswordChanged() {
             if (column.passwordField.text !== ui.shared.password)
@@ -411,14 +413,28 @@ FocusScope {
         onTriggered: ui.closeSignIn()
     }
 
-    NumberAnimation {
-        id: fadeOut
-        target: ui
-        property: "opacity"
-        to: 0
-        duration: Motion.normal
-        easing.type: Motion.leave
-        onFinished: ui.unlocked()
+    SequentialAnimation {
+        id: closing
+        ParallelAnimation {
+            NumberAnimation {
+                target: circle
+                property: "progress"
+                to: 1
+                duration: Motion.unlock
+                easing.type: Motion.leave
+            }
+            NumberAnimation {
+                target: ui
+                property: "scale"
+                to: 1.1
+                duration: Motion.unlock
+                easing.type: Motion.leave
+            }
+        }
+        // the greeter quits on unlocked(): the black frame must be on the
+        // screen before that, it is what KWin fades out
+        PauseAnimation { duration: 70 }
+        ScriptAction { script: ui.unlocked() }
     }
 
     // mouse movement keeps the sign-in view, like typing does
@@ -571,6 +587,38 @@ FocusScope {
         onUsed: ui.poke()
         Behavior on anchors.bottomMargin {
             NumberAnimation { duration: Motion.slow; easing.type: Motion.enter }
+        }
+    }
+
+    // --- the circle that closes over the screen on unlocking ------------
+    Shape {
+        id: circle
+        objectName: "unlockCircle"
+        anchors.fill: parent
+        visible: progress > 0
+
+        property real progress: 0
+        readonly property real softEdge: height * 0.05
+        // at 1 the solid part reaches the corners
+        readonly property real radius: progress * (Math.hypot(width, height) / 2 + softEdge)
+        readonly property color ink: Qt.rgba(0, 0, 0, Math.min(1, 0.6 + 0.5 * progress))
+
+        ShapePath {
+            strokeWidth: -1
+            fillGradient: RadialGradient {
+                centerX: circle.width / 2
+                centerY: circle.height / 2
+                focalX: centerX
+                focalY: centerY
+                centerRadius: Math.max(1, circle.radius)
+                GradientStop { position: 0; color: circle.ink }
+                GradientStop {
+                    position: Math.max(0, 1 - circle.softEdge / Math.max(1, circle.radius))
+                    color: circle.ink
+                }
+                GradientStop { position: 1; color: "transparent" }
+            }
+            PathRectangle { width: circle.width; height: circle.height }
         }
     }
 }

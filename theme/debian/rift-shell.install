@@ -17,6 +17,7 @@ usr/lib/*/qt6/plugins/kwin/effects/plugins/rift_launchfeedback.so
 ? usr/bin/rift-inputpanel
 ? usr/bin/rift-run
 ? usr/bin/rift-project
+? usr/bin/raye-security-tool
 ? usr/lib/systemd/user/plasma-kscreen-osd.service.d/*
 ? usr/share/kconf_update/rift-run-shortcut.*
 ? usr/share/kconf_update/rift-taskbar-community-pin.*

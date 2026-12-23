@@ -125,7 +125,7 @@ def test_addons_switches_default_on_and_gate_both_features():
     assert "desktopIconPlacementGrid" in patch
     assert "3 x 3" in patch
     assert "for (let row = 0; row < 3; ++row)" in patch
-    assert "weights = [0.50, 0.68, 0.50," in patch
+    assert "weights = [0.07, 0.34, 0.07," in patch
     assert "const radius" in patch
     assert "Behavior on opacity" in patch
     assert "Behavior on scale" in patch
@@ -156,7 +156,13 @@ def test_desktop_placement_guide_is_rounded_3x3_and_fades_smoothly():
     assert "for (let col = 0; col < 3; ++col)" in patch
     assert "quadraticCurveTo" in patch
     assert "const radius = Math.max(6" in patch
-    assert "const weights = [0.50, 0.68, 0.50," in patch
+    assert "const weights = [0.07, 0.34, 0.07," in patch
+    assert "0.34, 1.00, 0.34," in patch and "0.07, 0.34, 0.07];" in patch
+    # progressive radial fade: edge tiles are quiet, corners almost invisible
+    assert ": (darkTheme ? 0.42 : 0.54) * weight;" in patch
+    assert "0.62 * weight" in patch
+    assert "0.10 * weight" in patch and "0.12 * weight" in patch
+    assert "fade out radially" in patch
     assert "soft neutral halo on the target cell only" in patch
     # neutral theme-derived Light/Dark colours, readable on either wallpaper
     assert "const lum = Math.round(((tint.r + tint.g + tint.b) / 3) * 255)" in patch

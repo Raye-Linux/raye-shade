@@ -142,6 +142,10 @@ def test_enabled_tools_have_verified_local_launchers():
     cmake = (MENUS / "CMakeLists.txt").read_text(encoding="utf-8")
     install = (ROOT / "debian" / "rift-shell.install").read_text(encoding="utf-8")
     assert "usr/share/applications/org.rift.*" in install
+    assert "? usr/bin/raye-security-tool" in install
+    assert "install(PROGRAMS raye-security-tool DESTINATION ${KDE_INSTALL_BINDIR})" in cmake
+    wrapper = MENUS / "raye-security-tool"
+    assert wrapper.is_file() and os.access(wrapper, os.X_OK)
 
     for tid in ENABLED_IDS:
         tool = tools[tid]
@@ -155,9 +159,13 @@ def test_enabled_tools_have_verified_local_launchers():
         assert entry["Terminal"] == ("true" if tool["launch"] == "terminal" else "false"), tid
         categories = [c for c in entry["Categories"].split(";") if c]
         assert "Utility" in categories or "Development" in categories, tid
-        # The launcher opens the catalog's command with no target or option.
+        # Terminal tools and Autopsy go through the persistent-terminal
+        # wrapper with their catalog id; Wireshark stays the plain GUI entry.
         command = shlex.split(entry["Exec"])
-        assert command == [tool["commands"][0]], (tid, command)
+        if tid == "wireshark":
+            assert command == ["wireshark"], (tid, command)
+        else:
+            assert command == ["/usr/bin/raye-security-tool", tid], (tid, command)
         assert "%" not in entry["Exec"], tid
         assert (
             f"install(FILES {launcher_name(tid)} DESTINATION ${{KDE_INSTALL_APPDIR}})"

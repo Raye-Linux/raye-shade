@@ -16,11 +16,12 @@ function covered(windows) {
     return false
 }
 
-// reduced motion: no moving wallpaper at all; a full-screen window counts
-// even with "rest when covered" off: that is a game or a film, and the
-// wallpaper under it is never seen
+// a full-screen window counts even with "rest when covered" off: that is a
+// game or a film, and the wallpaper under it is never seen. System animation
+// effects are deliberately not consulted: an animated wallpaper the person
+// switched on explicitly keeps playing on low-memory PCs and with effects off.
 function shouldRest(o) {
-    if (!o.visible || o.reducedMotion)
+    if (!o.visible)
         return true
     if (o.fullScreen)
         return true

@@ -1,0 +1,700 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Open one of the Raye Shade cybersecurity tools from its desktop launcher.
+
+The stock desktop entries ran bare CLI commands in a terminal. Most of those
+tools print a usage line and exit when started without a target, so Konsole
+closed before the message could be read. This wrapper is the launcher behind
+those entries:
+
+* an interactive tool runs directly in the terminal (with sudo when it needs
+  packet-capture/root privileges);
+* a tool that needs arguments shows its own real usage output and examples,
+  then leaves an interactive shell in the same terminal so it can be used;
+* a missing executable or a failed launch reports what is missing and how to
+  install it instead of silently closing;
+* Autopsy starts its local server and opens the browser at its URL;
+* Wireshark stays a normal GUI entry (this wrapper also forwards to it when
+  called directly).
+
+It starts no scan and contacts no target on its own.
+"""
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+NAME = "raye-security-tool"
+
+TOOLS = {
+    "nmap": {
+        "name": "Nmap",
+        "command": "nmap",
+        "package": "nmap",
+        "mode": "shell",
+        "help_args": ["--help"],
+        "help_lines": 18,
+        "hint": "Network and service discovery for systems you own or may test.",
+        "examples": ["nmap -sV scanme.nmap.org", "nmap -sn 192.168.1.0/24"],
+    },
+    "netdiscover": {
+        "name": "Netdiscover",
+        "command": "netdiscover",
+        "package": "netdiscover",
+        "mode": "run",
+        "root": True,
+        "hint": "Local network host discovery with ARP; Ctrl-C stops the scan.",
+        "examples": ["netdiscover", "netdiscover -r 192.168.1.0/24"],
+    },
+    "arp-scan": {
+        "name": "arp-scan",
+        "command": "arp-scan",
+        "package": "arp-scan",
+        "mode": "run_then_shell",
+        "root": True,
+        "default_args": ["--localnet"],
+        "hint": "Local network inventory using ARP.",
+        "examples": ["arp-scan --localnet", "arp-scan 192.168.1.0/24"],
+    },
+    "recon-ng": {
+        "name": "Recon-ng",
+        "command": "recon-ng",
+        "package": "recon-ng",
+        "mode": "run",
+        "hint": "Modular OSINT framework; opens its interactive console.",
+        "examples": ["recon-ng", "recon-ng -w myworkspace"],
+    },
+    "nikto": {
+        "name": "Nikto",
+        "command": "nikto",
+        "package": "nikto",
+        "mode": "shell",
+        "help_args": [],
+        "help_lines": 18,
+        "hint": "Web server configuration assessment (needs a target host).",
+        "examples": ["nikto -h https://example.com", "nikto -h 192.168.1.10 -p 8080"],
+    },
+    "whatweb": {
+        "name": "WhatWeb",
+        "command": "whatweb",
+        "package": "whatweb",
+        "mode": "shell",
+        "help_args": ["--help"],
+        "help_lines": 16,
+        "hint": "Identify web technologies (needs a URL or host).",
+        "examples": ["whatweb https://example.com", "whatweb --aggressive https://example.com"],
+    },
+    "wireshark": {
+        "name": "Wireshark",
+        "command": "wireshark",
+        "package": "wireshark",
+        "mode": "run",
+        "hint": "Graphical packet capture and protocol analysis.",
+        "examples": ["wireshark"],
+    },
+    "tcpdump": {
+        "name": "tcpdump",
+        "command": "tcpdump",
+        "package": "tcpdump",
+        "mode": "run",
+        "root": True,
+        "hint": "Command-line packet capture; Ctrl-C stops capturing.",
+        "examples": ["tcpdump -i any -c 20", "tcpdump -i eth0 port 53"],
+    },
+    "tshark": {
+        "name": "TShark",
+        "command": "tshark",
+        "package": "tshark",
+        "mode": "run",
+        "root": True,
+        "hint": "Command-line protocol analyzer; Ctrl-C stops capturing.",
+        "examples": ["tshark -i any -c 20", "tshark -i eth0 -Y http"],
+    },
+    "aircrack-ng": {
+        "name": "Aircrack-ng",
+        "command": "aircrack-ng",
+        "package": "aircrack-ng",
+        "mode": "shell",
+        "help_args": [],
+        "help_lines": 18,
+        "hint": "Wireless security auditing; live capture needs a compatible monitor-mode adapter.",
+        "examples": ["aircrack-ng capture.cap -w wordlist.txt", "aircrack-ng --help"],
+    },
+    "john": {
+        "name": "John the Ripper",
+        "command": "john",
+        "package": "john",
+        "mode": "shell",
+        "help_args": [],
+        "help_lines": 14,
+        "hint": "Password-hash auditing on authorized samples.",
+        "examples": ["john hashes.txt", "john --wordlist=wordlist.txt hashes.txt"],
+    },
+    "hashcat": {
+        "name": "Hashcat",
+        "command": "hashcat",
+        "package": "hashcat",
+        "mode": "shell",
+        "help_args": ["--version"],
+        "help_lines": 3,
+        "hint": "Password-hash auditing on authorized samples (needs an OpenCL runtime).",
+        "examples": ["hashcat -m 0 -a 0 hash.txt wordlist.txt", "hashcat --example-hashes"],
+    },
+    "autopsy": {
+        "name": "Autopsy",
+        "command": "autopsy",
+        "package": "autopsy",
+        "mode": "gui",
+        "hint": "Digital forensic case analysis in the browser.",
+        "examples": [],
+    },
+    "sleuthkit": {
+        "name": "The Sleuth Kit",
+        "command": "fls",
+        "package": "sleuthkit",
+        "mode": "shell",
+        "help_args": [],
+        "help_lines": 12,
+        "hint": "Filesystem forensic utilities (fls, mmls, tsk_recover).",
+        "examples": ["fls -r disk.img", "mmls disk.img", "tsk_recover disk.img out/"],
+    },
+    "foremost": {
+        "name": "Foremost",
+        "command": "foremost",
+        "package": "foremost",
+        "mode": "shell",
+        "help_args": ["-V"],
+        "help_lines": 6,
+        "hint": "File carving from forensic images (needs an image file).",
+        "examples": ["foremost -i disk.img -o out/", "foremost -t jpg -i disk.img -o out/"],
+    },
+    "radare2": {
+        "name": "radare2",
+        "command": "r2",
+        "package": "radare2",
+        "mode": "run",
+        "command_args": ["-"],
+        "help_args": None,
+        "hint": "Binary analysis framework; opens an interactive radare2 prompt (q quits).",
+        "examples": ["r2 -A ./binary", "r2 -"],
+    },
+    "yara": {
+        "name": "YARA",
+        "command": "yara",
+        "package": "yara",
+        "mode": "shell",
+        "help_args": ["--help"],
+        "help_lines": 14,
+        "hint": "Rule-based file classification and detection.",
+        "examples": ["yara rules.yar sample.bin", "yara -r rules.yar samples/"],
+    },
+    "greenbone": {
+        "name": "Greenbone / GVM",
+        "command": "gvm-start",
+        "package": "gvm",
+        "mode": "gvm",
+        "root": True,
+        "hint": "Vulnerability management and scanning for authorized assets.",
+        "examples": ["sudo gvm-setup   # first-time setup", "sudo gvm-start"],
+    },
+    "aflpp": {
+        "name": "AFL++",
+        "command": "afl-fuzz",
+        "package": "afl++",
+        "mode": "shell",
+        "help_args": ["-h"],
+        "help_lines": 18,
+        "hint": "Coverage-guided fuzz testing (needs an input corpus and target).",
+        "examples": ["afl-fuzz -i inputs -o findings -- ./target @@"],
+    },
+    "libfuzzer": {
+        "name": "libFuzzer",
+        "command": "clang",
+        "package": "clang",
+        "mode": "shell",
+        "help_args": ["--version"],
+        "help_lines": 4,
+        "hint": "Coverage-guided in-process fuzz testing with Clang.",
+        "examples": ["clang -fsanitize=fuzzer fuzz.c -o fuzz && ./fuzz",
+                     "clang -fsanitize=fuzzer,address fuzz.c -o fuzz"],
+    },
+    "impacket": {
+        "name": "Impacket",
+        "command": "impacket-smbclient",
+        "package": "python3-impacket",
+        "mode": "shell",
+        "help_args": ["--help"],
+        "help_lines": 12,
+        "extra_commands": ["impacket-GetUserSPNs"],
+        "hint": "Network protocol and directory security research utilities.",
+        "examples": ["impacket-smbclient user:pass@192.168.1.10",
+                     "impacket-GetUserSPNs domain/user:pass -dc-ip 192.168.1.10"],
+    },
+    "binwalk": {
+        "name": "Binwalk",
+        "command": "binwalk",
+        "package": "binwalk",
+        "mode": "shell",
+        "help_args": ["--help"],
+        "help_lines": 14,
+        "hint": "Firmware image analysis.",
+        "examples": ["binwalk firmware.bin", "binwalk -e firmware.bin"],
+    },
+    "steghide": {
+        "name": "Steghide",
+        "command": "steghide",
+        "package": "steghide",
+        "mode": "shell",
+        "help_args": [],
+        "help_lines": 12,
+        "hint": "Steganography inspection and extraction.",
+        "examples": ["steghide info cover.jpg", "steghide extract -sf cover.jpg"],
+    },
+    "netcat": {
+        "name": "Netcat",
+        "command": "nc",
+        "package": "netcat-openbsd",
+        "mode": "shell",
+        "help_args": ["-h"],
+        "help_lines": 8,
+        "hint": "Network troubleshooting utility.",
+        "examples": ["nc -zv 192.168.1.10 22", "nc -lvnp 4444"],
+    },
+    "socat": {
+        "name": "Socat",
+        "command": "socat",
+        "package": "socat",
+        "mode": "shell",
+        "help_args": ["-h"],
+        "help_lines": 10,
+        "hint": "Network relay and troubleshooting utility.",
+        "examples": ["socat - TCP:192.168.1.10:80",
+                     "socat TCP-LISTEN:8080,fork TCP:127.0.0.1:80"],
+    },
+}
+
+ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
+URL = re.compile(r"http://[^\s:]+:\d+/\S*autopsy\S*")
+
+
+def command_path(command):
+    return shutil.which(command)
+
+
+def run_target(tool_id, extra_args=None, print_root_notice=True):
+    """Run the tool's command, elevating with sudo/pkexec when it needs root.
+
+    Returns the command's exit status. extra_args replaces the default
+    arguments when given.
+    """
+    tool = TOOLS[tool_id]
+    cmd = [tool["command"]]
+    if extra_args is not None:
+        cmd.extend(extra_args)
+    else:
+        cmd.extend(tool.get("command_args") or tool.get("default_args") or [])
+    if tool.get("root") and os.geteuid() != 0:
+        sudo = shutil.which("sudo")
+        pkexec = shutil.which("pkexec")
+        if sudo:
+            if print_root_notice:
+                print(f"Administrator privileges are required for {tool['name']}; sudo may ask for your password.", flush=True)
+            cmd = [sudo, "--"] + cmd
+        elif pkexec:
+            if print_root_notice:
+                print(f"Administrator privileges are required for {tool['name']}; a system prompt will ask for your password.", flush=True)
+            cmd = [pkexec] + cmd
+        else:
+            print(f"{tool['name']} needs administrator privileges, but neither sudo nor pkexec is available.", file=sys.stderr)
+            return 126
+    try:
+        return subprocess.call(cmd, env=os.environ.copy())
+    except FileNotFoundError:
+        print(f"{tool['name']} could not start: command '{tool['command']}' was not found.", file=sys.stderr)
+        return 127
+    except OSError as exc:
+        print(f"{tool['name']} could not start: {exc}", file=sys.stderr)
+        return 126
+
+
+def is_tty():
+    return sys.stdin.isatty() and sys.stdout.isatty()
+
+
+def keep_open(code):
+    """Keep a terminal open after a useful error so it can be read."""
+    if is_tty():
+        try:
+            input("\nPress Enter to close this terminal...")
+        except (EOFError, KeyboardInterrupt):
+            pass
+    return code
+
+
+def report_missing(tool_id, tool):
+    print(f"{tool['name']} is not installed: the command '{tool['command']}' was not found.", file=sys.stderr)
+    print("Install it from the Start menu's cybersecurity catalog, or run:", file=sys.stderr)
+    print(f"    sudo raye-security-tools install {tool_id} --apply", file=sys.stderr)
+    print(f"    sudo apt install {tool['package']}", file=sys.stderr)
+    return keep_open(127)
+
+
+def print_banner(tool_id, tool):
+    print("=" * 72)
+    print(f" Raye Shade - {tool['name']}")
+    print("=" * 72)
+    print(tool["hint"])
+    print(f"Command: {tool['command']}   (tool id: {tool_id})")
+
+
+def tool_output(tool, args, lines, timeout=2):
+    """Run a harmless usage/version probe and return clean output lines."""
+    cmd = [tool["command"]] + list(args)
+    try:
+        done = subprocess.run(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, text=True, errors="replace",
+                              timeout=timeout, env=os.environ.copy())
+        raw = ANSI.sub("", done.stdout or "")
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    out = []
+    for line in raw.splitlines():
+        line = line.rstrip()
+        if not line.strip():
+            continue
+        if len(line) > 220:
+            line = line[:217] + "..."
+        out.append(line)
+        if len(out) >= lines:
+            break
+    return out
+
+
+def warnings_for(tool_id):
+    notes = []
+    if tool_id == "hashcat":
+        vendors = Path("/etc/OpenCL/vendors")
+        icds = list(vendors.glob("*.icd")) if vendors.is_dir() else []
+        if not icds:
+            notes.append("No OpenCL runtime is installed; install pocl-opencl-icd "
+                         "(or raye-security-tools repair hashcat --apply) before cracking.")
+    elif tool_id == "libfuzzer":
+        lib = Path("/usr/lib")
+        found = False
+        try:
+            for pattern in ("llvm-*/lib/clang/*/lib/linux/libclang_rt.fuzzer*.a",):
+                found = found or any(lib.glob(pattern))
+        except OSError:
+            found = False
+        if not found:
+            notes.append("The libFuzzer runtime archive is missing; install libfuzzer-21-dev.")
+    elif tool_id == "greenbone":
+        pass
+    elif tool_id == "aircrack-ng":
+        net = Path("/sys/class/net")
+        wireless = []
+        try:
+            for entry in net.iterdir():
+                if (entry / "phy80211").exists() or (entry / "wireless").exists():
+                    wireless.append(entry.name)
+        except OSError:
+            pass
+        if not wireless:
+            notes.append("No wireless adapter with a cfg80211/mac80211 driver was found; "
+                         "capture from a compatible adapter before auditing a network.")
+    tool = TOOLS[tool_id]
+    for extra in tool.get("extra_commands", []):
+        if not command_path(extra):
+            notes.append(f"The command '{extra}' is also part of this tool but is missing.")
+    return notes
+
+
+def print_shell_help(tool_id, tool):
+    print_banner(tool_id, tool)
+    notes = warnings_for(tool_id)
+    if notes:
+        print()
+        for note in notes:
+            print(f"Note: {note}")
+    args = tool.get("help_args")
+    if args is not None and command_path(tool["command"]):
+        lines = tool_output(tool, args, tool.get("help_lines", 14))
+        if lines:
+            print()
+            print(f"{tool['command']} output:")
+            for line in lines:
+                print(f"  {line}")
+    if tool.get("examples"):
+        print()
+        print("Examples:")
+        for example in tool["examples"]:
+            print(f"    {example}")
+    print()
+    print(f"Type `{tool['command']} --help` for all options, or use the commands above.")
+    print("Type `exit` to close this terminal.")
+
+
+def interactive_shell(tool_id):
+    sys.stdout.flush()
+    sys.stderr.flush()
+    env = os.environ.copy()
+    env["RAYE_SECURITY_TOOL"] = tool_id
+    bash = shutil.which("bash")
+    if bash:
+        env.setdefault("PS1", f"[{tool_id}] \\w\\$ ")
+        try:
+            os.execve(bash, [bash, "--noprofile", "--norc", "-i"], env)
+        except OSError as exc:
+            print(f"Could not start bash: {exc}", file=sys.stderr)
+            return keep_open(1)
+    sh = shutil.which("sh")
+    if sh:
+        try:
+            os.execve(sh, [sh, "-i"], env)
+        except OSError as exc:
+            print(f"Could not start a shell: {exc}", file=sys.stderr)
+    return keep_open(1)
+
+
+def port_open(port):
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=0.3):
+            return True
+    except OSError:
+        return False
+
+
+def open_browser(url):
+    launcher = shutil.which("xdg-open")
+    if launcher:
+        cmd = [launcher, url]
+    else:
+        browser = shutil.which("firefox") or shutil.which("sensible-browser")
+        cmd = [browser, url] if browser else None
+    if not cmd:
+        return False
+    try:
+        subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, start_new_session=True, close_fds=True)
+        return True
+    except OSError:
+        return False
+
+
+def gui_error(message):
+    print(message, file=sys.stderr)
+    dialog = shutil.which("kdialog")
+    if dialog:
+        try:
+            subprocess.Popen([dialog, "--title", "Raye Shade", "--error", message],
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL, start_new_session=True)
+            return
+        except OSError:
+            pass
+    notify = shutil.which("notify-send")
+    if notify:
+        try:
+            subprocess.Popen([notify, "--app-name=Raye Shade", "Autopsy", message],
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL, start_new_session=True)
+        except OSError:
+            pass
+
+
+def autopsy_runner(logdir):
+    """Write Autopsy's Perl script without its -T shebang flag.
+
+    Autopsy 2.24 uses taint mode, but its first probe runs a backtick command
+    before sanitising PATH; with an inherited (tainted) PATH and usrmerge's
+    /bin symlink modern Perl refuses it, so the stock script exits before its
+    server starts. The server only listens on localhost and already runs as
+    the unprivileged user, so running the same script without taint mode
+    keeps its own path sanitising and lets it actually start.
+    """
+    source = command_path("autopsy")
+    if not source:
+        return None
+    try:
+        raw = Path(source).read_bytes()
+    except OSError:
+        return None
+    lines = raw.splitlines(keepends=True)
+    if lines and lines[0].startswith(b"#!"):
+        lines[0] = b"#!/usr/bin/perl -w\n"
+    runner = logdir / "autopsy-run.pl"
+    tmp = logdir / "autopsy-run.pl.new"
+    tmp.write_bytes(b"".join(lines))
+    tmp.replace(runner)
+    return str(runner)
+
+
+def launch_autopsy(tool_id, tool, extra_args=None):
+    autopsy = command_path("autopsy")
+    if not autopsy:
+        # Autopsy's desktop entry is Terminal=false, so a terminal-only
+        # message would vanish; report through kdialog/notifications instead.
+        gui_error(
+            f"{tool['name']} is not installed: the command '{tool['command']}' was not found.\n\n"
+            "Install it from the Start menu's cybersecurity catalog, or run:\n"
+            f"    sudo raye-security-tools install {tool_id} --apply\n"
+            f"    sudo apt install {tool['package']}")
+        return 127
+    cache_home = Path(os.environ.get("XDG_CACHE_HOME") or (Path.home() / ".cache"))
+    logdir = cache_home / "raye-security-tool"
+    logdir.mkdir(parents=True, exist_ok=True)
+    runner = autopsy_runner(logdir)
+    if runner is None:
+        gui_error("Autopsy could not start: its script could not be read.")
+        return 1
+    if extra_args:
+        # Direct command-line use keeps the original web-server behaviour.
+        os.execvp("perl", ["perl", "-w", runner] + list(extra_args))
+    if port_open(9999):
+        url = "http://localhost:9999/autopsy"
+        if not open_browser(url):
+            gui_error(f"Autopsy is running at {url}, but no web browser could be opened.")
+        return 0
+    data_home = Path(os.environ.get("XDG_DATA_HOME") or (Path.home() / ".local" / "share"))
+    locker = data_home / "autopsy" / "locker"
+    locker.mkdir(parents=True, exist_ok=True)
+    log = logdir / "autopsy.log"
+    with open(log, "wb") as stream:
+        try:
+            proc = subprocess.Popen(["perl", "-w", runner, "-C", "-d", str(locker)],
+                                    stdin=subprocess.DEVNULL, stdout=stream, stderr=subprocess.STDOUT,
+                                    start_new_session=True, close_fds=True, cwd=str(Path.home()))
+        except OSError as exc:
+            gui_error(f"Autopsy could not start: {exc}")
+            return 1
+    deadline = time.time() + 10.0
+    opened = False
+    url = "http://localhost:9999/autopsy"
+    while time.time() < deadline:
+        if proc.poll() is not None:
+            break
+        try:
+            text = log.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            text = ""
+        match = URL.search(text)
+        if match:
+            url = match.group(0).rstrip(".,;)")
+            if port_open(9999):
+                if open_browser(url):
+                    opened = True
+                break
+        time.sleep(0.15)
+    if proc.poll() is None and (opened or port_open(9999)):
+        if not opened:
+            open_browser(url)
+        return 0
+    if proc.poll() is None:
+        try:
+            proc.terminate()
+        except OSError:
+            pass
+    try:
+        tail = "\n".join(log.read_text(encoding="utf-8", errors="replace").splitlines()[-8:])
+    except OSError:
+        tail = ""
+    gui_error("Autopsy could not start."
+              + (f"\n\n{tail}" if tail.strip() else "")
+              + f"\n\nLog: {log}")
+    return 1
+
+
+def launch_greenbone(tool_id, tool, extra_args=None):
+    if extra_args is not None:
+        return run_target(tool_id, extra_args)
+    print("Starting Greenbone / GVM services and opening the web interface...", flush=True)
+    rc = run_target(tool_id)
+    if rc == 0:
+        print("Greenbone web interface: https://127.0.0.1:9392")
+        return 0
+    print(f"\nGreenbone / GVM did not start (exit status {rc}).", file=sys.stderr)
+    print("On a new installation run the one-time setup first:", file=sys.stderr)
+    print("    sudo gvm-setup", file=sys.stderr)
+    print("then check the installation with `sudo gvm-check-setup` and start it again.", file=sys.stderr)
+    print_examples(tool)
+    return interactive_shell(tool_id)
+
+
+def print_examples(tool):
+    if tool.get("examples"):
+        print("\nExamples:")
+        for example in tool["examples"]:
+            print(f"    {example}")
+
+
+def launch(tool_id, extra_args=None):
+    tool = TOOLS[tool_id]
+    if extra_args is None:
+        extra_args = []
+    if tool["mode"] == "gui":
+        return launch_autopsy(tool_id, tool, extra_args or None)
+    if not command_path(tool["command"]):
+        return report_missing(tool_id, tool)
+    if extra_args:
+        return run_target(tool_id, extra_args)
+    mode = tool["mode"]
+    if mode == "run":
+        print(f"Starting {tool['name']}...", flush=True)
+        rc = run_target(tool_id)
+        if rc in (0, 130, 143):
+            return rc
+        print(f"\n{tool['name']} exited with status {rc}.", file=sys.stderr)
+        notes = warnings_for(tool_id)
+        for note in notes:
+            print(f"Note: {note}", file=sys.stderr)
+        print_examples(tool)
+        print(f"\nType `{tool['command']} --help` for options. Type `exit` to close this terminal.")
+        return interactive_shell(tool_id)
+    if mode == "run_then_shell":
+        rc = run_target(tool_id)
+        print()
+        if rc != 0:
+            print(f"{tool['name']} exited with status {rc}.", file=sys.stderr)
+        else:
+            print(f"{tool['name']} finished.")
+        print(tool["hint"])
+        print_examples(tool)
+        print(f"\nType `{tool['command']} --help` for options. Type `exit` to close this terminal.")
+        return interactive_shell(tool_id)
+    if mode == "gvm":
+        return launch_greenbone(tool_id, tool)
+    # A CLI tool that needs arguments: show its own usage and examples, then
+    # leave an interactive shell in the same terminal so it can really be used.
+    print_shell_help(tool_id, tool)
+    return interactive_shell(tool_id)
+
+
+def usage(stream=sys.stdout):
+    print(f"Usage: {NAME} <tool-id> [arguments...]")
+    print(f"       {NAME} --list", file=stream)
+    print("Opens a Raye Shade cybersecurity tool with its terminal/help handling.", file=stream)
+    print("Arguments after the tool id are passed directly to the tool.", file=stream)
+
+
+def main(argv):
+    if len(argv) < 2 or argv[1] in ("-h", "--help"):
+        usage(sys.stdout if len(argv) >= 2 else sys.stderr)
+        return 0 if len(argv) >= 2 else 2
+    if argv[1] == "--list":
+        for tid in sorted(TOOLS, key=lambda k: TOOLS[k]["name"].lower()):
+            print(f"{tid}\t{TOOLS[tid]['name']}\t{TOOLS[tid]['command']}")
+        return 0
+    tool_id = argv[1]
+    if tool_id not in TOOLS:
+        print(f"{NAME}: unknown tool id: {tool_id}", file=sys.stderr)
+        usage(sys.stderr)
+        return 2
+    return launch(tool_id, argv[2:])
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

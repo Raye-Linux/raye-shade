@@ -23,6 +23,7 @@ import argparse
 import json
 import os
 import re
+import shlex
 import sys
 from pathlib import Path
 
@@ -83,6 +84,9 @@ ENABLED = {
     "socat": "org.rift.cybersecurity.socat.desktop",
 }
 
+# The wrapper installed by rift-shell for every terminal launcher and Autopsy.
+WRAPPER = "raye-security-tool"
+
 # Where an image keeps executables. Probe looks at the same places a login
 # shell would, under the given root.
 BIN_DIRS = ("usr/bin", "usr/sbin", "bin", "sbin", "usr/local/bin", "usr/local/sbin")
@@ -117,6 +121,9 @@ def load_catalog():
         seen.add(tool["id"])
         if tool["category"] not in categories:
             categories.append(tool["category"])
+    wrapper = HERE / WRAPPER
+    if not wrapper.is_file() or not os.access(wrapper, os.X_OK):
+        raise ValueError(f"{WRAPPER}: launcher wrapper is missing or not executable")
     for tid, desktop in ENABLED.items():
         if tid not in seen:
             raise ValueError(f"ENABLED names unknown tool: {tid}")
@@ -127,9 +134,20 @@ def load_catalog():
         m = re.search(r"^Exec=(.+)$", text, re.M)
         if not m:
             raise ValueError(f"{desktop}: no Exec=")
-        exe = m.group(1).split()[0]
+        try:
+            parts = shlex.split(m.group(1))
+        except ValueError as exc:
+            raise ValueError(f"{desktop}: bad Exec=: {exc}") from exc
+        if not parts:
+            raise ValueError(f"{desktop}: empty Exec=")
+        exe = parts[0]
         tool = next(t for t in tools if t["id"] == tid)
-        if exe not in tool["commands"]:
+        wrapped = tid == "autopsy" or tool["launch"] == "terminal"
+        if wrapped:
+            if len(parts) != 2 or os.path.basename(exe) != WRAPPER or parts[1] != tid:
+                raise ValueError(
+                    f"{desktop}: Exec must be {WRAPPER} {tid!r}, got {m.group(1)!r}")
+        elif exe not in tool["commands"]:
             raise ValueError(f"{desktop}: Exec {exe!r} is not a command of {tid}")
         if "Terminal=true" not in text and tool["launch"] == "terminal":
             raise ValueError(f"{desktop}: terminal tool must use Terminal=true")

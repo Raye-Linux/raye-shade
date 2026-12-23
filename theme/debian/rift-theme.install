@@ -47,12 +47,14 @@ colors/editor/RiftDay.theme usr/share/org.kde.syntax-highlighting/themes
 ? kwin/effects/rift_popups usr/share/kwin-wayland/effects
 ? kwin/effects/rift_maximize usr/share/kwin-wayland/effects
 ? kwin/effects/rift_windows usr/share/kwin-wayland/effects
+? kwin/effects/rift_unlock usr/share/kwin-wayland/effects
 sddm/breeze/theme.conf.user usr/share/sddm/themes/breeze
 config/sddm-rift.conf etc/sddm.conf.d
 config/kglobalshortcutsrc usr/share/rift
 config/rift-shortcut-defaults usr/libexec
 config/systemd/user/plasma-kglobalaccel.service.d usr/lib/systemd/user
 config/systemd/user/plasma-kwin_wayland.service.d usr/lib/systemd/user
+config/systemd/user/plasma-plasmashell.service.d usr/lib/systemd/user
 config/systemd/system/rift-preload.service usr/lib/systemd/system
 session/rift-preload usr/libexec
 fetch/rift.txt usr/share/rift/fetch
