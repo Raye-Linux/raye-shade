@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "modulehost.h"
+
+#include "addons.h"
+#include "appearance.h"
 #include "windowfit.h"
 
 #include <KConfigGroup>
@@ -357,9 +360,12 @@ bool FrameSettings::applyLook(const QString &id)
     // the colours, style and icons of the look; the panel layout stays
     // as the user left it (no --resetLayout)
     auto *process = new QProcess(this);
-    connect(process, &QProcess::finished, this, [this, process] {
+    connect(process, &QProcess::finished, this, [this, process, id] {
         // the tool wrote kdeglobals: read which look is current again
         KSharedConfig::openConfig(QStringLiteral("kdeglobals"))->reparseConfiguration();
+        // one of our looks: keep the Glassy add-on's taskbar
+        if (id.startsWith(QLatin1String("org.rift.")))
+            AppearanceSettings::applyPlasmaStyle(AddonsSettings::glassyEnabled());
         const QString sync = QStandardPaths::findExecutable(QStringLiteral("rift-color-sync"), {QStringLiteral("/usr/libexec")});
         if (!sync.isEmpty())
             QProcess::startDetached(sync, {});

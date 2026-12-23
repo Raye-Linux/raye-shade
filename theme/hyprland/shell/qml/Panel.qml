@@ -129,7 +129,8 @@ Window {
         // the acrylic: Hyprland blurs what is behind (layerrule rift-acrylic)
         Rectangle {
             anchors.fill: parent
-            color: ShellTokens.taskbar
+            // the Glassy add-on: as see-through as the rift-glass Plasma style
+            color: ShellSettings.glassy ? Qt.alpha(ShellTokens.taskbar, 0.42) : ShellTokens.taskbar
             // the 1 px light line on the side that faces the screen
             Rectangle {
                 x: panel.edge === "left" ? parent.width - width : 0

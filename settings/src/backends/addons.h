@@ -5,6 +5,7 @@
 //   DesktopIconOutline      neutral 3 x 3 rounded icon placement grid (default on)
 //   DesktopEntryAnimations  wallpaper fade/zoom + taskbar reveal (default on)
 //   AnimatedWallpaper       theme-matched animated wallpaper (default off)
+//   Glassy                  see-through glass taskbar and frosted wallpaper (default off)
 #pragma once
 
 #include <KConfigWatcher>
@@ -19,6 +20,7 @@ class AddonsSettings : public QObject
     Q_PROPERTY(bool desktopIconOutline READ desktopIconOutline WRITE setDesktopIconOutline NOTIFY changed)
     Q_PROPERTY(bool desktopEntryAnimations READ desktopEntryAnimations WRITE setDesktopEntryAnimations NOTIFY changed)
     Q_PROPERTY(bool animatedWallpaper READ animatedWallpaper WRITE setAnimatedWallpaper NOTIFY changed)
+    Q_PROPERTY(bool glassy READ glassy WRITE setGlassy NOTIFY changed)
 
 public:
     explicit AddonsSettings(QObject *parent = nullptr);
@@ -31,10 +33,14 @@ public:
     void setDesktopEntryAnimations(bool on);
     bool animatedWallpaper() const;
     void setAnimatedWallpaper(bool on);
+    bool glassy() const;
+    void setGlassy(bool on);
 
     // the AnimatedWallpaper switch of the user's riftshellrc (default off),
     // read by the theme wallpaper when the desktop theme is applied
     static bool animatedWallpaperEnabled();
+    // the same for the Glassy switch (default off)
+    static bool glassyEnabled();
 
     // how the shell reads a bool: true/1/yes/on, false/0/no/off, else fallback
     static bool boolValue(const QString &text, bool fallback = true);

@@ -10,6 +10,15 @@ const QString addonsGroup = QStringLiteral("Addons");
 const char *iconOutlineKey = "DesktopIconOutline";
 const char *entryAnimationsKey = "DesktopEntryAnimations";
 const char *animatedWallpaperKey = "AnimatedWallpaper";
+const char *glassyKey = "Glassy";
+
+// a default-off switch of the user's riftshellrc, read fresh
+bool enabledNow(const char *key)
+{
+    KSharedConfigPtr config = KSharedConfig::openConfig(QStringLiteral("riftshellrc"));
+    config->reparseConfiguration();
+    return AddonsSettings::boolValue(config->group(addonsGroup).readEntry(QString::fromLatin1(key), QStringLiteral("false")), false);
+}
 }
 
 AddonsSettings::AddonsSettings(QObject *parent)
@@ -88,10 +97,7 @@ bool AddonsSettings::animatedWallpaper() const
 
 bool AddonsSettings::animatedWallpaperEnabled()
 {
-    KSharedConfigPtr config = KSharedConfig::openConfig(QStringLiteral("riftshellrc"));
-    config->reparseConfiguration();
-    const QString raw = config->group(addonsGroup).readEntry(QStringLiteral("AnimatedWallpaper"), QStringLiteral("false"));
-    return boolValue(raw, false);
+    return enabledNow(animatedWallpaperKey);
 }
 
 void AddonsSettings::setAnimatedWallpaper(bool on)
@@ -101,4 +107,24 @@ void AddonsSettings::setAnimatedWallpaper(bool on)
     // animation or picture at once. A test's own file never touches the shell.
     if (changed && m_watcher)
         AppearanceSettings::reapplyThemeWallpaper();
+}
+
+bool AddonsSettings::glassy() const
+{
+    return read(glassyKey, false);
+}
+
+bool AddonsSettings::glassyEnabled()
+{
+    return enabledNow(glassyKey);
+}
+
+void AddonsSettings::setGlassy(bool on)
+{
+    const bool changed = write(glassyKey, on, false);
+    // the taskbar and the wallpaper change together, at once
+    if (changed && m_watcher) {
+        AppearanceSettings::applyPlasmaStyle(on);
+        AppearanceSettings::reapplyThemeWallpaper();
+    }
 }

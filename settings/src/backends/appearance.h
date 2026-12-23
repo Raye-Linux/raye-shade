@@ -87,13 +87,15 @@ public:
     static QUrl themeImage(const QString &mode);
     static QUrl motionSource(const QString &mode);
     static QUrl motionStill(const QString &mode);
-    static QString themeWallpaperScript(const QString &mode, bool animated);
+    static QString themeWallpaperScript(const QString &mode, bool animated, bool glassy = false);
     // the mode in the user's kdeglobals
     static QString modeFromGlobals();
     // applies the theme wallpaper on every desktop for a mode, and for the
     // mode in use; the desktop follows the Add-ons switch live
     static void applyThemeWallpaper(const QString &mode);
     static void reapplyThemeWallpaper();
+    // the Plasma style of the taskbar: rift-glass, or back to the theme's own
+    static void applyPlasmaStyle(bool glassy);
 
 Q_SIGNALS:
     void changed();

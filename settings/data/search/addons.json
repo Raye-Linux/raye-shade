@@ -182,6 +182,55 @@
                 "tema scuro",
                 "tema chiaro"
             ]
+        },
+        {
+            "id": "addons/desktop#glassy",
+            "label": "Glassy desktop",
+            "label_fr": "Bureau effet verre",
+            "label_es": "Escritorio de cristal",
+            "label_de": "Glas-Desktop",
+            "label_pt": "Área de trabalho de vidro",
+            "label_it": "Desktop effetto vetro",
+            "label_uk": "Скляний робочий стіл",
+            "keywords": [
+                "add-ons",
+                "glass",
+                "glassmorphism",
+                "glassy taskbar",
+                "transparent taskbar",
+                "frosted wallpaper"
+            ],
+            "keywords_fr": [
+                "modules complémentaires",
+                "verre",
+                "glassmorphisme",
+                "barre des tâches transparente",
+                "fond d'écran givré"
+            ],
+            "keywords_es": [
+                "complementos",
+                "cristal",
+                "barra de tareas transparente",
+                "fondo esmerilado"
+            ],
+            "keywords_de": [
+                "erweiterungen",
+                "glas",
+                "transparente taskleiste",
+                "milchglas"
+            ],
+            "keywords_pt": [
+                "complementos",
+                "vidro",
+                "barra de tarefas transparente",
+                "fundo fosco"
+            ],
+            "keywords_it": [
+                "componenti aggiuntivi",
+                "vetro",
+                "barra delle applicazioni trasparente",
+                "sfondo smerigliato"
+            ]
         }
     ]
 }

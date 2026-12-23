@@ -66,6 +66,7 @@ konsole/RiftDay.colorscheme usr/share/konsole
 konsole/Rift.profile usr/share/konsole
 konsole/konsolerc etc/xdg
 desktoptheme/rift usr/share/plasma/desktoptheme
+desktoptheme/rift-glass usr/share/plasma/desktoptheme
 config/plasmarc etc/xdg
 config/plasmaparc etc/xdg
 session/rift-color-sync usr/libexec

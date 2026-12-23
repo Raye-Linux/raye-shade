@@ -25,6 +25,10 @@
       <label>Rest on battery</label>
       <default>true</default>
     </entry>
+    <entry name="Glass" type="Bool">
+      <label>Frost the picture, with a clear glass pane in the middle</label>
+      <default>false</default>
+    </entry>
     <entry name="MaxFps" type="Int">
       <label>Most frames a second a GIF is drawn at</label>
       <default>30</default>

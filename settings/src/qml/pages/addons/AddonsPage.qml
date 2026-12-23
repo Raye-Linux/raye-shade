@@ -63,6 +63,17 @@ PageScaffold {
         onToggled: addons.animatedWallpaper = checked
     }
 
+    ToggleCard {
+        objectName: "glassyToggle"
+        searchId: "glassy"
+        iconName: "org.rift.settings-addons"
+        iconFallback: "preferences-desktop"
+        title: i18nc("@title", "Glassy desktop")
+        description: i18nc("@info", "Turn the taskbar into see-through glass and frost the theme wallpaper, still or animated. The taskbar needs Transparency effects")
+        checked: addons.glassy
+        onToggled: addons.glassy = checked
+    }
+
     Text {
         Layout.fillWidth: true
         text: i18nc("@info", "Desktop entry animations follow the reduced-motion setting and stay off when animation effects are disabled. Animated Wallpapers keeps playing because it is an explicit choice.")

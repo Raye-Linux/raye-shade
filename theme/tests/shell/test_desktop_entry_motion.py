@@ -108,6 +108,7 @@ def test_addons_switches_default_on_and_gate_both_features():
     assert "DesktopEntryAnimations=true" in rc
     # the moving wallpaper is opt-in, safe and predictable
     assert "AnimatedWallpaper=false" in rc
+    assert "Glassy=false" in rc
     header = read("shell", "lib", "src", "shellsettings.h")
     assert "Q_PROPERTY(bool desktopIconOutline READ desktopIconOutline NOTIFY addonsChanged)" in header
     assert "Q_PROPERTY(bool desktopEntryAnimations READ desktopEntryAnimations NOTIFY addonsChanged)" in header

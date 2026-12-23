@@ -188,6 +188,14 @@ WallpaperItem {
         fillMode: root.fill === Image.PreserveAspectFit ? VideoOutput.PreserveAspectFit
                 : root.fill === Image.Stretch ? VideoOutput.Stretch : VideoOutput.PreserveAspectCrop
     }
+    // --- the Glassy add-on, over the video or the still picture ---
+    Loader {
+        anchors.fill: parent
+        z: 1
+        active: root.configuration.Glass === true && !root.gif
+        source: "Glass.qml"
+        onLoaded: item.picture = Qt.binding(() => still.visible ? still : video)
+    }
     Connections {
         target: video.videoSink
         function onVideoFrameChanged(frame) {

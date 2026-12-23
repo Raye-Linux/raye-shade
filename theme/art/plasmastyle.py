@@ -365,6 +365,8 @@ def tooltip_shadow(tokens):
 
 
 OUTLINE = ("ColorScheme-Text", 0.1)
+# the taskbar of the Glassy add-on (acrylic.taskbar is 0.86)
+GLASS_OPACITY = 0.42
 
 
 def surface(variant, radius, fill_opacity, tokens, shadows, content, line=OUTLINE,
@@ -447,11 +449,12 @@ def translucent_background(tokens):
                     mask=False)}
 
 
-def panels(tokens):
+def panels(tokens, taskbar=None, line=OUTLINE):
     """The taskbar: square, a 1 px line along its top, acrylic. The
     'thick' margins keep the icons off the edge; the shadow only shows
     when the taskbar is made to float."""
-    _, taskbar = alphas(tokens)
+    if taskbar is None:
+        _, taskbar = alphas(tokens)
     out = {}
     for path, variant, opacity in (("translucent/widgets/panel-background.svg", "translucent", taskbar),
                                    ("widgets/panel-background.svg", "plain", 1),
@@ -462,7 +465,7 @@ def panels(tokens):
         # the line goes on every side: Plasma turns off the sides that
         # touch the screen edge, so a bottom taskbar shows the top one
         frame(svg, "", 0, stack.next(2 + 16), 0, ("ColorScheme-Background", opacity),
-              line=OUTLINE, corner=1)
+              line=line, corner=1)
         hy = stack.next(12)
         margins(svg, "", 0, hy, 1, 0, 0, 0)
         if variant != "opaque":
@@ -495,6 +498,21 @@ def frames(tokens):
         frame(svg, prefix, 0, stack.next(2 * r + 16), r, fill, line=line, mask=False)
         margins(svg, prefix, 0, stack.next(16), *pad)
     return {"widgets/frame.svg": svg}
+
+
+def glass(tokens):
+    """The taskbar of the Glassy add-on (desktoptheme/rift-glass, which takes
+    everything else from rift): much clearer, a bright rim and a sheen from
+    the top. Without blur Plasma falls back to rift's solid taskbar."""
+    path = "translucent/widgets/panel-background.svg"
+    svg = panels(tokens, GLASS_OPACITY, ("#ffffff", 0.35))[path]
+    # the centre piece is the 16 x 16 square after the 1 px corner
+    sheen = svg.gradient("linearGradient", 'x1="0" y1="1" x2="0" y2="17"',
+                         [(0, "#ffffff", 0.16), (0.5, "#ffffff", 0.03), (1, "#ffffff", 0.07)])
+    i = svg.names.index("center")
+    assert svg.body[i].endswith("</g>")
+    svg.body[i] = svg.body[i][:-4] + '<rect x="1" y="1" width="16" height="16" fill="%s"/></g>' % sheen
+    return {"../rift-glass/" + path: svg}
 
 
 def plasmoid_heading(tokens):
@@ -530,7 +548,7 @@ def plasmoid_heading(tokens):
 def render_all(tokens=None):
     tokens = tokens or load_tokens()
     out = {}
-    for part in (dialogs, tooltips, widget_backgrounds, translucent_background, panels,
+    for part in (dialogs, tooltips, widget_backgrounds, translucent_background, panels, glass,
                  frames, plasmoid_heading):
         for path, svg in part(tokens).items():
             out[path] = svg.text()

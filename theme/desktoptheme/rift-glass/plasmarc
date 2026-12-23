@@ -1,0 +1,17 @@
+# The Glassy add-on: only the taskbar is drawn here, all the rest is rift's.
+# Clearer than rift and more saturated behind, which is what reads as glass.
+[ContrastEffect]
+enabled=true
+contrast=0.3
+intensity=1.15
+saturation=1.8
+
+[BlurBehindEffect]
+enabled=true
+
+# solid again under a maximized window
+[AdaptiveTransparency]
+enabled=true
+
+[Settings]
+FallbackTheme=rift
