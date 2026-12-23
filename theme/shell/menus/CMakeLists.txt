@@ -11,6 +11,9 @@ install(FILES ${_rift_menu_directories} DESTINATION ${KDE_INSTALL_DESKTOPDIR})
 if(BUILD_TESTING)
     add_subdirectory(tests)
 endif()
+# Opens the cybersecurity CLI tools in a persistent terminal, with their
+# real usage output and root handling; installed for every launcher.
+install(PROGRAMS raye-security-tool DESTINATION ${KDE_INSTALL_BINDIR})
 # started by the quick link menu of Start; not a menu entry of its own
 install(FILES org.rift.terminal-admin.desktop DESTINATION ${KDE_INSTALL_APPDIR})
 # The verified cybersecurity tools installed in the ISO, in a terminal

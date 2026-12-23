@@ -183,6 +183,7 @@ Architecture: any
 Depends: plasma-workspace (>= 4:6.6),
          plasma-nm,
          plasma-pa,
+         python3,
          libcanberra-pulse,
          bluedevil,
          powerdevil,

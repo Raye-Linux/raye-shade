@@ -58,14 +58,14 @@ PageScaffold {
         iconName: "org.rift.settings-addons"
         iconFallback: "preferences-desktop"
         title: i18nc("@title", "Animated Wallpapers")
-        description: i18nc("@info", "Use the animated wallpaper that matches the light or dark theme instead of the static picture; a still image is shown when animations are reduced")
+        description: i18nc("@info", "Use the animated 4K wallpaper that matches the light or dark theme instead of the static picture; it keeps playing when window animations are turned off")
         checked: addons.animatedWallpaper
         onToggled: addons.animatedWallpaper = checked
     }
 
     Text {
         Layout.fillWidth: true
-        text: i18nc("@info", "Animations follow the reduced-motion setting and stay off when animation effects are disabled.")
+        text: i18nc("@info", "Desktop entry animations follow the reduced-motion setting and stay off when animation effects are disabled. Animated Wallpapers keeps playing because it is an explicit choice.")
         font: Theme.caption
         color: Theme.textSecondary
         wrapMode: Text.Wrap

@@ -24,6 +24,12 @@ target, never starts a service and changes nothing on its own. Package work
 is delegated to
 .BR apt-get (8)
 and needs administrator privileges (pkexec or sudo).
+.PP
+The desktop launchers of the 25 installed tools call
+.BR raye-security-tool (1)
+with the catalog tool id, so command-line tools stay open in a terminal with
+their usage, examples or a shell, privileged packet tools use sudo, and
+Autopsy opens its browser interface.
 .SH STATES
 .TP
 .B unsupported

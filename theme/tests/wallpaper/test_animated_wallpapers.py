@@ -65,6 +65,23 @@ def test_plugin_autoplays_and_recovers_instead_of_staying_on_the_still():
     # An error must not leave the still picture covering the desktop forever.
     assert "player.error !== MediaPlayer.NoError" not in text
     assert "player.error === MediaPlayer.NoError" in text
+    # An explicit Animated Wallpapers choice never silently falls back to the
+    # still when KDE's animation effects are off (light mode on low-memory PCs).
+    assert "reducedMotion" not in text
+    assert "holdingStill" not in text
+    assert "createSystemMotion" not in text
+    assert "reducedMotion" not in (PLUGIN / "contents" / "ui" / "rest.js").read_text(encoding="utf-8")
+    rest = (PLUGIN / "contents" / "ui" / "rest.js").read_text(encoding="utf-8")
+    assert "if (!o.visible)" in rest
+
+
+def test_plasmashell_decodes_the_wallpaper_in_software():
+    dropin = REPO / "config" / "systemd" / "user" / "plasma-plasmashell.service.d" / "rift-animated-wallpaper.conf"
+    text = dropin.read_text(encoding="utf-8")
+    assert "QT_FFMPEG_DECODING_HW_DEVICE_TYPES=," in text
+    assert "QT_DISABLE_HW_TEXTURES_CONVERSION=1" in text
+    install = (REPO / "debian" / "rift-theme.install").read_text(encoding="utf-8")
+    assert "config/systemd/user/plasma-plasmashell.service.d usr/lib/systemd/user" in install
 
 
 def test_packaging_and_preload_carry_the_new_assets_and_multimedia_deps():

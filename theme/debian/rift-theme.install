@@ -53,6 +53,7 @@ config/kglobalshortcutsrc usr/share/rift
 config/rift-shortcut-defaults usr/libexec
 config/systemd/user/plasma-kglobalaccel.service.d usr/lib/systemd/user
 config/systemd/user/plasma-kwin_wayland.service.d usr/lib/systemd/user
+config/systemd/user/plasma-plasmashell.service.d usr/lib/systemd/user
 config/systemd/system/rift-preload.service usr/lib/systemd/system
 session/rift-preload usr/libexec
 fetch/rift.txt usr/share/rift/fetch

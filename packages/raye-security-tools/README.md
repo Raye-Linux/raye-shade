@@ -50,6 +50,17 @@ raye-security-tools verify nmap --json             # harmless --version probe
   gvmd CA and notus advisories exist (`gvm-setup` run manually); no automatic
   service start.
 
+## Desktop launchers
+
+The 25 installed tools have entries in Start > Cybersecurity. Their `Exec=`
+line goes through `/usr/bin/raye-security-tool <tool-id>` (installed by
+`rift-shell`), which keeps the terminal open around CLI tools: interactive
+tools run directly, tools that need arguments show their real usage and
+examples before an interactive shell, packet tools ask for sudo, missing
+commands show the install steps, and Autopsy starts its server and browser.
+Wireshark stays a plain GUI entry. `inventory` checks that the launcher
+wrapper exists and names the right tool id.
+
 ## Supported base and isolation
 
 Built for **Raye Linux 3.0** (`ID=raye`, `VERSION_ID=3.0`,
