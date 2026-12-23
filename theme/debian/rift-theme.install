@@ -47,6 +47,7 @@ colors/editor/RiftDay.theme usr/share/org.kde.syntax-highlighting/themes
 ? kwin/effects/rift_popups usr/share/kwin-wayland/effects
 ? kwin/effects/rift_maximize usr/share/kwin-wayland/effects
 ? kwin/effects/rift_windows usr/share/kwin-wayland/effects
+? kwin/effects/rift_unlock usr/share/kwin-wayland/effects
 sddm/breeze/theme.conf.user usr/share/sddm/themes/breeze
 config/sddm-rift.conf etc/sddm.conf.d
 config/kglobalshortcutsrc usr/share/rift

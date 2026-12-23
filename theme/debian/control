@@ -190,6 +190,7 @@ Depends: plasma-workspace (>= 4:6.6),
          kwin-wayland,
          rift-style,
          qml6-module-qtcore,
+         qml6-module-qtquick-shapes,
          ${misc:Depends},
          ${shlibs:Depends}
 Breaks: plasma-workspace (>= 4:6.7~),

@@ -14,6 +14,8 @@ QtObject {
     readonly property int fast: reducedMotion ? 0 : 120
     readonly property int normal: reducedMotion ? 0 : 200
     readonly property int slow: reducedMotion ? 0 : 300
+    // lock screen: the black circle that closes over it on unlocking
+    readonly property int unlock: reducedMotion ? 0 : 560
 
     readonly property int enter: Easing.OutCubic
     readonly property int leave: Easing.InCubic

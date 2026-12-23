@@ -251,6 +251,22 @@ TestCase {
         compare(ui.column.passwordField.text, "")
     }
 
+    function test_unlockClosesABlackCircleBeforeLeaving() {
+        Motion.reducedMotion = false
+        var ui = make()
+        var circle = findChild(ui, "unlockCircle")
+        signIn(ui)
+        compare(circle.visible, false)
+        ui.finishUnlock()
+        tryVerify(() => circle.progress > 0.05 && circle.progress < 0.9)
+        compare(unlockedSpy.count, 0)
+        tryCompare(unlockedSpy, "count", 1)
+        // what KWin fades out is black, corners included
+        var shot = grabImage(ui)
+        for (const p of [[0, 0], [1279, 0], [0, 799], [1279, 799], [640, 400]])
+            compare(shot.pixel(p[0], p[1]), "#000000")
+    }
+
     function test_passwordTypedBeforePamAsksIsSentWhenItDoes() {
         var ui = make()
         signIn(ui, "x")
