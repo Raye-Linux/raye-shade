@@ -40,7 +40,7 @@ Combine=always
 SmallButtons=never
 RecentSearches=true
 EndTask=false
-Pinned=org.kde.dolphin.desktop,firefox.desktop,org.rift.store.desktop,org.rift.settings.desktop,rift-community.desktop
+Pinned=org.kde.dolphin.desktop,firefox.desktop,org.rift.store.desktop,org.rift.settings.desktop
 
 [Tray]
 HiddenMenu=true

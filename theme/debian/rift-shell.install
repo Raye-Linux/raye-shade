@@ -20,7 +20,6 @@ usr/lib/*/qt6/plugins/kwin/effects/plugins/rift_launchfeedback.so
 ? usr/bin/raye-security-tool
 ? usr/lib/systemd/user/plasma-kscreen-osd.service.d/*
 ? usr/share/kconf_update/rift-run-shortcut.*
-? usr/share/kconf_update/rift-taskbar-community-pin.*
 ? usr/share/applications/org.rift.*
 ? etc/xdg/riftshellrc
 ? etc/xdg/menus/rift-applications.menu
