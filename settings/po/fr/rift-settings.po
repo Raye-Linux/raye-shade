@@ -3923,6 +3923,12 @@ msgstr "Zone de recherche"
 msgid "Task view"
 msgstr "Affichage des tâches"
 
+msgid "System monitor"
+msgstr "Moniteur système"
+
+msgid "Processor, graphics and memory use on the taskbar"
+msgstr "Utilisation du processeur, de la carte graphique et de la mémoire dans la barre des tâches"
+
 msgid "Widgets"
 msgstr "Widgets"
 

@@ -25,6 +25,8 @@ Position=bottom
 # box, iconlabel, icon, hidden
 Search=box
 TaskView=true
+# CPU, GPU and memory use
+SystemMonitor=true
 Widgets=false
 AutoHide=false
 Badges=true

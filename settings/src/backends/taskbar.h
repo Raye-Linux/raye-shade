@@ -195,6 +195,8 @@ class TaskbarSettings : public QObject
     Q_PROPERTY(QString combine READ combine WRITE setCombine NOTIFY changed)
     Q_PROPERTY(bool allDisplays READ allDisplays WRITE setAllDisplays NOTIFY changed)
     Q_PROPERTY(QString multiDisplayButtons READ multiDisplayButtons WRITE setMultiDisplayButtons NOTIFY changed)
+    // CPU, GPU and memory use on Rift's own taskbar
+    Q_PROPERTY(bool systemMonitor READ systemMonitor WRITE setSystemMonitor NOTIFY changed)
     Q_PROPERTY(bool badges READ badges WRITE setBadges NOTIFY changed)
     Q_PROPERTY(bool flashing READ flashing WRITE setFlashing NOTIFY changed)
     // "never", "always" or "full" (when the taskbar is full)
@@ -249,6 +251,8 @@ public:
     void setAllDisplays(bool on);
     QString multiDisplayButtons() const;
     void setMultiDisplayButtons(const QString &mode);
+    bool systemMonitor() const;
+    void setSystemMonitor(bool on);
     bool badges() const;
     void setBadges(bool on);
     bool flashing() const;
