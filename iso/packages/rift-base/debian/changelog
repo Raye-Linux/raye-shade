@@ -1,3 +1,11 @@
+rift-base (1.0.27+rift1) resolute; urgency=medium
+
+  * From Raye Linux 3.0.1: an audio plugin's installer is known by what it
+    says of itself and by the folder it was unzipped in, so a plain Setup.exe
+    lands in FL Studio's space, where FL Studio finds the plugin.
+
+ -- Vivihi01 <285834645+Vivihi01@users.noreply.github.com>  Thu, 24 Dec 2026 12:00:00 +0000
+
 rift-base (1.0.26+rift1) resolute; urgency=medium
 
   * Rebrand as Rift OS.

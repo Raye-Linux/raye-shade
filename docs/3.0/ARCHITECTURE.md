@@ -18,7 +18,7 @@ experience + Raye Shade identity/security overlay**.
 │ rift-desktop meta, rift-system, theme 1.0.19+rift1,         │
 │ rift-shell/style/icon/cursor/sound/polkit, Plymouth/GRUB/   │
 │ SDDM themes, apps, settings 2.0.1+rift1, store, account,    │
-│ update 1.0.8+rift4, installer/first-run 1.0.8+rift1, files, │
+│ update 1.0.8+rift4, installer/first-run 1.0.9+rift1, files, │
 │ wine, patched Plasma +rift10                                │
 ├─────────────────────────────────────────────────────────────┤
 │ Official Raye Linux 3.0 base (unchanged identity)           │
@@ -214,7 +214,7 @@ raye-security-branding 1.1 additionally ships exact source files at
   `dpkg-scanpackages --multiversion`, and mirroring into `$WS/work/debs`.
 - Same-version rebuilt packages were reinstalled with `apt-get --reinstall`
   (via `REINSTALL_PKGS` / `update-chroot.sh`); theme/settings/installer got
-  version bumps (`1.0.19+rift1`, `2.0.1+rift1`, `1.0.8+rift1`).
+  version bumps (`1.0.19+rift1`, `2.0.1+rift1`, `1.0.9+rift1`).
 - `rift-desktop` pulls desktop dependencies and configures SDDM Wayland,
   `/etc/skel` first-desktop service, diversions, KRunner defaults, CUPS/
   FluidSynth tweaks. `rift-system` no longer conflicts with `raye-system`

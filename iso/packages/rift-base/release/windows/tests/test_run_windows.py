@@ -396,6 +396,19 @@ class RunWindows(unittest.TestCase):
         self.run_it(str(msi))
         self.assertEqual(self.game_marks(), ["", "", "", ""])
 
+    def test_plain_setup_in_a_plugin_folder_goes_into_fl_studios_space(self):
+        self.profile("fl-studio", 'name="FL Studio"\nmatch="flstudio*"\n')
+        self.profile("vst-plugins", 'name="Audio plugins"\nmatch="*vst*"\nspace="fl-studio"\n')
+        tool = {"RIFT_WINDOWS_PLUGIN_KIND": str(HERE.parent / "rift-windows-plugin-kind")}
+        folder = self.tmp / "SoundToys.v5.0.1.Win"
+        folder.mkdir()
+        self.exe = folder / "Setup.exe"
+        self.exe.write_bytes(b"MZ")
+        self.assertEqual(self.run_it(**tool)[-1][4], "org.rift.windows.fl_studio")
+        # any other program keeps a space of its own
+        self.exe = self.tmp / "Some Tool.exe"
+        self.assertEqual(self.run_it(**tool)[-1][4], "org.rift.windows.some_tool")
+
     def test_plugin_installer_goes_into_its_hosts_space(self):
         # a VST installer double-clicked on its own would get a space of its
         # own, where FL Studio never sees what it installs

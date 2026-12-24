@@ -225,6 +225,7 @@ rift-windows-apps  release/windows/rift-run-windows.desktop         usr/share/ap
 rift-windows-apps  release/windows/mimeapps.list                    etc/xdg/mimeapps.list
 rift-windows-apps  release/windows/rift-windows.xml                 usr/share/mime/packages/rift-windows.xml
 rift-windows-apps  release/windows/profiles/*.profile               usr/share/rift/windows-profiles
+rift-windows-apps  release/windows/rift-windows-plugin-kind         usr/libexec/rift-windows-plugin-kind
 rift-windows-apps  release/windows/rift-windows-prepare             usr/libexec/rift-windows-prepare
 rift-windows-apps  release/windows/rift-windows-prepare.service     usr/lib/systemd/user/rift-windows-prepare.service
 rift-windows-apps  release/windows/rift-windows-prepare.timer       usr/lib/systemd/user/rift-windows-prepare.timer
