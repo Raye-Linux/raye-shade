@@ -1,0 +1,8 @@
+# Mullvad VPN, straight from Mullvad: the app is not in Ubuntu's archive.
+# mullvad.pref lets nothing but Mullvad's own packages come from here.
+Types: deb
+URIs: https://repository.mullvad.net/deb/stable
+Suites: stable
+Components: main
+Architectures: amd64
+Signed-By: /usr/share/keyrings/mullvad-keyring.asc

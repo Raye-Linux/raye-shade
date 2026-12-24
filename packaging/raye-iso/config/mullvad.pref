@@ -1,0 +1,8 @@
+# Mullvad's archive gives Mullvad's packages and no other.
+Package: *
+Pin: origin repository.mullvad.net
+Pin-Priority: -1
+
+Package: mullvad-vpn mullvad-browser
+Pin: origin repository.mullvad.net
+Pin-Priority: 500
