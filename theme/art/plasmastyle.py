@@ -116,7 +116,7 @@ class Svg:
 
 def paint(cls, opacity):
     """fill attributes: a scheme class at an opacity, or a fixed colour."""
-    if cls.startswith("#"):
+    if cls.startswith(("#", "url(")):
         return 'fill="%s" fill-opacity="%s"' % (cls, num(opacity))
     return 'fill="currentColor" class="%s" fill-opacity="%s"' % (cls, num(opacity))
 
@@ -365,8 +365,14 @@ def tooltip_shadow(tokens):
 
 
 OUTLINE = ("ColorScheme-Text", 0.1)
-# the taskbar of the Glassy add-on (acrylic.taskbar is 0.86)
-GLASS_OPACITY = 0.42
+# the corners of a taskbar that floats; at the edge Plasma leaves them out
+PANEL_RADIUS = 14
+# the taskbar and popups of the Glassy add-on (acrylic.taskbar is 0.86): the
+# clock stays readable in Day on a black wallpaper and in Night on a white one
+GLASS_OPACITY = 0.45
+GLASS_POPUP_OPACITY = 0.5
+# light from the top (and a little from below)
+GLASS_SHEEN = [(0, "#ffffff", 0.1), (0.5, "#ffffff", 0.02), (1, "#ffffff", 0.04)]
 
 
 def surface(variant, radius, fill_opacity, tokens, shadows, content, line=OUTLINE,
@@ -449,8 +455,8 @@ def translucent_background(tokens):
                     mask=False)}
 
 
-def panels(tokens, taskbar=None, line=OUTLINE):
-    """The taskbar: square, a 1 px line along its top, acrylic. The
+def panels(tokens, taskbar=None, line=OUTLINE, sheen=None):
+    """The taskbar: a 1 px line along its top, acrylic, round when it floats. The
     'thick' margins keep the icons off the edge; the shadow only shows
     when the taskbar is made to float."""
     if taskbar is None:
@@ -462,10 +468,14 @@ def panels(tokens, taskbar=None, line=OUTLINE):
                                    ("opaque/widgets/panel-background.svg", "opaque", 1)):
         svg = Svg()
         stack = Stack()
+        radius = corner = PANEL_RADIUS
+        height = 2 * corner + 16
+        fills = [("ColorScheme-Background", opacity)]
+        if sheen:
+            fills.append((svg.gradient("linearGradient", 'x1="0" y1="0" x2="0" y2="%d"' % height, sheen), 1))
         # the line goes on every side: Plasma turns off the sides that
         # touch the screen edge, so a bottom taskbar shows the top one
-        frame(svg, "", 0, stack.next(2 + 16), 0, ("ColorScheme-Background", opacity),
-              line=line, corner=1)
+        frame(svg, "", 0, stack.next(height), radius, fills, line=line, corner=corner)
         hy = stack.next(12)
         margins(svg, "", 0, hy, 1, 0, 0, 0)
         if variant != "opaque":
@@ -477,7 +487,7 @@ def panels(tokens, taskbar=None, line=OUTLINE):
         margins(svg, "thick-", 0, stack.next(12), 2, 2, 2, 2)
         if variant != "opaque":
             extents, strength = tooltip_shadow(tokens)
-            _, h = shadow(svg, 0, stack.y, extents, strength, 0, 1)
+            _, h = shadow(svg, 0, stack.y, extents, strength, radius, corner)
             stack.next(h)
         out[path] = svg
     return out
@@ -501,18 +511,17 @@ def frames(tokens):
 
 
 def glass(tokens):
-    """The taskbar of the Glassy add-on (desktoptheme/rift-glass, which takes
-    everything else from rift): much clearer, a bright rim and a sheen from
-    the top. Without blur Plasma falls back to rift's solid taskbar."""
+    """The taskbar and popups of the Glassy add-on (desktoptheme/rift-glass,
+    which takes everything else from rift): much clearer, a bright rim and,
+    on the taskbar, a sheen from the top. Without blur Plasma falls back to
+    rift's solid ones."""
+    popup = "translucent/dialogs/background.svg"
     path = "translucent/widgets/panel-background.svg"
-    svg = panels(tokens, GLASS_OPACITY, ("#ffffff", 0.35))[path]
-    # the centre piece is the 16 x 16 square after the 1 px corner
-    sheen = svg.gradient("linearGradient", 'x1="0" y1="1" x2="0" y2="17"',
-                         [(0, "#ffffff", 0.16), (0.5, "#ffffff", 0.03), (1, "#ffffff", 0.07)])
-    i = svg.names.index("center")
-    assert svg.body[i].endswith("</g>")
-    svg.body[i] = svg.body[i][:-4] + '<rect x="1" y="1" width="16" height="16" fill="%s"/></g>' % sheen
-    return {"../rift-glass/" + path: svg}
+    return {"../rift-glass/" + path:
+            panels(tokens, GLASS_OPACITY, ("#ffffff", 0.35), GLASS_SHEEN)[path],
+            "../rift-glass/" + popup:
+            surface("translucent", tokens["radius"]["overlay"], GLASS_POPUP_OPACITY, tokens, flyout_shadow(tokens),
+                    (tokens["size"]["menu.padding"],) * 4, line=("#ffffff", 0.24))}
 
 
 def plasmoid_heading(tokens):

@@ -69,9 +69,20 @@ PageScaffold {
         iconName: "org.rift.settings-addons"
         iconFallback: "preferences-desktop"
         title: i18nc("@title", "Glassy desktop")
-        description: i18nc("@info", "Turn the taskbar into see-through glass and frost the theme wallpaper, still or animated. The taskbar needs Transparency effects")
+        description: i18nc("@info", "Make the taskbar, Start, the menus and the Raye Shade windows see-through like glass, with what is behind them blurred. Needs Transparency effects")
         checked: addons.glassy
         onToggled: addons.glassy = checked
+    }
+
+    ToggleCard {
+        objectName: "floatingTaskbarToggle"
+        searchId: "floating-taskbar"
+        iconName: "org.rift.settings-addons"
+        iconFallback: "preferences-desktop"
+        title: i18nc("@title", "Floating taskbar")
+        description: i18nc("@info", "Lift the taskbar off the screen edge and round its corners. It goes back to the edge while a window is maximized")
+        checked: addons.floatingTaskbar
+        onToggled: addons.floatingTaskbar = checked
     }
 
     Text {

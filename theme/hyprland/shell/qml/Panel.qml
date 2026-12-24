@@ -36,8 +36,10 @@ Window {
     readonly property bool vertical: ShellTokens.barVertical
     // centre works in both looks: in the Windows 10 one too, when chosen
     readonly property bool centred: !vertical && ShellSettings.alignment !== "left"
+    // the Floating taskbar add-on: this far from the screen edges
+    readonly property int gap: ShellSettings.floatingTaskbar ? 8 : 0
     // how thick the surface is (a strip when hidden)
-    readonly property int thickness: Logic.surfaceHeight(ShellTokens.taskbarHeight, hidden)
+    readonly property int thickness: Logic.surfaceHeight(ShellTokens.taskbarHeight + gap, hidden)
 
     // Taskbar appearance: opacity plus a reveal across its thickness from the
     // screen edge once the desktop starts. Window geometry, layer-shell anchors
@@ -65,7 +67,7 @@ Window {
                              : edge === "left" ? (LayerShell.Window.AnchorLeft | LayerShell.Window.AnchorTop | LayerShell.Window.AnchorBottom)
                              : edge === "right" ? (LayerShell.Window.AnchorRight | LayerShell.Window.AnchorTop | LayerShell.Window.AnchorBottom)
                              : (LayerShell.Window.AnchorBottom | LayerShell.Window.AnchorLeft | LayerShell.Window.AnchorRight)
-    LayerShell.Window.exclusionZone: Logic.exclusiveZone(ShellTokens.taskbarHeight, ShellSettings.autoHide)
+    LayerShell.Window.exclusionZone: Logic.exclusiveZone(ShellTokens.taskbarHeight + gap, ShellSettings.autoHide)
     LayerShell.Window.keyboardInteractivity: LayerShell.Window.KeyboardInteractivityNone
 
     HoverHandler {
@@ -107,11 +109,11 @@ Window {
     Item {
         id: bar
         objectName: "panelBar"
-        width: panel.vertical ? ShellTokens.taskbarHeight : parent.width
-        height: panel.vertical ? parent.height : ShellTokens.taskbarHeight
+        width: panel.vertical ? ShellTokens.taskbarHeight : parent.width - 2 * panel.gap
+        height: panel.vertical ? parent.height - 2 * panel.gap : ShellTokens.taskbarHeight
         // against the screen edge: the window clips the rest when hidden
-        x: panel.edge === "right" ? parent.width - width : 0
-        y: panel.edge === "bottom" ? parent.height - height : 0
+        x: panel.edge === "right" ? parent.width - width - panel.gap : panel.gap
+        y: panel.edge === "bottom" ? parent.height - height - panel.gap : panel.gap
         opacity: (panel.hidden ? 0.01 : 1) * panel.appear
         Behavior on opacity {
             enabled: panel.appear >= 1
@@ -130,9 +132,24 @@ Window {
         Rectangle {
             anchors.fill: parent
             // the Glassy add-on: as see-through as the rift-glass Plasma style
-            color: ShellSettings.glassy ? Qt.alpha(ShellTokens.taskbar, 0.42) : ShellTokens.taskbar
+            color: ShellSettings.glassy ? Qt.alpha(ShellTokens.taskbar, 0.45) : ShellTokens.taskbar
+            radius: panel.gap > 0 ? 14 : 0
+            // glass: a bright rim and light from the top
+            Rectangle {
+                visible: ShellSettings.glassy
+                anchors.fill: parent
+                radius: parent.radius
+                border.width: panel.gap > 0 ? 1 : 0
+                border.color: Qt.alpha("#ffffff", 0.35)
+                gradient: Gradient {
+                    GradientStop { position: 0; color: Qt.alpha("#ffffff", 0.1) }
+                    GradientStop { position: 0.5; color: Qt.alpha("#ffffff", 0.02) }
+                    GradientStop { position: 1; color: Qt.alpha("#ffffff", 0.04) }
+                }
+            }
             // the 1 px light line on the side that faces the screen
             Rectangle {
+                visible: panel.gap === 0
                 x: panel.edge === "left" ? parent.width - width : 0
                 y: panel.edge === "top" ? parent.height - height : 0
                 width: panel.vertical ? 1 : parent.width
@@ -155,7 +172,7 @@ Window {
             // one column on a side, else one row (never both set, so no step between)
             columns: panel.vertical ? 1 : 100
             x: panel.vertical ? 0
-             : panel.centred ? Math.max(ShellTokens.edgeMargin, Math.round((panel.width - panel.groupWidth) / 2))
+             : panel.centred ? Math.max(ShellTokens.edgeMargin, Math.round((bar.width - panel.groupWidth) / 2))
                              : (ShellSettings.windows10 ? 0 : ShellTokens.edgeMargin)
             y: panel.vertical && !ShellSettings.windows10 ? ShellTokens.edgeMargin : 0
             Behavior on x { NumberAnimation { duration: ShellTokens.durationNormal; easing: Motion.pointToPoint } }
@@ -194,7 +211,7 @@ Window {
                                                   - (startRow.item ? startRow.item.height : 0) - ShellTokens.edgeMargin)
                                        : bar.height
                 width: panel.vertical ? bar.width
-                                      : Math.max(ShellTokens.buttonPitch, panel.width - panel.rightWidth - group.x
+                                      : Math.max(ShellTokens.buttonPitch, bar.width - panel.rightWidth - group.x
                                                  - (startRow.item ? startRow.item.width : 0) - ShellTokens.edgeMargin)
                 source: Views.url("org.rift.taskbar", "TaskBar.qml")
                 onLoaded: {

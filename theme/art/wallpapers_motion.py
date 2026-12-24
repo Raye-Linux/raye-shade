@@ -3,8 +3,8 @@
 # The two generated animated wallpapers (Strata and Paper), drawn frame by
 # frame by wallpapers.py and encoded once into wallpaper-animated/motion/.
 # The supplied Dark and Light 4K MP4 animations (sombre_rapide_4K.mp4 and
-# clair_rapide_4K.mp4) live in the same folder and are shipped as provided,
-# never drawn or re-encoded here:
+# clair_rapide_4K.mp4) live in the same folder; only their tint was corrected
+# (y+2 u+1 v+1) to match the still wallpapers. They are never drawn here:
 #
 #   python3 art/wallpapers_motion.py [strata|paper]
 #

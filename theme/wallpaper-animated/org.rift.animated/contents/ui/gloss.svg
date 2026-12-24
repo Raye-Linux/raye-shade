@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="900" viewBox="0 0 1600 900">
+<!-- The Glassy add-on's Frutiger Aero glass, laid over the theme wallpaper (still or moving):
+     an aqua tint, light ribbons, one big gloss and a few bubbles. SVG Tiny only: Qt draws it. -->
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fb4ff" stop-opacity=".42"/><stop offset=".5" stop-color="#1496e6" stop-opacity=".2"/><stop offset="1" stop-color="#19d3a2" stop-opacity=".36"/></linearGradient>
+<radialGradient id="sun" gradientUnits="userSpaceOnUse" cx="1240" cy="-60" r="900"><stop offset="0" stop-color="#e8fbff" stop-opacity=".5"/><stop offset=".35" stop-color="#8fe3ff" stop-opacity=".2"/><stop offset="1" stop-color="#8fe3ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="meadow" gradientUnits="userSpaceOnUse" cx="260" cy="980" r="780"><stop offset="0" stop-color="#8dff9a" stop-opacity=".42"/><stop offset=".5" stop-color="#3fe0b0" stop-opacity=".15"/><stop offset="1" stop-color="#3fe0b0" stop-opacity="0"/></radialGradient>
+<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".26"/><stop offset="1" stop-color="#ffffff" stop-opacity=".04"/></linearGradient>
+<linearGradient id="r1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7fffd4" stop-opacity="0"/><stop offset=".45" stop-color="#9ff4ff" stop-opacity=".34"/><stop offset="1" stop-color="#ffffff" stop-opacity=".05"/></linearGradient>
+<linearGradient id="r2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity=".04"/><stop offset=".6" stop-color="#b9ffcf" stop-opacity=".28"/><stop offset="1" stop-color="#5fd0ff" stop-opacity="0"/></linearGradient>
+<radialGradient id="ball" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#bff2ff" stop-opacity=".04"/><stop offset=".72" stop-color="#8fe0ff" stop-opacity=".12"/><stop offset=".9" stop-color="#5cc8ff" stop-opacity=".42"/><stop offset=".95" stop-color="#ffffff" stop-opacity=".8"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+<radialGradient id="glow" cx=".5" cy=".95" r=".6"><stop offset="0" stop-color="#d8fff0" stop-opacity=".6"/><stop offset="1" stop-color="#d8fff0" stop-opacity="0"/></radialGradient>
+<linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".85"/><stop offset="1" stop-color="#ffffff" stop-opacity=".05"/></linearGradient>
+<g id="bubble"><circle r="100" fill="url(#ball)"/><circle r="90" fill="url(#glow)"/><path d="M-72 -28C-62 -72 -30 -88 0 -88S62 -72 72 -28C40 -8 -40 -8 -72 -28Z" fill="url(#shine)"/><ellipse cx="46" cy="52" rx="13" ry="8" transform="rotate(-42 46 52)" fill="#ffffff" fill-opacity=".6"/></g>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<rect width="1600" height="900" fill="url(#sun)"/>
+<rect width="1600" height="900" fill="url(#meadow)"/>
+<path d="M0 700C300 560 620 780 940 640S1420 430 1600 520V600C1420 520 1240 640 960 730S320 660 0 790Z" fill="url(#r1)"/>
+<path d="M0 800C360 690 660 860 1000 730S1440 560 1600 640V668C1440 600 1260 700 1010 776S380 760 0 850Z" fill="url(#r2)"/>
+<path d="M0 0H1600V250C1220 390 420 180 0 400Z" fill="url(#gloss)"/>
+<path d="M0 400C420 180 1220 390 1600 250V252C1220 393 420 184 0 404Z" fill="#ffffff" fill-opacity=".4"/>
+<use xlink:href="#bubble" transform="translate(150 640) scale(0.92)"/>
+<use xlink:href="#bubble" transform="translate(268 505) scale(0.38)"/>
+<use xlink:href="#bubble" transform="translate(80 470) scale(0.24)"/>
+<use xlink:href="#bubble" transform="translate(330 742) scale(0.54)"/>
+<use xlink:href="#bubble" transform="translate(212 372) scale(0.15)"/>
+<use xlink:href="#bubble" transform="translate(1420 300) scale(0.78)"/>
+<use xlink:href="#bubble" transform="translate(1310 196) scale(0.3)"/>
+<use xlink:href="#bubble" transform="translate(1515 452) scale(0.4)"/>
+<use xlink:href="#bubble" transform="translate(1236 322) scale(0.17)"/>
+<use xlink:href="#bubble" transform="translate(1340 640) scale(0.26)"/>
+<use xlink:href="#bubble" transform="translate(1482 662) scale(0.62)"/>
+<use xlink:href="#bubble" transform="translate(1130 120) scale(0.13)"/>
+<use xlink:href="#bubble" transform="translate(420 610) scale(0.14)"/>
+<use xlink:href="#bubble" transform="translate(560 770) scale(0.2)"/>
+<use xlink:href="#bubble" transform="translate(1210 742) scale(0.12)"/>
+</svg>

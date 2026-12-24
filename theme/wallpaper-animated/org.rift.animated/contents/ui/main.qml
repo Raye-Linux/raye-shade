@@ -188,13 +188,16 @@ WallpaperItem {
         fillMode: root.fill === Image.PreserveAspectFit ? VideoOutput.PreserveAspectFit
                 : root.fill === Image.Stretch ? VideoOutput.Stretch : VideoOutput.PreserveAspectCrop
     }
-    // --- the Glassy add-on, over the video or the still picture ---
-    Loader {
+    // --- the Frutiger Aero Easter egg, over the video, the GIF or the still picture ---
+    // one picture drawn once at the screen's size: a moving wallpaper stays cheap
+    Image {
+        objectName: "gloss"
         anchors.fill: parent
         z: 1
-        active: root.configuration.Glass === true && !root.gif
-        source: "Glass.qml"
-        onLoaded: item.picture = Qt.binding(() => still.visible ? still : video)
+        visible: root.configuration.Aero === true
+        source: visible ? "gloss.svg" : ""
+        fillMode: Image.PreserveAspectCrop
+        sourceSize: Qt.size(root.width * Screen.devicePixelRatio, root.height * Screen.devicePixelRatio)
     }
     Connections {
         target: video.videoSink

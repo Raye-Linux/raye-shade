@@ -79,7 +79,8 @@ QtObject {
     readonly property color taskbarPressFill: taskbarDark ? Qt.rgba(1, 1, 1, 0.04) : Qt.rgba(0.086275, 0.086275, 0.086275, 0.03)
     readonly property color taskbarSelectedFill: taskbarDark ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(0.086275, 0.086275, 0.086275, 0.07)
     readonly property color pillRunningOnTaskbar: Qt.alpha(taskbarText, 0.55)
-    readonly property color acrylic: Tokens.acrylicTint
+    // much clearer with the Glassy add-on; still dark (or light) enough to read on
+    readonly property color acrylic: ShellSettings.glassy ? Qt.alpha(Tokens.acrylicTint, 0.5) : Tokens.acrylicTint
     readonly property color acrylicSolid: Tokens.acrylicTintSolid
     // the 1 px light line inside every surface, white 8 % at night
     readonly property color stroke: Tokens.strokeSurface

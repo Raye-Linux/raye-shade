@@ -11,6 +11,8 @@ const char *iconOutlineKey = "DesktopIconOutline";
 const char *entryAnimationsKey = "DesktopEntryAnimations";
 const char *animatedWallpaperKey = "AnimatedWallpaper";
 const char *glassyKey = "Glassy";
+const char *floatingTaskbarKey = "FloatingTaskbar";
+const char *frutigerAeroKey = "FrutigerAero";
 
 // a default-off switch of the user's riftshellrc, read fresh
 bool enabledNow(const char *key)
@@ -122,9 +124,42 @@ bool AddonsSettings::glassyEnabled()
 void AddonsSettings::setGlassy(bool on)
 {
     const bool changed = write(glassyKey, on, false);
-    // the taskbar and the wallpaper change together, at once
+    // the shell's own surfaces follow the key; Plasma's and the menus of
+    // the applications have settings of their own
     if (changed && m_watcher) {
         AppearanceSettings::applyPlasmaStyle(on);
-        AppearanceSettings::reapplyThemeWallpaper();
+        AppearanceSettings::applyMenuGlass(on);
     }
+}
+
+bool AddonsSettings::floatingTaskbar() const
+{
+    return read(floatingTaskbarKey, false);
+}
+
+bool AddonsSettings::floatingTaskbarEnabled()
+{
+    return enabledNow(floatingTaskbarKey);
+}
+
+void AddonsSettings::setFloatingTaskbar(bool on)
+{
+    if (write(floatingTaskbarKey, on, false) && m_watcher)
+        AppearanceSettings::applyFloating(on);
+}
+
+bool AddonsSettings::frutigerAero() const
+{
+    return read(frutigerAeroKey, false);
+}
+
+bool AddonsSettings::frutigerAeroEnabled()
+{
+    return enabledNow(frutigerAeroKey);
+}
+
+void AddonsSettings::setFrutigerAero(bool on)
+{
+    if (write(frutigerAeroKey, on, false) && m_watcher)
+        AppearanceSettings::reapplyThemeWallpaper();
 }

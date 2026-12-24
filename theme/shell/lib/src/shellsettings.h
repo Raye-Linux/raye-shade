@@ -86,6 +86,7 @@ class ShellSettings : public QObject
     Q_PROPERTY(bool desktopEntryAnimations READ desktopEntryAnimations NOTIFY addonsChanged)
     Q_PROPERTY(bool animatedWallpaper READ animatedWallpaper NOTIFY addonsChanged)
     Q_PROPERTY(bool glassy READ glassy NOTIFY addonsChanged)
+    Q_PROPERTY(bool floatingTaskbar READ floatingTaskbar NOTIFY addonsChanged)
     // [Search]
     Q_PROPERTY(QStringList searchRecent READ searchRecent NOTIFY searchChanged)
     // kwinrc [Wayland]: the on-screen keyboard is on (Settings > Text input)
@@ -166,6 +167,7 @@ public:
     bool desktopEntryAnimations() const;
     bool animatedWallpaper() const;
     bool glassy() const;
+    bool floatingTaskbar() const;
 
     QStringList searchRecent() const;
     // puts a search first in [Search] Recent (nothing when RecentSearches is off)

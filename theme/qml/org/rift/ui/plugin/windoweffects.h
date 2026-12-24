@@ -23,6 +23,8 @@ class WindowEffects : public QObject
     // Settings > Personalisation > Colours > Transparency effects
     // (kdeglobals [Rift] TransparencyEffects, true when not set)
     Q_PROPERTY(bool transparencyEffects READ transparencyEffects NOTIFY transparencyEffectsChanged)
+    // the Glassy add-on is on (riftshellrc [Addons] Glassy): a clearer window
+    Q_PROPERTY(bool glassy READ glassy NOTIFY glassyChanged)
     // the compositor can blur (false without compositing, or with the
     // blur effect turned off)
     Q_PROPERTY(bool blurAvailable READ blurAvailable NOTIFY blurAvailableChanged)
@@ -37,6 +39,7 @@ public:
     void setBlurBehind(bool blur);
     bool transparencyEffects() const;
     bool blurAvailable() const;
+    bool glassy() const;
 
     // read again; the compositor says nothing when its effects change
     Q_INVOKABLE void refresh();
@@ -49,6 +52,7 @@ Q_SIGNALS:
     void blurBehindChanged();
     void transparencyEffectsChanged();
     void blurAvailableChanged();
+    void glassyChanged();
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -65,4 +69,6 @@ private:
     bool m_blurAvailable = false;
     KSharedConfig::Ptr m_config;
     KConfigWatcher::Ptr m_watcher;
+    KSharedConfig::Ptr m_shell;
+    KConfigWatcher::Ptr m_shellWatcher;
 };

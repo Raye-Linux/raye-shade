@@ -56,11 +56,11 @@ class TestAddonsPage : public QObject
         return config->group(QStringLiteral("Addons"));
     }
 
-    bool load(QQuickView *view) const
+    bool load(QQuickView *view, const char *file = pageFile, int height = 760) const
     {
         view->setResizeMode(QQuickView::SizeRootObjectToView);
-        view->resize(1120, 760);
-        view->setSource(QUrl(QStringLiteral("qrc:/qt/qml/org/rift/settings/") + QLatin1String(pageFile)));
+        view->resize(1120, height);
+        view->setSource(QUrl(QStringLiteral("qrc:/qt/qml/org/rift/settings/") + QLatin1String(file)));
         if (view->status() != QQuickView::Ready)
             return false;
         view->show();
@@ -189,6 +189,39 @@ private Q_SLOTS:
         QCOMPARE(group().readEntry("AnimatedWallpaper", false), false);
         clickRow(&view, glassy);
         QCOMPARE(group().readEntry("Glassy", false), false);
+
+        QQuickItem *floating = rowWithId(view.rootObject(), QStringLiteral("floating-taskbar"));
+        QVERIFY2(floating, "the Floating taskbar switch is not on the page");
+        clickRow(&view, floating);
+        QCOMPARE(group().readEntry("FloatingTaskbar", false), true);
+        QCOMPARE(group().readEntry("Glassy", false), false);
+    }
+
+    // the Easter egg: seven clicks on the version in About, and no switch
+    void frutigerAeroIsHiddenInAbout()
+    {
+        QQmlEngine engine;
+        engine.rootContext()->setContextObject(new KLocalizedContext(&engine));
+        QQuickView addons(&engine, nullptr);
+        QVERIFY(load(&addons));
+        QVERIFY(!rowWithId(addons.rootObject(), QStringLiteral("frutiger-aero")));
+
+        QQuickView view(&engine, nullptr);
+        QVERIFY(load(&view, "pages/system/AboutPage.qml", 1600));
+        auto *version = view.rootObject()->findChild<QQuickItem *>(QStringLiteral("versionRow"));
+        QVERIFY(version);
+        QTRY_VERIFY(version->isVisible() && version->height() > 0);
+        QTest::qWait(400);
+        const auto clicks = [&](int count) {
+            for (int i = 0; i < count; ++i)
+                clickRow(&view, version);
+        };
+        clicks(6);
+        QVERIFY(!group().hasKey("FrutigerAero"));
+        clicks(1);
+        QCOMPARE(group().readEntry("FrutigerAero", false), true);
+        clicks(7);
+        QCOMPARE(group().readEntry("FrutigerAero", true), false);
     }
 };
 

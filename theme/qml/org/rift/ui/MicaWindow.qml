@@ -19,7 +19,9 @@ Window {
     readonly property bool mica: micaEnabled && active && effects.transparencyEffects
                                  && effects.blurAvailable
 
-    color: mica ? Qt.alpha(Tokens.bgBase, Tokens.night ? 0.90 : 0.88) : Tokens.bgBase
+    // clearer with the Glassy add-on
+    color: !mica ? Tokens.bgBase
+         : Qt.alpha(Tokens.bgBase, effects.glassy ? 0.66 : Tokens.night ? 0.90 : 0.88)
 
     onActiveChanged: if (active) effects.refresh()
 

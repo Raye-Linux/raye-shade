@@ -1,5 +1,5 @@
-# The Raye Shade wallpapers: the Dark and Light defaults are the exact
-# supplied artwork (1671x941.png / 1672x941.png),
+# The Raye Shade wallpapers: the Dark and Light defaults and Contour are the
+# exact supplied artwork (1671x941.png / 1672x941.png),
 # and the remaining Rift-* wallpapers are drawn by art/wallpapers.py.
 import hashlib
 import json
@@ -21,6 +21,9 @@ SUPPLIED = {
     "Rift-Lumen": ("1672x941.png",
                    "86c83144293a57b1bdae1aed2e260330108dc734143eadca0f1d6c9f96febb49",
                    (1672, 941)),
+    "Rift-Contour": ("1672x941.png",
+                     "d03fd775bbb353d8c2a59117d8189d185fcf13e6c96a3d44b42d15f46d1e6bd8",
+                     (1672, 941)),
 }
 GENERATED = [p for p in FIXED if p.name not in SUPPLIED]
 

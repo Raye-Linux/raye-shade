@@ -103,5 +103,7 @@ DesktopIconOutline=true
 DesktopEntryAnimations=true
 # The Rift animation matching the light or dark theme as the wallpaper
 AnimatedWallpaper=false
-# See-through glass taskbar and frosted wallpaper
+# See-through glass taskbar, Start, menus and Raye Shade windows
 Glassy=false
+# The taskbar floats off the screen edge
+FloatingTaskbar=false

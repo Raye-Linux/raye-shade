@@ -17,12 +17,19 @@ const QString s_key = QStringLiteral("TransparencyEffects");
 WindowEffects::WindowEffects(QObject *parent)
     : QObject(parent)
     , m_config(KSharedConfig::openConfig(QStringLiteral("kdeglobals")))
+    , m_shell(KSharedConfig::openConfig(QStringLiteral("riftshellrc")))
 {
     m_transparencyEffects = readTransparencyEffects(m_config);
     m_watcher = KConfigWatcher::create(m_config);
     connect(m_watcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group) {
         if (group.name() == s_group) {
             setTransparencyEffects(readTransparencyEffects(m_config));
+        }
+    });
+    m_shellWatcher = KConfigWatcher::create(m_shell);
+    connect(m_shellWatcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group) {
+        if (group.name() == QLatin1String("Addons")) {
+            Q_EMIT glassyChanged();
         }
     });
     m_blurAvailable = KWindowEffects::isEffectAvailable(KWindowEffects::BlurBehind);
@@ -106,6 +113,11 @@ void WindowEffects::setTransparencyEffects(bool on)
 bool WindowEffects::blurAvailable() const
 {
     return m_blurAvailable;
+}
+
+bool WindowEffects::glassy() const
+{
+    return m_shell->group(QStringLiteral("Addons")).readEntry("Glassy", false);
 }
 
 void WindowEffects::setBlurAvailable(bool available)

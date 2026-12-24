@@ -215,7 +215,7 @@ private Q_SLOTS:
         QCOMPARE(log.at(3), QStringLiteral("0 Wallpaper/org.rift.animated/General FillMode=2"));
         QCOMPARE(log.at(4), QStringLiteral("0 Wallpaper/org.rift.animated/General PauseCovered=true"));
         QCOMPARE(log.at(5), QStringLiteral("0 Wallpaper/org.rift.animated/General PauseOnBattery=false"));
-        QCOMPARE(log.at(6), QStringLiteral("0 Wallpaper/org.rift.animated/General Glass=false"));
+        QCOMPARE(log.at(6), QStringLiteral("0 Wallpaper/org.rift.animated/General Aero=false"));
         QCOMPARE(log.at(7), QStringLiteral("1 plugin org.rift.animated"));
     }
 
@@ -239,7 +239,7 @@ private Q_SLOTS:
                               QStringLiteral("0 Wallpaper/org.rift.animated/General FillMode=2"),
                               QStringLiteral("0 Wallpaper/org.rift.animated/General PauseCovered=false"),
                               QStringLiteral("0 Wallpaper/org.rift.animated/General PauseOnBattery=false"),
-                              QStringLiteral("0 Wallpaper/org.rift.animated/General Glass=false")}));
+                              QStringLiteral("0 Wallpaper/org.rift.animated/General Aero=false")}));
         QCOMPARE(runScript(AppearanceSettings::themeWallpaperScript(QStringLiteral("light"), true), 1),
                  (QStringList{QStringLiteral("0 plugin org.rift.animated"),
                               QStringLiteral("0 Wallpaper/org.rift.animated/General Source=\"file:///usr/share/rift/wallpapers/motion/clair_rapide_4K.mp4\""),
@@ -247,18 +247,18 @@ private Q_SLOTS:
                               QStringLiteral("0 Wallpaper/org.rift.animated/General FillMode=2"),
                               QStringLiteral("0 Wallpaper/org.rift.animated/General PauseCovered=false"),
                               QStringLiteral("0 Wallpaper/org.rift.animated/General PauseOnBattery=false"),
-                              QStringLiteral("0 Wallpaper/org.rift.animated/General Glass=false")}));
-        // Glassy: the still theme picture through the plugin, or the animation, both with the glass
+                              QStringLiteral("0 Wallpaper/org.rift.animated/General Aero=false")}));
+        // Frutiger Aero: the still theme picture through the plugin, or the animation, both with the gloss
         const QStringList still = runScript(AppearanceSettings::themeWallpaperScript(QStringLiteral("light"), false, true), 1);
         QVERIFY(still.contains(QStringLiteral("0 plugin org.rift.animated")));
         QVERIFY(still.contains(QStringLiteral("0 Wallpaper/org.rift.animated/General Source=\"\"")));
         QVERIFY(still.contains(QStringLiteral("0 Wallpaper/org.rift.animated/General Still=\"file:///usr/share/wallpapers/Rift-Lumen/contents/images/1672x941.png\"")));
-        QVERIFY(still.contains(QStringLiteral("0 Wallpaper/org.rift.animated/General Glass=true")));
+        QVERIFY(still.contains(QStringLiteral("0 Wallpaper/org.rift.animated/General Aero=true")));
         QVERIFY(QFile::exists(QString::fromUtf8(QT_TESTCASE_SOURCEDIR) + QStringLiteral("/../theme/wallpaper/Rift-Lumen/contents/images/1672x941.png")));
         QVERIFY(QFile::exists(QString::fromUtf8(QT_TESTCASE_SOURCEDIR) + QStringLiteral("/../theme/wallpaper/Rift/contents/images/1671x941.png")));
         const QStringList moving = runScript(AppearanceSettings::themeWallpaperScript(QStringLiteral("dark"), true, true), 1);
         QVERIFY(moving.contains(QStringLiteral("0 Wallpaper/org.rift.animated/General Source=\"file:///usr/share/rift/wallpapers/motion/sombre_rapide_4K.mp4\"")));
-        QVERIFY(moving.contains(QStringLiteral("0 Wallpaper/org.rift.animated/General Glass=true")));
+        QVERIFY(moving.contains(QStringLiteral("0 Wallpaper/org.rift.animated/General Aero=true")));
 
         // the taskbar's Plasma style goes to glass and back; another style is left alone
         const auto style = [this] {
@@ -272,6 +272,20 @@ private Q_SLOTS:
         AppearanceSettings::applyPlasmaStyle(false);
         QCOMPARE(style(), QStringLiteral("other"));
 
+        // the menus: clearer and back; an opacity the person chose stays
+        const auto menus = [this] {
+            return KConfig(m_config + QLatin1String("/riftrc"), KConfig::SimpleConfig).group(QStringLiteral("Style")).readEntry("MenuOpacity", -1);
+        };
+        AppearanceSettings::applyMenuGlass(true);
+        QCOMPARE(menus(), 50);
+        AppearanceSettings::applyMenuGlass(false);
+        QCOMPARE(menus(), -1);
+        writeFile(m_config + QLatin1String("/riftrc"), "[Style]\nMenuOpacity=95\n");
+        AppearanceSettings::applyMenuGlass(true);
+        AppearanceSettings::applyMenuGlass(false);
+        QCOMPARE(menus(), 95);
+        QFile::remove(m_config + QLatin1String("/riftrc"));
+
         QVERIFY(AppearanceSettings::themeWallpaperScript(QStringLiteral("other"), true).isEmpty());
         QCOMPARE(runScript(AppearanceSettings::themeWallpaperScript(QStringLiteral("other"), true), 1), QStringList());
 
@@ -281,6 +295,29 @@ private Q_SLOTS:
         QVERIFY(AddonsSettings::animatedWallpaperEnabled());
         writeFile(m_config + QLatin1String("/riftshellrc"), "[Addons]\nAnimatedWallpaper=maybe\n");
         QVERIFY(!AddonsSettings::animatedWallpaperEnabled());
+    }
+
+    void floatingTaskbarAndBack()
+    {
+        // a taskbar, its copy on a second screen, a taskbar floated by hand, a dock
+        const auto run = [](const QString &script) {
+            QJSEngine engine;
+            const QJSValue result = engine.evaluate(QStringLiteral(
+                "function P(widget, floating, config) { this.widgets = function (t) { return t == widget ? [{}] : [] };\n"
+                "  this.floating = floating; this.config = config; this.currentConfigGroup = [];\n"
+                "  this.readConfig = function (k, d) { return k in config ? config[k] : d };\n"
+                "  this.writeConfig = function (k, v) { config[k] = v } }\n"
+                "var all = [new P('org.rift.taskbar', false, {}), new P('org.rift.taskbar', false, {Role: 'secondary'}),\n"
+                "           new P('org.kde.plasma.icontasks', true, {}), new P('dock', false, {})];\n"
+                "function panels() { return all }\n") + script
+                + QStringLiteral("\nall.map(function (p) { return p.floating ? 1 : 0 }).join('')"));
+            return result.toString();
+        };
+        const QString on = AppearanceSettings::floatingScript(true);
+        const QString off = AppearanceSettings::floatingScript(false);
+        QCOMPARE(run(on), QStringLiteral("1110"));
+        QCOMPARE(run(on + on + off), QStringLiteral("0010"));
+        QCOMPARE(run(off), QStringLiteral("0010"));
     }
 
     void readAnimated()
