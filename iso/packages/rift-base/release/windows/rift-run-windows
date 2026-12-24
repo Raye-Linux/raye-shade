@@ -204,6 +204,14 @@ for p in "$profiles"/*.profile; do
     set +f
     [ -n "$profile" ] && break
 done
+# a download no profile names may still be an audio plugin (a plain Setup.exe
+# in a plugin's folder): the tool reads the installer, never runs it. Only a
+# sure answer counts; an unsure one keeps a space of its own, as before
+plugin_kind=${RIFT_WINDOWS_PLUGIN_KIND:-/usr/libexec/rift-windows-plugin-kind}
+if [ -n "$file" ] && [ -z "$space" ] && [ -z "$profile" ] && [ -x "$plugin_kind" ] &&
+   [ -f "$profiles/vst-plugins.profile" ] && [ "$("$plugin_kind" "$file" 2>/dev/null)" = yes ]; then
+    profile=$profiles/vst-plugins.profile
+fi
 # some downloads belong in another program's space: a VST installer has
 # to put its plugin where FL Studio looks, so it runs there, with that
 # program's profile

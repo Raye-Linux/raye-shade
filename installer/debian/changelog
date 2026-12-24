@@ -1,3 +1,15 @@
+calamares-settings-rift (1.0.9+rift1) resolute; urgency=high
+
+  * From Raye Linux 3.0.1: when the firmware refuses a new start entry, Setup
+    tries again through EFI/BOOT instead of stopping.
+  * From Raye Linux 3.0.1: a boot loader failure shows what grub-install and
+    efibootmgr really said, and Setup checks the GRUB and shim files and that
+    the disk is not the USB stick before it writes.
+  * From Raye Linux 3.0.1: keeping more than 2 GiB of files, or a large disk,
+    no longer stops the install ("bad numeric conversion").
+
+ -- Vivihi01 <285834645+Vivihi01@users.noreply.github.com>  Thu, 24 Dec 2026 12:00:00 +0000
+
 calamares-settings-rift (1.0.8+rift1) resolute; urgency=medium
 
   * Live installer: the Raye Shade logo in the top bar is slightly smaller

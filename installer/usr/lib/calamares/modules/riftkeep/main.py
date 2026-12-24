@@ -111,9 +111,17 @@ def bring_wifi(root):
     return len(written)
 
 
+def kept_plan(gs):
+    """What riftdisk left: JSON text, a map before 1.0.9."""
+    kept = gs.value("riftKeep")
+    if isinstance(kept, str):
+        kept = json.loads(kept) if kept else None
+    return kept
+
+
 def run():
     gs = libcalamares.globalstorage
-    kept = gs.value("riftKeep")
+    kept = kept_plan(gs)
     if not kept:
         return None
     root = gs.value("rootMountPoint")

@@ -6,7 +6,7 @@
 |---|---|---|
 | `theme/` | Visual identity, design tokens, look-and-feel, Plasma/KWin style & decoration, icons, cursors, sounds, wallpapers, Plymouth, GRUB, SDDM, sign-in/lock, shell/plasmoids, security catalog and launchers, theme tests | Rebuilt `1.0.19+rift1` (12 binary packages) |
 | `settings/` | Qt 6/Kirigami Settings app and backends (appearance, wallpaper, update, recovery, account, system pages) | Rebuilt `2.0.1+rift1` |
-| `installer/` | Calamares config/QML setup module, try/setup sessions, first-run app | Rebuilt `1.0.8+rift1` (3 binary packages) |
+| `installer/` | Calamares config/QML setup module, try/setup sessions, first-run app | Rebuilt `1.0.9+rift1` (3 binary packages) |
 | `apps/` | Small desktop apps, portal, app identity | Rebuilt `1.0.3+rift1` (9 packages) |
 | `store/` | Store app, Flatpak→APT migration helper, Windows program helper, KRunner plugin | Rebuilt `2.0.2+rift1` |
 | `update/` | Raye Update engine, notify helper, systemd units, OTA/archive integration | Rebuilt `1.0.8+rift4` |
@@ -16,7 +16,7 @@
 | `archive/` | Archive engine library/CLI source | Upstream source preserved; prebuilt `rift-archive` package used |
 | `desktop/` | Ubuntu desktop source patch series/revisions | Patches/inventory source preserved; prebuilt patched Plasma `+rift10` packages reused |
 | `community/` | Community app source | Optional; prebuilt available, not preinstalled |
-| `iso/` | RiftOS monorepo ISO tooling and `iso/packages/rift-base` source | `rift-base` rebuilt `1.0.26+rift1` (5 packages) |
+| `iso/` | RiftOS monorepo ISO tooling and `iso/packages/rift-base` source | `rift-base` rebuilt `1.0.27+rift1` (5 packages) |
 | `kernel/` | Kernel integration source/docs and public signing certs | Source/docs preserved; official Raye kernel used in image |
 | `handbook/`, `website/`, `bot/` | Upstream docs/site/bot source | Preserved with monorepo |
 | `branding/`, `config/`, `image/`, `packages/`, `tests/` | Earlier independent add-on packages and image hook (1.0) | Preserved; overlay build uses 1.0 security packages + 1.1 branding |
@@ -26,14 +26,14 @@
 
 | Package(s) | Version | Source / build path |
 |---|---|---|
-| `rift-desktop`, `rift-system`, `rift-kernel`, `rift-gaming`, `rift-windows-apps` | `1.0.26+rift1` | `iso/packages/rift-base` rebuilt |
+| `rift-desktop`, `rift-system`, `rift-kernel`, `rift-gaming`, `rift-windows-apps` | `1.0.27+rift1` | `iso/packages/rift-base` rebuilt |
 | `rift-theme`, `rift-shell`, `rift-style`, `rift-icon-theme`, `rift-cursor-theme`, `rift-sound-theme`, `rift-polkit-agent`, `rift-hyprland`, `rift-plasma-standard`, `plymouth-theme-rift`, `grub-theme-rift`, `sddm-theme-rift` | `1.0.19+rift1` | `theme/` rebuilt |
 | `rift-settings` | `2.0.1+rift1` | `settings/` rebuilt |
 | `rift-update` | `1.0.8+rift4` | `update/` rebuilt |
 | `rift-store`, `rift-windows-ui` | `2.0.2+rift1` | `store/` rebuilt |
 | `rift-account`, `qml6-module-org-rift-account` | `1.0.2+rift1` | `account/` rebuilt |
 | `rift-app-identity`, `rift-calendar`, `rift-clock`, `rift-controlpanel`, `rift-graphics`, `rift-regedit`, `rift-scan`, `rift-taskmanager`, `xdg-desktop-portal-rift` | `1.0.3+rift1` | `apps/` rebuilt |
-| `calamares-settings-rift`, `qml6-module-org-rift-setup`, `rift-first-run` | `1.0.8+rift1` | `installer/` rebuilt |
+| `calamares-settings-rift`, `qml6-module-org-rift-setup`, `rift-first-run` | `1.0.9+rift1` | `installer/` rebuilt |
 | `rift-files` | `25.12.3+rift20` | Prebuilt repacked with published `files` preview string patch |
 | `rift-wine` | `11.22-1~rift4` | Prebuilt repacked with published `wine` script + synth patch |
 | `plasma-*`, `rift-kde-dolphin`, `rift-proton`, `rift-scx`, `rift-archive`, Wine extras/gecko/i386/mono | varied (`+rift10` etc.) | Reused prebuilt RiftOS packages (not rebuilt) |
