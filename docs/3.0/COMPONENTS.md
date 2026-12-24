@@ -48,6 +48,10 @@ and archive keyring remain authoritative.
 
 ## Cybersecurity catalog
 
+The source tree now also has the Kali Linux tools (`packages/raye-security-tools/
+kali-tools.json`, see that package's README). They are installed on request and
+are not in the ISO; the list below is what the verified 3.0 ISO contains.
+
 - **42 tools** in the catalog; **25 available with launchers**; **17
   catalog-only** (not packaged in Ubuntu `resolute`/Raye base):
   `theHarvester`, `Maltego`, `OWASP ZAP`, `Burp Suite Community`, `Zeek`,

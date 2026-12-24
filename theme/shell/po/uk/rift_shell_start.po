@@ -322,6 +322,9 @@ msgstr "Усі категорії"
 msgid "Not included in this ISO"
 msgstr "Не включено до цього ISO"
 
+msgid "Available from Kali Linux when the tools helper is installed."
+msgstr "Доступно з Kali Linux, якщо встановлено помічник інструментів."
+
 msgid "Included in this ISO"
 msgstr "Включено до цього ISO"
 

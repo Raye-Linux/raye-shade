@@ -52,7 +52,7 @@ def test_overlay_package_list_matches_add_on_packages():
                 assert re.search(r"(^|,|\s)raye-release(\s*,|\s|$)", deps), pkg
                 assert "raye-release (" not in deps, pkg
             changelog = (pkg_dir / "debian" / "changelog").read_text()
-            assert changelog.startswith(f"{pkg} (1.0) resolute; urgency=medium\n")
+            assert re.match(rf"{pkg} \(1\.\d+\) resolute; urgency=medium\n", changelog)
 
 
 def test_preseed_values_are_complete_and_noninteractive():

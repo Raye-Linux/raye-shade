@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    configure|triggered)
+        # launchers for the Kali tools that are here as Ubuntu packages
+        raye-security-tools sync-launchers --apply >/dev/null || true
+        ;;
+esac
+
+#DEBHELPER#
