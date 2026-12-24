@@ -197,39 +197,73 @@
                 "glass",
                 "glassmorphism",
                 "glassy taskbar",
-                "transparent taskbar",
-                "frosted wallpaper"
+                "transparent taskbar"
             ],
             "keywords_fr": [
                 "modules complémentaires",
                 "verre",
                 "glassmorphisme",
-                "barre des tâches transparente",
-                "fond d'écran givré"
+                "barre des tâches transparente"
             ],
             "keywords_es": [
                 "complementos",
                 "cristal",
-                "barra de tareas transparente",
-                "fondo esmerilado"
+                "barra de tareas transparente"
             ],
             "keywords_de": [
                 "erweiterungen",
                 "glas",
-                "transparente taskleiste",
-                "milchglas"
+                "transparente taskleiste"
             ],
             "keywords_pt": [
                 "complementos",
                 "vidro",
-                "barra de tarefas transparente",
-                "fundo fosco"
+                "barra de tarefas transparente"
             ],
             "keywords_it": [
                 "componenti aggiuntivi",
                 "vetro",
-                "barra delle applicazioni trasparente",
-                "sfondo smerigliato"
+                "barra delle applicazioni trasparente"
+            ]
+        },
+        {
+            "id": "addons/desktop#floating-taskbar",
+            "label": "Floating taskbar",
+            "label_fr": "Barre des tâches flottante",
+            "label_es": "Barra de tareas flotante",
+            "label_de": "Schwebende Taskleiste",
+            "label_pt": "Barra de tarefas flutuante",
+            "label_it": "Barra delle applicazioni fluttuante",
+            "label_uk": "Плаваюча панель завдань",
+            "keywords": [
+                "add-ons",
+                "dock",
+                "rounded taskbar"
+            ],
+            "keywords_fr": [
+                "modules complémentaires",
+                "dock",
+                "barre flottante"
+            ],
+            "keywords_es": [
+                "complementos",
+                "dock",
+                "barra flotante"
+            ],
+            "keywords_de": [
+                "erweiterungen",
+                "dock",
+                "schwebende leiste"
+            ],
+            "keywords_pt": [
+                "complementos",
+                "dock",
+                "barra flutuante"
+            ],
+            "keywords_it": [
+                "componenti aggiuntivi",
+                "dock",
+                "barra fluttuante"
             ]
         }
     ]

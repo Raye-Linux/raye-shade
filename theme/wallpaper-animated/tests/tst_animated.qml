@@ -37,13 +37,15 @@ Item {
         function test_glass_only_when_asked_and_over_the_still_without_a_video() {
             const still = Qt.resolvedUrl("../motion/rift-paper.jpg")
             let w = load("", { Source: "", Still: still })
-            compare(findChild(w, "frost"), null)
-            w = load("", { Source: "", Still: still, Glass: true })
-            tryVerify(() => findChild(w, "frost") !== null)
-            verify(w.stillShown)
-            const pane = findChild(w, "pane")
-            verify(pane.width > 0 && pane.width < w.width)
-            verify(pane.height > 0 && pane.height < w.height)
+            verify(!findChild(w, "gloss").visible)
+            compare(String(findChild(w, "gloss").source), "")
+            w = load("", { Source: "", Still: still, Aero: true })
+            const gloss = findChild(w, "gloss")
+            verify(gloss.visible && w.stillShown)
+            // over the whole screen: no pane in the middle
+            compare(gloss.width, w.width)
+            compare(gloss.height, w.height)
+            verify(String(gloss.source).endsWith("gloss.svg"))
         }
     }
 

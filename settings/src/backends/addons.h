@@ -5,7 +5,10 @@
 //   DesktopIconOutline      neutral 3 x 3 rounded icon placement grid (default on)
 //   DesktopEntryAnimations  wallpaper fade/zoom + taskbar reveal (default on)
 //   AnimatedWallpaper       theme-matched animated wallpaper (default off)
-//   Glassy                  see-through glass taskbar and frosted wallpaper (default off)
+//   Glassy                  see-through glass taskbar, menus and windows (default off)
+//   FloatingTaskbar         the taskbar floats off the screen edge (default off)
+//   FrutigerAero            glossy theme wallpaper; no switch: seven clicks on
+//                           the version in System > About (default off)
 #pragma once
 
 #include <KConfigWatcher>
@@ -21,6 +24,8 @@ class AddonsSettings : public QObject
     Q_PROPERTY(bool desktopEntryAnimations READ desktopEntryAnimations WRITE setDesktopEntryAnimations NOTIFY changed)
     Q_PROPERTY(bool animatedWallpaper READ animatedWallpaper WRITE setAnimatedWallpaper NOTIFY changed)
     Q_PROPERTY(bool glassy READ glassy WRITE setGlassy NOTIFY changed)
+    Q_PROPERTY(bool floatingTaskbar READ floatingTaskbar WRITE setFloatingTaskbar NOTIFY changed)
+    Q_PROPERTY(bool frutigerAero READ frutigerAero WRITE setFrutigerAero NOTIFY changed)
 
 public:
     explicit AddonsSettings(QObject *parent = nullptr);
@@ -35,12 +40,18 @@ public:
     void setAnimatedWallpaper(bool on);
     bool glassy() const;
     void setGlassy(bool on);
+    bool floatingTaskbar() const;
+    void setFloatingTaskbar(bool on);
+    bool frutigerAero() const;
+    void setFrutigerAero(bool on);
 
     // the AnimatedWallpaper switch of the user's riftshellrc (default off),
     // read by the theme wallpaper when the desktop theme is applied
     static bool animatedWallpaperEnabled();
-    // the same for the Glassy switch (default off)
+    // the same for the others that are off by default
     static bool glassyEnabled();
+    static bool floatingTaskbarEnabled();
+    static bool frutigerAeroEnabled();
 
     // how the shell reads a bool: true/1/yes/on, false/0/no/off, else fallback
     static bool boolValue(const QString &text, bool fallback = true);

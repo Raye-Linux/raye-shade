@@ -148,7 +148,7 @@ QString BackgroundSettings::slideshowScript(const QString &folder, int intervalS
                                     QString::number(shuffle ? 0 : 1)));
 }
 
-QString BackgroundSettings::animatedScript(const QUrl &source, const QUrl &still, bool pauseCovered, bool pauseOnBattery, bool glassy)
+QString BackgroundSettings::animatedScript(const QUrl &source, const QUrl &still, bool pauseCovered, bool pauseOnBattery, bool aero)
 {
     const auto flag = [](bool on) { return on ? QStringLiteral("true") : QStringLiteral("false"); };
     return forEveryDesktop(animatedPlugin,
@@ -157,8 +157,8 @@ QString BackgroundSettings::animatedScript(const QUrl &source, const QUrl &still
                                           "    d.writeConfig(\"FillMode\", 2);\n"
                                           "    d.writeConfig(\"PauseCovered\", %3);\n"
                                           "    d.writeConfig(\"PauseOnBattery\", %4);\n"
-                                           "    d.writeConfig(\"Glass\", %5);\n")
-                               .arg(quoted(source.toString()), quoted(still.toString()), flag(pauseCovered), flag(pauseOnBattery), flag(glassy)));
+                                          "    d.writeConfig(\"Aero\", %5);\n")
+                               .arg(quoted(source.toString()), quoted(still.toString()), flag(pauseCovered), flag(pauseOnBattery), flag(aero)));
 }
 
 double BackgroundSettings::parseRate(const QString &rate)
@@ -255,7 +255,7 @@ BackgroundSettings::Current BackgroundSettings::readCurrent(const QString &apple
         current.mode = QStringLiteral("animated");
         const QString source = general.readEntry("Source");
         current.animation = source.isEmpty() ? QUrl() : QUrl::fromUserInput(source, {}, QUrl::AssumeLocalFile);
-        current.glassy = general.readEntry("Glass", false);
+        current.aero = general.readEntry("Aero", false);
         current.pauseCovered = general.readEntry("PauseCovered", true);
         current.pauseOnBattery = general.readEntry("PauseOnBattery", true);
     } else if (plugin == slideshowPlugin) {
@@ -376,7 +376,7 @@ void BackgroundSettings::reload()
         motion << dir + QLatin1String("/rift/wallpapers/motion");
     m_animations = scanAnimations(motion);
     m_animation = c.animation;
-    m_glassy = c.glassy;
+    m_aero = c.aero;
     m_pauseCovered = c.pauseCovered;
     m_pauseOnBattery = c.pauseOnBattery;
     Q_EMIT wallpapersChanged();
@@ -480,7 +480,7 @@ void BackgroundSettings::applyAnimation(const QUrl &source, const QUrl &still)
 {
     m_mode = QStringLiteral("animated");
     m_animation = source;
-    m_glassy = false;
+    m_aero = false;
     m_preparing = false;
     run(animatedScript(source, still, m_pauseCovered, m_pauseOnBattery));
     Q_EMIT changed();
@@ -512,7 +512,7 @@ void BackgroundSettings::setAnimationRest(bool covered, bool battery)
     if (m_mode == QLatin1String("animated") && m_animation.isValid()) {
         const QString path = m_animation.toLocalFile();
         const QString jpg = QFileInfo(path).path() + QLatin1Char('/') + QFileInfo(path).completeBaseName() + QLatin1String(".jpg");
-        run(animatedScript(m_animation, QFileInfo::exists(jpg) ? QUrl::fromLocalFile(jpg) : QUrl(), covered, battery, m_glassy));
+        run(animatedScript(m_animation, QFileInfo::exists(jpg) ? QUrl::fromLocalFile(jpg) : QUrl(), covered, battery, m_aero));
     }
     Q_EMIT changed();
 }

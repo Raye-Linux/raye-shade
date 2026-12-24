@@ -3,8 +3,8 @@
 The desktop (Hyprland shell) fades its wallpaper in from a slight zoom once,
 then reveals the taskbar with opacity and a thickness-axis scale anchored to
 the screen edge. The taskbar's window geometry, layer-shell anchors, bar y,
-size and layout stay untouched so its bottom edge never leaves the screen
-edge (no floating dock, no upward slide, no gap underneath). Every timing and
+size and layout stay untouched so its bottom edge never moves (no upward
+slide). It touches the screen edge, unless the Floating taskbar add-on lifts it. Every timing and
 easing comes from the shared ShellTokens / Motion tokens and collapses to an
 instant final state with reduced motion.
 """
@@ -67,13 +67,15 @@ def test_taskbar_appears_with_opacity_and_bottom_anchored_reveal():
     # window geometry and layer-shell anchors are preserved; only thickness varies for auto-hide
     assert "    width: vertical ? thickness : (screen ? screen.width : 1280)" in text
     assert "    height: vertical ? (screen ? screen.height : 800) : thickness" in text
-    assert "LayerShell.Window.exclusionZone: Logic.exclusiveZone(ShellTokens.taskbarHeight, ShellSettings.autoHide)" in text
+    assert "LayerShell.Window.exclusionZone: Logic.exclusiveZone(ShellTokens.taskbarHeight + gap, ShellSettings.autoHide)" in text
     bar = text[text.index('        objectName: "panelBar"'):text.index("        // the acrylic:")]
-    # the bar keeps its size and edge placement: bottom y is fixed to the window bottom
-    assert "width: panel.vertical ? ShellTokens.taskbarHeight : parent.width" in bar
-    assert "height: panel.vertical ? parent.height : ShellTokens.taskbarHeight" in bar
-    assert "x: panel.edge === \"right\" ? parent.width - width : 0" in bar
-    assert "y: panel.edge === \"bottom\" ? parent.height - height : 0" in bar
+    # the bar keeps its size and edge placement: bottom y is fixed
+    assert "width: panel.vertical ? ShellTokens.taskbarHeight : parent.width - 2 * panel.gap" in bar
+    assert "height: panel.vertical ? parent.height - 2 * panel.gap : ShellTokens.taskbarHeight" in bar
+    assert "x: panel.edge === \"right\" ? parent.width - width - panel.gap : panel.gap" in bar
+    assert "y: panel.edge === \"bottom\" ? parent.height - height - panel.gap : panel.gap" in bar
+    # it leaves the edge only for the Floating taskbar add-on
+    assert "readonly property int gap: ShellSettings.floatingTaskbar ? 8 : 0" in text
     # no upward slide or offset: only opacity and an edge-anchored thickness scale
     assert "Translate" not in bar
     assert "opacity: (panel.hidden ? 0.01 : 1) * panel.appear" in bar
@@ -109,6 +111,7 @@ def test_addons_switches_default_on_and_gate_both_features():
     # the moving wallpaper is opt-in, safe and predictable
     assert "AnimatedWallpaper=false" in rc
     assert "Glassy=false" in rc
+    assert "FloatingTaskbar=false" in rc
     header = read("shell", "lib", "src", "shellsettings.h")
     assert "Q_PROPERTY(bool desktopIconOutline READ desktopIconOutline NOTIFY addonsChanged)" in header
     assert "Q_PROPERTY(bool desktopEntryAnimations READ desktopEntryAnimations NOTIFY addonsChanged)" in header

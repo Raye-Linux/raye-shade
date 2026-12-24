@@ -119,6 +119,8 @@ private Q_SLOTS:
         QVERIFY(d.desktopEntryAnimations());
         QVERIFY(!d.animatedWallpaper());
         QVERIFY(!d.glassy());
+        QVERIFY(!d.floatingTaskbar());
+        QVERIFY(ShellSettings(config("[Addons]\nFloatingTaskbar=true\n")).floatingTaskbar());
         QVERIFY(ShellSettings(config("[Addons]\nGlassy=true\n")).glassy());
         ShellSettings on(config("[Addons]\nAnimatedWallpaper=true\n"));
         QVERIFY(on.animatedWallpaper());

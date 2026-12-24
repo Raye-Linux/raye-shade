@@ -19,6 +19,8 @@ Item {
     property bool blur: true
     // the blur is really there
     readonly property bool frosted: blurBehind.active
+    // the Glassy add-on: more light at the top and a bright rim
+    readonly property bool glassy: frosted && ShellSettings.glassy
 
     BlurBehind {
         id: blurBehind
@@ -40,7 +42,7 @@ Item {
         anchors.fill: parent
         radius: surface.radius
         gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.04) }
+            GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, surface.glassy ? 0.12 : 0.04) }
             GradientStop { position: 0.35; color: "transparent" }
         }
     }
@@ -51,7 +53,7 @@ Item {
         radius: surface.radius
         color: "transparent"
         border.width: 1
-        border.color: surface.focused ? ShellTokens.focusRim : ShellTokens.stroke
+        border.color: surface.glassy ? Qt.rgba(1, 1, 1, 0.24) : surface.focused ? ShellTokens.focusRim : ShellTokens.stroke
         Behavior on border.color { ColorAnimation { duration: ShellTokens.durationFast } }
     }
 }

@@ -85,6 +85,7 @@ constexpr Key Table[] = {
     {"Addons", "DesktopEntryAnimations", Kind::Bool, "true"},
     {"Addons", "AnimatedWallpaper", Kind::Bool, "false"},
     {"Addons", "Glassy", Kind::Bool, "false"},
+    {"Addons", "FloatingTaskbar", Kind::Bool, "false"},
     {"Search", "Recent", Kind::Strings, ""},
 };
 
@@ -391,6 +392,7 @@ RIFT_BOOL(desktopIconOutline, "Addons", "DesktopIconOutline")
 RIFT_BOOL(desktopEntryAnimations, "Addons", "DesktopEntryAnimations")
 RIFT_BOOL(animatedWallpaper, "Addons", "AnimatedWallpaper")
 RIFT_BOOL(glassy, "Addons", "Glassy")
+RIFT_BOOL(floatingTaskbar, "Addons", "FloatingTaskbar")
 
 #undef RIFT_STRING
 #undef RIFT_BOOL

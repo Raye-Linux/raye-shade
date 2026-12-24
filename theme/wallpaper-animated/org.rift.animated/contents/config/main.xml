@@ -25,8 +25,8 @@
       <label>Rest on battery</label>
       <default>true</default>
     </entry>
-    <entry name="Glass" type="Bool">
-      <label>Frost the picture, with a clear glass pane in the middle</label>
+    <entry name="Aero" type="Bool">
+      <label>Lay the Frutiger Aero gloss over the picture: aqua light, waves and bubbles</label>
       <default>false</default>
     </entry>
     <entry name="MaxFps" type="Int">

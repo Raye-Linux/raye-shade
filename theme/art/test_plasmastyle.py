@@ -49,7 +49,8 @@ EXPECTED = {}
 for path in ("dialogs/background.svg", "translucent/dialogs/background.svg",
              "solid/dialogs/background.svg", "widgets/tooltip.svg",
              "translucent/widgets/tooltip.svg", "solid/widgets/tooltip.svg",
-             "solid/widgets/background.svg"):
+             "solid/widgets/background.svg",
+             "../rift-glass/translucent/dialogs/background.svg"):
     EXPECTED[path] = frame_names() | MASK | hints() | hints(kind="inset") | SHADOW
 for path in ("widgets/background.svg", "translucent/widgets/background.svg"):
     EXPECTED[path] = (frame_names() | hints() | hints(kind="inset") | SHADOW
@@ -142,13 +143,13 @@ def test_popups_are_8px_and_tooltips_4px():
     assert sizer(corner) == (tokens["radius"]["tooltip"],) * 2
 
 
-def test_taskbar_is_square_acrylic_with_a_top_line():
+def test_taskbar_is_acrylic_with_a_top_line_and_rounds_when_it_floats():
     text = FILES["translucent/widgets/panel-background.svg"]
     tokens = ps.load_tokens()
     alpha = tokens["color"]["acrylic.taskbar"]["night"]["alpha"]
     assert 'fill-opacity="%s"' % ps.num(alpha) in text
-    # square: no arc anywhere
-    assert " A" not in text
+    # Plasma draws the corners only while it floats
+    assert " A" in text.split('id="topleft"')[1].split("</g>")[0]
     # the content keeps 1 px from the top line
     assert hint_size(text, "hint-top-margin")[1] == 1
 

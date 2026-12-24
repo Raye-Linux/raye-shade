@@ -204,7 +204,7 @@ QUrl AppearanceSettings::motionStill(const QString &mode)
     return {};
 }
 
-QString AppearanceSettings::themeWallpaperScript(const QString &mode, bool animated, bool glassy)
+QString AppearanceSettings::themeWallpaperScript(const QString &mode, bool animated, bool aero)
 {
     if (mode != QLatin1String("light") && mode != QLatin1String("dark"))
         return {};
@@ -214,10 +214,10 @@ QString AppearanceSettings::themeWallpaperScript(const QString &mode, bool anima
         // paused for battery, a maximized window or system animation effects
         // (light mode turns those off on low-memory PCs), so an animated
         // wallpaper the person chose explicitly never looks static or frozen.
-        return BackgroundSettings::animatedScript(motionSource(mode), motionStill(mode), false, false, glassy);
+        return BackgroundSettings::animatedScript(motionSource(mode), motionStill(mode), false, false, aero);
     }
-    if (glassy) {
-        // the theme's own picture, drawn by the plugin that has the glass
+    if (aero) {
+        // the theme's own picture, drawn by the plugin that has the gloss
         const QUrl picture(themeImage(mode).toString()
                            + (mode == QLatin1String("light") ? QLatin1String("contents/images/1672x941.png")
                                                              : QLatin1String("contents/images/1671x941.png")));
@@ -226,17 +226,48 @@ QString AppearanceSettings::themeWallpaperScript(const QString &mode, bool anima
     return BackgroundSettings::pictureScript(themeImage(mode), BackgroundSettings::fillModeNumber(QStringLiteral("fill")));
 }
 
-void AppearanceSettings::applyThemeWallpaper(const QString &mode)
+static void runInPlasma(const QString &script)
 {
-    const QString script = themeWallpaperScript(mode, AddonsSettings::animatedWallpaperEnabled(), AddonsSettings::glassyEnabled());
-    if (script.isEmpty())
-        return;
     QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.kde.plasmashell"),
                                                        QStringLiteral("/PlasmaShell"),
                                                        QStringLiteral("org.kde.PlasmaShell"),
                                                        QStringLiteral("evaluateScript"));
     call << script;
     QDBusConnection::sessionBus().asyncCall(call);
+}
+
+void AppearanceSettings::applyThemeWallpaper(const QString &mode)
+{
+    const QString script = themeWallpaperScript(mode, AddonsSettings::animatedWallpaperEnabled(), AddonsSettings::frutigerAeroEnabled());
+    if (!script.isEmpty())
+        runInPlasma(script);
+}
+
+QString AppearanceSettings::floatingScript(bool floating)
+{
+    // only the taskbars this made float are put back: one the person made
+    // float by hand stays so. rift-taskbar-sync's copies follow the main one.
+    return QStringLiteral(R"js(
+var on = %1;
+panels().forEach(function (p) {
+    if (!["org.rift.taskbar", "org.kde.plasma.icontasks", "org.kde.plasma.taskmanager"].some(function (t) { return p.widgets(t).length > 0; }))
+        return;
+    p.currentConfigGroup = ["Raye Shade"];
+    var ours = String(p.readConfig("AddonFloat", "")) == "true";
+    if (on && !p.floating) {
+        p.writeConfig("AddonFloat", true);
+        p.floating = true;
+    } else if (!on && (ours || String(p.readConfig("Role", "")) == "secondary")) {
+        p.writeConfig("AddonFloat", false);
+        p.floating = false;
+    }
+});
+)js").arg(floating ? QStringLiteral("true") : QStringLiteral("false"));
+}
+
+void AppearanceSettings::applyFloating(bool floating)
+{
+    runInPlasma(floatingScript(floating));
 }
 
 void AppearanceSettings::reapplyThemeWallpaper()
@@ -261,6 +292,25 @@ void AppearanceSettings::applyPlasmaStyle(bool glassy)
     else
         theme.revertToDefault("name", KConfig::Notify);
     plasmarc->sync();
+}
+
+void AppearanceSettings::applyMenuGlass(bool glassy)
+{
+    const int clear = 50;
+    KSharedConfigPtr riftrc = KSharedConfig::openConfig(QStringLiteral("riftrc"));
+    riftrc->reparseConfiguration();
+    KConfigGroup style = riftrc->group(QStringLiteral("Style"));
+    const KConfig user(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QLatin1String("/riftrc"), KConfig::SimpleConfig);
+    const int chosen = user.group(QStringLiteral("Style")).readEntry("MenuOpacity", -1);
+    if (chosen != (glassy ? -1 : clear))
+        return;
+    if (glassy)
+        style.writeEntry("MenuOpacity", clear);
+    else
+        style.revertToDefault("MenuOpacity");
+    riftrc->sync();
+    QDBusConnection::sessionBus().send(QDBusMessage::createSignal(QStringLiteral("/RiftStyle"), QStringLiteral("org.rift.Style"),
+                                                                  QStringLiteral("reparseConfiguration")));
 }
 
 QColor AppearanceSettings::accentOf(const KConfigGroup &general, const KConfigGroup &selection)
@@ -333,6 +383,7 @@ bool AppearanceSettings::applyTheme(const QString &id)
         }
         // the theme names its own Plasma style: put the glass back
         applyPlasmaStyle(AddonsSettings::glassyEnabled());
+        applyFloating(AddonsSettings::floatingTaskbarEnabled());
         applyWallpaper(id);
         syncGtk();
         reload();

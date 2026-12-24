@@ -1,18 +1,19 @@
-"""The theme-matched Animated Wallpapers: the supplied 4K Dark and Light MP4s."""
+"""The theme-matched Animated Wallpapers: the supplied 4K Dark and Light MP4s,
+re-encoded once to take the tint of the still wallpapers (they were greener)."""
 import hashlib
 import json
 import pathlib
 
-from PIL import Image
+from PIL import Image, ImageOps, ImageStat
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 MOTION = REPO / "wallpaper-animated" / "motion"
 PLUGIN = REPO / "wallpaper-animated" / "org.rift.animated"
 SUPPLIED = {
-    "sombre_rapide_4K.mp4": ("daa7e4739f70db067170ee791a7ccd22c1a7af70f1d9774f0020de979a8d2078",
-                             15947214, "Dark", "sombre"),
-    "clair_rapide_4K.mp4": ("bde5a87c8be08328642c0e05e8a688168f30f03ee9b745394e626eb4133d9464",
-                            18785502, "Light", "clair"),
+    "sombre_rapide_4K.mp4": ("15c35a1441989de65aa458b4bdd5f9d5a9562f7fd2300aae8db1c5c684c36172",
+                             14105076, "Dark", "sombre"),
+    "clair_rapide_4K.mp4": ("5ad7f601853b40d45f8b77c9723ce74f1f3149193d4cddcfdabdf83ce31ba534",
+                            14363173, "Light", "clair"),
 }
 
 
@@ -42,6 +43,17 @@ def test_each_mp4_has_a_matching_still_and_metadata_preset():
     assert "rift-dark" not in meta and "rift-light" not in meta
     # The two extra generated motion backgrounds stay available.
     assert "rift-strata" in meta and "rift-paper" in meta
+
+
+def test_animated_and_still_wallpapers_share_one_palette():
+    """Switching between them must not jump in colour."""
+    for key, still in (("sombre_rapide_4K", "Rift/contents/images/1671x941.png"),
+                       ("clair_rapide_4K", "Rift-Lumen/contents/images/1672x941.png")):
+        means = []
+        for path in (MOTION / f"{key}.jpg", REPO / "wallpaper" / still):
+            with Image.open(path) as im:
+                means.append(ImageStat.Stat(ImageOps.fit(im.convert("RGB"), (480, 270))).mean)
+        assert all(abs(a - b) < 2 for a, b in zip(*means)), (key, means)
 
 
 def test_plugin_config_defaults_point_at_the_dark_mp4_and_its_still():

@@ -87,7 +87,7 @@ public:
     static QUrl themeImage(const QString &mode);
     static QUrl motionSource(const QString &mode);
     static QUrl motionStill(const QString &mode);
-    static QString themeWallpaperScript(const QString &mode, bool animated, bool glassy = false);
+    static QString themeWallpaperScript(const QString &mode, bool animated, bool aero = false);
     // the mode in the user's kdeglobals
     static QString modeFromGlobals();
     // applies the theme wallpaper on every desktop for a mode, and for the
@@ -96,6 +96,12 @@ public:
     static void reapplyThemeWallpaper();
     // the Plasma style of the taskbar: rift-glass, or back to the theme's own
     static void applyPlasmaStyle(bool glassy);
+    // the menus of the applications are clearer with Glassy (riftrc [Style]
+    // MenuOpacity), unless the person chose an opacity
+    static void applyMenuGlass(bool glassy);
+    // the Floating taskbar add-on: off the screen edge, and back
+    static QString floatingScript(bool floating);
+    static void applyFloating(bool floating);
 
 Q_SIGNALS:
     void changed();

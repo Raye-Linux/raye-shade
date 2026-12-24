@@ -2,8 +2,8 @@
 # Clearer than rift and more saturated behind, which is what reads as glass.
 [ContrastEffect]
 enabled=true
-contrast=0.3
-intensity=1.15
+contrast=0.75
+intensity=1
 saturation=1.8
 
 [BlurBehindEffect]

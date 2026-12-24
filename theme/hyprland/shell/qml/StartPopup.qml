@@ -38,6 +38,9 @@ Flyout {
         }
     }
 
+    // the bar and, with the Floating taskbar add-on, the gap it floats over (Panel.qml)
+    readonly property int barReach: ShellTokens.taskbarHeight + (ShellSettings.floatingTaskbar ? 8 : 0)
+
     Loader {
         id: frame
         focus: true
@@ -54,7 +57,7 @@ Flyout {
                 return null
             const b = popup.anchorButton
             const g = b ? b.mapToGlobal(0, 0) : Qt.point(0, 0)
-            const t = ShellTokens.taskbarHeight
+            const t = popup.barReach
             // this window starts where the bar ends
             const ox = (popup.screen ? popup.screen.virtualX : 0) + (edge === "left" ? t : 0)
             const oy = (popup.screen ? popup.screen.virtualY : 0) + (edge === "top" ? t : 0)
@@ -88,9 +91,9 @@ Flyout {
         // the panel is sized for the screen beside or under the bar
         const side = ShellTokens.barVertical
         f.edge = ShellTokens.barEdge
-        f.screenWidth = (screen ? screen.width : 1280) - (side ? ShellTokens.taskbarHeight : 0)
+        f.screenWidth = (screen ? screen.width : 1280) - (side ? popup.barReach : 0)
         f.screenHeight = screen ? screen.height : 800
-        f.panelHeight = side ? 0 : ShellTokens.taskbarHeight
+        f.panelHeight = side ? 0 : popup.barReach
         f.reset(mode, "")
         f.present()
         visible = true

@@ -47,6 +47,21 @@ PageScaffold {
         onClosed: page.renameResult = ""
     }
 
+    // Easter egg: seven quick clicks on the version turn the Frutiger Aero
+    // wallpaper on, seven more turn it off
+    AddonsSettings { id: addons }
+    property bool aeroFound: false
+    Timer { id: aeroTimer; interval: 6000; onTriggered: page.aeroFound = false }
+    InfoBar {
+        Layout.fillWidth: true
+        open: page.aeroFound
+        severity: "success"
+        title: addons.frutigerAero ? i18nc("@info Easter egg", "Welcome back to 2007") : i18nc("@info Easter egg", "Back to today")
+        message: addons.frutigerAero ? i18nc("@info Easter egg", "You found the Frutiger Aero wallpaper. Seven more clicks put yours away again.")
+                                     : i18nc("@info Easter egg", "The Frutiger Aero wallpaper is hidden again.")
+        onClosed: page.aeroFound = false
+    }
+
     // --- Device specifications -------------------------------------------
     Expander {
         id: specs
@@ -102,7 +117,27 @@ PageScaffold {
         }
 
         AboutSpecRow { label: i18nc("@label Raye Shade specification", "Edition"); value: info.edition }
-        AboutSpecRow { label: i18nc("@label Raye Shade specification", "Version"); value: info.version }
+        AboutSpecRow { label: i18nc("@label Raye Shade specification", "Version"); value: info.version
+            id: versionRow
+            objectName: "versionRow"
+            property int clicks: 0
+            Timer { id: clickPause; interval: 1500; onTriggered: versionRow.clicks = 0 }
+            // above the text, which stays selectable: a tap only listens
+            Item {
+                anchors.fill: parent
+                TapHandler {
+                    onTapped: {
+                        clickPause.restart()
+                        if (++versionRow.clicks < 7)
+                            return
+                        versionRow.clicks = 0
+                        addons.frutigerAero = !addons.frutigerAero
+                        page.aeroFound = true
+                        aeroTimer.restart()
+                    }
+                }
+            }
+        }
         AboutSpecRow {
             label: i18nc("@label Raye Shade specification", "Installed on")
             value: !isNaN(info.installedOn) && info.installedOn.getFullYear() > 1971

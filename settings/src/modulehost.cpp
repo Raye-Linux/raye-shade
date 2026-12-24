@@ -364,8 +364,10 @@ bool FrameSettings::applyLook(const QString &id)
         // the tool wrote kdeglobals: read which look is current again
         KSharedConfig::openConfig(QStringLiteral("kdeglobals"))->reparseConfiguration();
         // one of our looks: keep the Glassy add-on's taskbar
-        if (id.startsWith(QLatin1String("org.rift.")))
+        if (id.startsWith(QLatin1String("org.rift."))) {
             AppearanceSettings::applyPlasmaStyle(AddonsSettings::glassyEnabled());
+            AppearanceSettings::applyFloating(AddonsSettings::floatingTaskbarEnabled());
+        }
         const QString sync = QStandardPaths::findExecutable(QStringLiteral("rift-color-sync"), {QStringLiteral("/usr/libexec")});
         if (!sync.isEmpty())
             QProcess::startDetached(sync, {});

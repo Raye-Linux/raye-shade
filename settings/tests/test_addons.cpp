@@ -28,6 +28,8 @@ private Q_SLOTS:
         QVERIFY(addons.desktopEntryAnimations());
         QVERIFY(!addons.animatedWallpaper());
         QVERIFY(!addons.glassy());
+        QVERIFY(!addons.floatingTaskbar());
+        QVERIFY(!addons.frutigerAero());
         // reading a default writes nothing
         QVERIFY(!QFile::exists(file));
     }
@@ -57,6 +59,8 @@ private Q_SLOTS:
         QVERIFY(addons.desktopEntryAnimations());
         QVERIFY(!addons.animatedWallpaper());
         QVERIFY(!addons.glassy());
+        QVERIFY(!addons.floatingTaskbar());
+        QVERIFY(!addons.frutigerAero());
     }
 
     void eachToggleWritesAndPersists()
@@ -103,6 +107,12 @@ private Q_SLOTS:
             addons.setGlassy(true);
             QCOMPARE(changed.count(), 4);
             QVERIFY(addons.glassy());
+            // each is its own switch
+            QVERIFY(!addons.floatingTaskbar());
+            QVERIFY(!addons.frutigerAero());
+            addons.setFloatingTaskbar(true);
+            addons.setFrutigerAero(true);
+            QCOMPARE(changed.count(), 6);
             QVERIFY(addons.animatedWallpaper());
             QCOMPARE(KConfig(file, KConfig::SimpleConfig).group(QStringLiteral("Addons")).readEntry("Glassy", false), true);
         }
@@ -122,6 +132,8 @@ private Q_SLOTS:
             again.setAnimatedWallpaper(false);
             QVERIFY(again.glassy());
             again.setGlassy(false);
+            QVERIFY(again.floatingTaskbar());
+            QVERIFY(again.frutigerAero());
             QVERIFY(!again.glassy());
             QVERIFY(!again.animatedWallpaper());
             QCOMPARE(KConfig(file, KConfig::SimpleConfig).group(QStringLiteral("Addons"))

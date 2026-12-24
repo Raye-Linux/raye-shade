@@ -88,6 +88,8 @@ QQC2.ApplicationWindow {
         }
     }
 
+    AddonsSettings { id: addons }
+
     WindowEffects {
         id: effects
         window: root
@@ -95,7 +97,9 @@ QQC2.ApplicationWindow {
     }
 
     background: Rectangle {
-        color: effects.translucent ? Theme.backdrop : Theme.backdropSolid
+        // clearer with the Glassy add-on
+        color: !effects.translucent ? Theme.backdropSolid
+             : addons.glassy ? Qt.alpha(Theme.backdrop, 0.66) : Theme.backdrop
     }
 
     // --- shortcuts ----------------------------------------------------------
