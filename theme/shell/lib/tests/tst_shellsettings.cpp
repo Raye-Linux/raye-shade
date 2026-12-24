@@ -79,8 +79,7 @@ private Q_SLOTS:
         QVERIFY(!s.endTask());
         QCOMPARE(s.taskbarPinned(),
                  QStringList({u"org.kde.dolphin.desktop"_s, u"firefox.desktop"_s,
-                              u"org.rift.store.desktop"_s, u"org.rift.settings.desktop"_s,
-                              u"rift-community.desktop"_s}));
+                              u"org.rift.store.desktop"_s, u"org.rift.settings.desktop"_s}));
         QVERIFY(s.trayHiddenMenu());
         QVERIFY(s.trayShown().isEmpty());
         QVERIFY(s.trayHidden().isEmpty());

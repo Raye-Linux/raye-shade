@@ -76,9 +76,6 @@ install(FILES
     DESTINATION ${KDE_INSTALL_QMLDIR}/org/rift/shell)
 
 install(FILES riftshellrc DESTINATION ${KDE_INSTALL_CONFDIR})
-# once per user: pin Rift Community next to Settings after the update
-install(FILES data/rift-taskbar-community-pin.upd DESTINATION ${KDE_INSTALL_KCONFUPDATEDIR})
-install(PROGRAMS data/rift-taskbar-community-pin.sh DESTINATION ${KDE_INSTALL_KCONFUPDATEDIR})
 
 if(BUILD_TESTING)
     add_library(riftshell_logic STATIC ${_rift_shell_lib_sources})

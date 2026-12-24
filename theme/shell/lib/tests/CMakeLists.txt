@@ -48,8 +48,3 @@ find_program(RIFT_QMLTESTRUNNER NAMES qmltestrunner
 add_test(NAME lib-baredge COMMAND ${RIFT_QMLTESTRUNNER} -input ${CMAKE_CURRENT_SOURCE_DIR}/tst_baredge.qml)
 add_test(NAME lib-panelmenu-placement COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/tst_panelmenu_placement.sh ${CMAKE_CURRENT_SOURCE_DIR}/..)
 set_tests_properties(lib-baredge PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
-
-# once-per-user migration pinning Rift Community next to Settings
-add_test(NAME lib-community-pin-update COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/tst_community_pin_update.sh
-         ${CMAKE_CURRENT_SOURCE_DIR}/../data/rift-taskbar-community-pin.sh)
-set_tests_properties(lib-community-pin-update PROPERTIES SKIP_RETURN_CODE 77)
