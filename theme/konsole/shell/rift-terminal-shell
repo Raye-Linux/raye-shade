@@ -1,0 +1,14 @@
+#!/bin/sh
+# The shell of a terminal tab: zsh set up by Raye Shade for an account on the
+# default bash. An account that chose another shell keeps it, and
+# ~/.config/raye-shade/bash keeps bash.
+setup=/usr/share/rift/terminal
+shell=${SHELL:-/bin/bash}
+case $shell in
+/bin/bash|/usr/bin/bash)
+    if [ -x /usr/bin/zsh ] && [ -r $setup/.zshrc ] && [ ! -e "$HOME/.config/raye-shade/bash" ]; then
+        export ZDOTDIR=$setup SHELL=/usr/bin/zsh RIFT_NEW_TAB=1
+        exec /usr/bin/zsh
+    fi ;;
+esac
+exec "$shell"

@@ -3,7 +3,9 @@
 // Security's page, in Raye Shade's words). The banner says whether anything
 // needs a look; then Secure Boot (and how to turn it on), disk encryption
 // (turned on or off with the PC on, "Use the security chip again"), the
-// security chip, the recovery key and the firewall.
+// security chip, the recovery key and the firewall. Last, the security
+// check: what raye-security-audit reads that has no card above (VPN, open
+// ports, updates, AppArmor…).
 import QtQuick
 import QtQuick.Layouts
 import org.rift.settings
@@ -17,6 +19,17 @@ PageScaffold {
     readonly property bool chipStale: tpm.state === "stale"
     readonly property var actions: system.actionsNeeded(system.secureBoot, tpm.state, encrypted && system.recoveryKeyFile,
                                                         firewall.installed ? (firewall.enabled ? 1 : 0) : -1)
+                                   .concat(checks.filter(c => c.status === "attention").map(c => c.id))
+    // the cards above already answer for these, and change them
+    readonly property var checks: report.checks.filter(c => ["firewall", "disk-encryption", "secure-boot", "tpm"].indexOf(c.id) < 0)
+    readonly property var checkLooks: ({
+        "vpn": { icon: "org.rift.settings-vpn", page: "network/vpn" },
+        "listening-sockets": { icon: "org.rift.settings-network" },
+        "updates": { icon: "org.rift.settings-update", page: "update" },
+        "apparmor": { icon: "org.rift.settings-device-security" },
+        "auto-scans": { icon: "org.rift.settings-virus" },
+        "tools": { icon: "org.rift.settings-advanced" }
+    })
 
     crumbs: [{ text: i18nc("@title settings category", "Privacy & security"), target: "privacy" },
              { text: i18nc("@title settings page", "Device security") }]
@@ -36,6 +49,7 @@ PageScaffold {
         }
     }
     Firewall { id: firewall }
+    SecurityReport { id: report }
     Recovery { id: recovery }
     DiskEncryption {
         id: encryption
@@ -70,6 +84,8 @@ PageScaffold {
         system.refresh()
         tpm.refresh()
         encryption.refresh()
+        if (report.available)
+            report.refresh()
     }
 
     EncryptionPasswordDialog {
@@ -481,6 +497,53 @@ PageScaffold {
         title: i18nc("@label", "Allow an app through the firewall")
         description: i18nc("@info", "Rules for the connections other computers may start")
         onClicked: firewall.openRules()
+    }
+
+    SectionHeader {
+        visible: report.available
+        text: i18nc("@title:group", "Security check")
+    }
+    Card {
+        Layout.fillWidth: true
+        visible: report.available
+        searchId: "security-check"
+        iconName: "org.rift.settings-diagnostics"
+        title: report.running ? i18nc("@info", "Checking this PC…")
+             : report.failed ? i18nc("@info", "The check couldn't finish")
+             : i18nc("@info", "Checked at %1", Qt.formatTime(report.checkedAt, Qt.locale().timeFormat(Locale.ShortFormat)))
+        description: i18nc("@info", "The check only looks: it changes nothing, and nothing leaves this PC.")
+        Button {
+            text: i18nc("@action:button", "Full report")
+            onClicked: report.openFullReport()
+        }
+        Button {
+            text: i18nc("@action:button runs the security check", "Check again")
+            enabled: !report.running
+            onClicked: report.refresh()
+        }
+    }
+    Repeater {
+        model: page.checks
+        NavCard {
+            id: checkCard
+            required property var modelData
+            readonly property var look: page.checkLooks[modelData.id] || { icon: "org.rift.settings-about" }
+            Layout.fillWidth: true
+            iconName: look.icon
+            title: modelData.title
+            // what the audit found is text, not markup
+            description: modelData.summary.replace(/&/g, "&amp;").replace(/</g, "&lt;")
+            target: look.page || ""
+            clickable: target !== ""
+            actionGlyph: clickable ? "chevron-right" : ""
+            SecurityStatus {
+                state: checkCard.modelData.status === "ok" ? "success"
+                     : checkCard.modelData.status === "attention" ? "caution" : "info"
+                text: checkCard.modelData.status === "ok" ? i18nc("@label a security check", "In order")
+                    : checkCard.modelData.status === "attention" ? i18nc("@label a security check", "Needs a look")
+                    : i18nc("@label a security check", "For information")
+            }
+        }
     }
 
     SectionHeader {

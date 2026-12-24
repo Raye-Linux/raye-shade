@@ -396,6 +396,10 @@ configure_apt() {
         rm -f "$saved_mozilla"
     fi
     install -m644 "$here/config/ubuntu.sources" "$root/etc/apt/sources.list.d/ubuntu.sources"
+    # Mullvad VPN and its updates come from Mullvad's own signed archive
+    install -D -m644 "$here/config/mullvad-keyring.asc" "$root/usr/share/keyrings/mullvad-keyring.asc"
+    install -m644 "$here/config/mullvad.sources" "$root/etc/apt/sources.list.d/mullvad.sources"
+    install -D -m644 "$here/config/mullvad.pref" "$root/etc/apt/preferences.d/mullvad.pref"
     # ubuntu.sources reads its servers from these; raye-system ships the
     # same files later, apt needs them now
     install -D -m644 "$here/packages/raye-base/release/apt/ubuntu-mirrors.list" \

@@ -31,7 +31,7 @@ Depends: libnotify-bin, qml6-module-org-kde-kirigami, qml6-module-qtquick-layout
          kde-config-flatpak, kde-config-tablet, plasma-firewall, ufw,
          fwupd, packagekit, debsums, python3, openssl, iproute2, ntfs-3g,
          ${shlibs:Depends}, ${misc:Depends}
-Recommends: fprintd, snapper, orca, avahi-utils, cups-ipp-utils, sane-utils, rift-scan
+Recommends: fprintd, snapper, orca, avahi-utils, cups-ipp-utils, sane-utils, rift-scan, raye-security-audit (>= 1.1), konsole
 Description: Rift OS settings
  One window for the whole system: the categories on the launch screen,
  the pages on the right, and changes that apply as you make them. It

@@ -10,7 +10,7 @@ import pytest
 from conftest import SCRIPT, check_by_id, make_sysroot, write
 
 ENTITY_IDS = [
-    "os-identity", "secure-boot", "tpm", "disk-encryption", "firewall",
+    "os-identity", "secure-boot", "tpm", "disk-encryption", "firewall", "vpn",
     "listening-sockets", "apparmor", "updates", "auto-scans", "tools",
 ]
 
@@ -49,7 +49,7 @@ def test_full_report_schema_and_checks(audit, tmp_path):
     assert check_by_id(report, "auto-scans")["status"] == "ok"
     assert check_by_id(report, "tools")["status"] == "ok"
     assert report["overall"] == "ok"
-    assert report["summary"] == {"ok": 10, "attention": 0, "info": 0, "unknown": 0}
+    assert report["summary"] == {"ok": 10, "attention": 0, "info": 1, "unknown": 0}
     assert report["scanners"] == []
 
 
@@ -72,7 +72,7 @@ def test_human_report_lists_checks_and_summary(audit, tmp_path, capsys):
     assert "Raye Shade - Cybersecurity Edition of Raye Linux - read-only security report" in text
     assert "Nothing was changed. No report data was sent anywhere." in text
     assert "[OK] Operating system identity" in text
-    assert "Summary: 10 ok, 0 attention, 0 info, 0 unknown" in text
+    assert "Summary: 10 ok, 0 attention, 1 info, 0 unknown" in text
     assert "raye-shade-test" in text and "7.0.0-raye-shade-test" in text
 
 
@@ -175,7 +175,7 @@ def test_missing_tools_and_features_never_crash_full_report(audit, tmp_path):
     assert check_by_id(report, "tools")["status"] == "info"
     # full report still valid and complete
     assert report["summary"]["unknown"] + report["summary"]["info"] + \
-        report["summary"]["ok"] + report["summary"]["attention"] == 10
+        report["summary"]["ok"] + report["summary"]["attention"] == 11
 
 
 def test_source_is_stdlib_only_read_only_and_never_uses_a_shell():
@@ -213,7 +213,8 @@ def test_package_metadata_and_install_layout():
     assert "Depends: python3,\n" in control
     assert "raye-security-defaults" not in control
     assert "snap" not in control.lower()
-    assert (debian / "install").read_text().strip() == "raye-security-audit usr/bin"
+    assert (debian / "install").read_text().split() == [
+        "raye-security-audit", "usr/bin", "locale", "usr/share"]
     assert (debian / "raye-security-audit.manpages").read_text().strip() == \
         "docs/raye-security-audit.1"
     manpage = (pkg / "docs" / "raye-security-audit.1").read_text()
@@ -221,7 +222,7 @@ def test_package_metadata_and_install_layout():
     assert "\\-\\-output" in manpage and "\\-\\-run" in manpage
     assert (debian / "source" / "format").read_text().strip() == "3.0 (native)"
     changelog = (debian / "changelog").read_text()
-    assert changelog.startswith("raye-security-audit (1.0) resolute; urgency=medium\n")
+    assert changelog.startswith("raye-security-audit (1.1) resolute; urgency=medium\n")
     rules = (debian / "rules").read_text()
     assert "override_dh_auto_test" in rules and "pytest" in rules
     assert SCRIPT.stat().st_mode & stat.S_IXUSR

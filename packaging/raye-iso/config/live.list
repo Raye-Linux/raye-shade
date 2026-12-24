@@ -180,6 +180,9 @@ fonts-cascadia-code
 rift-files
 rift-archive
 konsole
+zsh
+zsh-autosuggestions
+zsh-syntax-highlighting
 fastfetch
 kate
 gwenview
@@ -205,6 +208,7 @@ gstreamer1.0-plugins-good
 hunspell-en-us
 sonnet6-plugins
 network-manager-openvpn
+mullvad-vpn
 tesseract-ocr-eng
 tesseract-ocr-fra
 ffmpeg

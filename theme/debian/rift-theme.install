@@ -66,6 +66,10 @@ konsole/RiftNight.colorscheme usr/share/konsole
 konsole/RiftDay.colorscheme usr/share/konsole
 konsole/Rift.profile usr/share/konsole
 konsole/konsolerc etc/xdg
+konsole/shell/.zshrc usr/share/rift/terminal
+konsole/shell/logo.txt usr/share/rift/terminal
+konsole/shell/rift-terminal-shell usr/libexec
+konsole/shell/shade usr/bin
 desktoptheme/rift usr/share/plasma/desktoptheme
 desktoptheme/rift-glass usr/share/plasma/desktoptheme
 config/plasmarc etc/xdg

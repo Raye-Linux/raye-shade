@@ -3,6 +3,7 @@ Section: admin
 Priority: optional
 Maintainer: Vivihi01 <285834645+Vivihi01@users.noreply.github.com>
 Build-Depends: debhelper-compat (= 13),
+               gettext,
                python3,
                python3-pytest <!nocheck>
 Standards-Version: 4.7.0

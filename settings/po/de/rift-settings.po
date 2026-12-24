@@ -11687,3 +11687,43 @@ msgstr "DankMaterialShell konnte nicht eingerichtet werden. Prüfen Sie Ihre Int
 msgctxt "@info"
 msgid "A community bar, launcher and notifications instead of Raye Shade's taskbar and Start, on Hyprland only. Raye Shade downloads it from its makers (Dux Labs) the first time. Turn it off to get Raye Shade's taskbar back."
 msgstr "Leiste, Starter und Benachrichtigungen aus der Community anstelle von Rifts Taskleiste und Startmenü, nur unter Hyprland. Raye Shade lädt sie beim ersten Mal von den Entwicklern (Dux Labs) herunter. Ausschalten bringt Rifts Taskleiste zurück."
+
+msgctxt "@title:group"
+msgid "Security check"
+msgstr "Sicherheitsprüfung"
+
+msgctxt "@info"
+msgid "Checking this PC…"
+msgstr "Dieser PC wird geprüft…"
+
+msgctxt "@info"
+msgid "The check couldn't finish"
+msgstr "Die Prüfung konnte nicht abgeschlossen werden"
+
+msgctxt "@info"
+msgid "Checked at %1"
+msgstr "Geprüft um %1"
+
+msgctxt "@info"
+msgid "The check only looks: it changes nothing, and nothing leaves this PC."
+msgstr "Die Prüfung sieht nur nach: Sie ändert nichts, und nichts verlässt diesen PC."
+
+msgctxt "@action:button"
+msgid "Full report"
+msgstr "Vollständiger Bericht"
+
+msgctxt "@action:button runs the security check"
+msgid "Check again"
+msgstr "Erneut prüfen"
+
+msgctxt "@label a security check"
+msgid "In order"
+msgstr "In Ordnung"
+
+msgctxt "@label a security check"
+msgid "Needs a look"
+msgstr "Bitte ansehen"
+
+msgctxt "@label a security check"
+msgid "For information"
+msgstr "Zur Information"
