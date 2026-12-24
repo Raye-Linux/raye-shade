@@ -36,7 +36,6 @@ class ShellSettings : public QObject
     Q_PROPERTY(QString position READ position NOTIFY taskbarChanged)
     Q_PROPERTY(QString searchMode READ searchMode NOTIFY taskbarChanged)
     Q_PROPERTY(bool taskView READ taskView NOTIFY taskbarChanged)
-    Q_PROPERTY(bool systemMonitor READ systemMonitor NOTIFY taskbarChanged)
     Q_PROPERTY(bool widgets READ widgets NOTIFY taskbarChanged)
     Q_PROPERTY(bool autoHide READ autoHide NOTIFY taskbarChanged)
     Q_PROPERTY(bool badges READ badges NOTIFY taskbarChanged)
@@ -88,6 +87,7 @@ class ShellSettings : public QObject
     Q_PROPERTY(bool animatedWallpaper READ animatedWallpaper NOTIFY addonsChanged)
     Q_PROPERTY(bool glassy READ glassy NOTIFY addonsChanged)
     Q_PROPERTY(bool floatingTaskbar READ floatingTaskbar NOTIFY addonsChanged)
+    Q_PROPERTY(bool systemMonitor READ systemMonitor NOTIFY addonsChanged)
     // [Search]
     Q_PROPERTY(QStringList searchRecent READ searchRecent NOTIFY searchChanged)
     // kwinrc [Wayland]: the on-screen keyboard is on (Settings > Text input)
@@ -109,7 +109,6 @@ public:
     QString alignment() const;
     QString searchMode() const;
     bool taskView() const;
-    bool systemMonitor() const;
     bool widgets() const;
     bool autoHide() const;
     bool onScreenKeyboard() const;
@@ -169,6 +168,7 @@ public:
     bool desktopEntryAnimations() const;
     bool animatedWallpaper() const;
     bool glassy() const;
+    bool systemMonitor() const;
     bool floatingTaskbar() const;
 
     QStringList searchRecent() const;

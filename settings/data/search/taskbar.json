@@ -228,29 +228,6 @@
             ]
         },
         {
-            "id": "personalization/taskbar#system-monitor",
-            "label": "System monitor",
-            "label_fr": "Moniteur système",
-            "label_es": "Monitor del sistema",
-            "label_de": "Systemmonitor",
-            "label_pt": "Monitor do sistema",
-            "label_it": "Monitor di sistema",
-            "label_uk": "Системний монітор",
-            "keywords": [
-                "cpu",
-                "gpu",
-                "ram",
-                "usage graph"
-            ],
-            "keywords_fr": [
-                "cpu",
-                "gpu",
-                "ram",
-                "mémoire",
-                "processeur"
-            ]
-        },
-        {
             "id": "personalization/taskbar#badges",
             "label": "Show badges on taskbar apps",
             "label_fr": "Afficher les badges sur les applications de la barre des tâches",

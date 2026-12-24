@@ -7,6 +7,7 @@
 //   AnimatedWallpaper       theme-matched animated wallpaper (default off)
 //   Glassy                  see-through glass taskbar, menus and windows (default off)
 //   FloatingTaskbar         the taskbar floats off the screen edge (default off)
+//   SystemMonitor           CPU, GPU and memory use on the taskbar (default on)
 //   FrutigerAero            glossy theme wallpaper; no switch: seven clicks on
 //                           the version in System > About (default off)
 #pragma once
@@ -25,6 +26,7 @@ class AddonsSettings : public QObject
     Q_PROPERTY(bool animatedWallpaper READ animatedWallpaper WRITE setAnimatedWallpaper NOTIFY changed)
     Q_PROPERTY(bool glassy READ glassy WRITE setGlassy NOTIFY changed)
     Q_PROPERTY(bool floatingTaskbar READ floatingTaskbar WRITE setFloatingTaskbar NOTIFY changed)
+    Q_PROPERTY(bool systemMonitor READ systemMonitor WRITE setSystemMonitor NOTIFY changed)
     Q_PROPERTY(bool frutigerAero READ frutigerAero WRITE setFrutigerAero NOTIFY changed)
 
 public:
@@ -42,6 +44,8 @@ public:
     void setGlassy(bool on);
     bool floatingTaskbar() const;
     void setFloatingTaskbar(bool on);
+    bool systemMonitor() const;
+    void setSystemMonitor(bool on);
     bool frutigerAero() const;
     void setFrutigerAero(bool on);
 

@@ -142,7 +142,7 @@ private Q_SLOTS:
         QQmlEngine engine;
         engine.rootContext()->setContextObject(new KLocalizedContext(&engine));
         QQuickView view(&engine, nullptr);
-        QVERIFY(load(&view));
+        QVERIFY(load(&view, pageFile, 1000));
 
         QQuickItem *outline = rowWithId(view.rootObject(), QStringLiteral("desktop-icon-outline"));
         QQuickItem *animations = rowWithId(view.rootObject(), QStringLiteral("desktop-entry-animations"));
@@ -195,6 +195,13 @@ private Q_SLOTS:
         clickRow(&view, floating);
         QCOMPARE(group().readEntry("FloatingTaskbar", false), true);
         QCOMPARE(group().readEntry("Glassy", false), false);
+
+        QQuickItem *monitor = rowWithId(view.rootObject(), QStringLiteral("system-monitor"));
+        QVERIFY2(monitor, "the System monitor switch is not on the page");
+        QVERIFY(monitor->property("checked").toBool());
+        clickRow(&view, monitor);
+        QCOMPARE(group().readEntry("SystemMonitor", true), false);
+        QCOMPARE(group().readEntry("FloatingTaskbar", false), true);
     }
 
     // the Easter egg: seven clicks on the version in About, and no switch

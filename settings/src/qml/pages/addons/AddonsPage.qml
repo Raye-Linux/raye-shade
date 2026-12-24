@@ -85,6 +85,17 @@ PageScaffold {
         onToggled: addons.floatingTaskbar = checked
     }
 
+    ToggleCard {
+        objectName: "systemMonitorToggle"
+        searchId: "system-monitor"
+        iconName: "org.rift.settings-addons"
+        iconFallback: "preferences-desktop"
+        title: i18n("System monitor")
+        description: i18n("Processor, graphics and memory use on the taskbar")
+        checked: addons.systemMonitor
+        onToggled: addons.systemMonitor = checked
+    }
+
     Text {
         Layout.fillWidth: true
         text: i18nc("@info", "Desktop entry animations follow the reduced-motion setting and stay off when animation effects are disabled. Animated Wallpapers keeps playing because it is an explicit choice.")

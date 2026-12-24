@@ -501,7 +501,6 @@ private Q_SLOTS:
         QVERIFY(taskbar.taskView());
         QCOMPARE(taskbar.alignment(), QStringLiteral("center"));
         QCOMPARE(taskbar.combine(), QStringLiteral("always"));
-        QVERIFY(taskbar.systemMonitor());
         QVERIFY(taskbar.badges() && taskbar.flashing() && taskbar.showDesktopCorner());
 
         const int scripts = shell.scripts.size();
@@ -511,7 +510,6 @@ private Q_SLOTS:
         taskbar.setAlignment(QStringLiteral("left"));
         taskbar.setCombine(QStringLiteral("never"));
         taskbar.setBadges(false);
-        taskbar.setSystemMonitor(false);
         taskbar.setFlashing(false);
         taskbar.setShowDesktopCorner(false);
         taskbar.setSearch(QStringLiteral("nonsense"));
@@ -525,7 +523,6 @@ private Q_SLOTS:
         QCOMPARE(g.readEntry("AlignIcons"), QStringLiteral("left"));
         QCOMPARE(g.readEntry("Combine"), QStringLiteral("never"));
         QCOMPARE(g.readEntry("Badges"), QStringLiteral("false"));
-        QCOMPARE(g.readEntry("SystemMonitor"), QStringLiteral("false"));
         QCOMPARE(g.readEntry("Flashing"), QStringLiteral("false"));
         QCOMPARE(g.readEntry("ShowDesktopCorner"), QStringLiteral("false"));
         QCOMPARE(taskbar.search(), QStringLiteral("iconlabel"));

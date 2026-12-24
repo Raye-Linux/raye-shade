@@ -12,6 +12,7 @@ const char *entryAnimationsKey = "DesktopEntryAnimations";
 const char *animatedWallpaperKey = "AnimatedWallpaper";
 const char *glassyKey = "Glassy";
 const char *floatingTaskbarKey = "FloatingTaskbar";
+const char *systemMonitorKey = "SystemMonitor";
 const char *frutigerAeroKey = "FrutigerAero";
 
 // a default-off switch of the user's riftshellrc, read fresh
@@ -146,6 +147,16 @@ void AddonsSettings::setFloatingTaskbar(bool on)
 {
     if (write(floatingTaskbarKey, on, false) && m_watcher)
         AppearanceSettings::applyFloating(on);
+}
+
+bool AddonsSettings::systemMonitor() const
+{
+    return read(systemMonitorKey, true);
+}
+
+void AddonsSettings::setSystemMonitor(bool on)
+{
+    write(systemMonitorKey, on, true);
 }
 
 bool AddonsSettings::frutigerAero() const
