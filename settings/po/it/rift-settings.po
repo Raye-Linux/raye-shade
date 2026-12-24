@@ -3923,6 +3923,12 @@ msgstr "Casella di ricerca"
 msgid "Task view"
 msgstr "Visualizzazione attività"
 
+msgid "System monitor"
+msgstr "Monitor di sistema"
+
+msgid "Processor, graphics and memory use on the taskbar"
+msgstr "Uso di processore, grafica e memoria nella barra delle applicazioni"
+
 msgid "Widgets"
 msgstr "Widget"
 

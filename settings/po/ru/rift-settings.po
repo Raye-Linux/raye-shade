@@ -3945,6 +3945,12 @@ msgstr "Поле поиска"
 msgid "Task view"
 msgstr "Представление задач"
 
+msgid "System monitor"
+msgstr "Системный монитор"
+
+msgid "Processor, graphics and memory use on the taskbar"
+msgstr "Загрузка процессора, видеокарты и памяти на панели задач"
+
 msgid "Widgets"
 msgstr "Мини-приложения"
 

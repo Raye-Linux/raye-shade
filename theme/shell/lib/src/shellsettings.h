@@ -36,6 +36,7 @@ class ShellSettings : public QObject
     Q_PROPERTY(QString position READ position NOTIFY taskbarChanged)
     Q_PROPERTY(QString searchMode READ searchMode NOTIFY taskbarChanged)
     Q_PROPERTY(bool taskView READ taskView NOTIFY taskbarChanged)
+    Q_PROPERTY(bool systemMonitor READ systemMonitor NOTIFY taskbarChanged)
     Q_PROPERTY(bool widgets READ widgets NOTIFY taskbarChanged)
     Q_PROPERTY(bool autoHide READ autoHide NOTIFY taskbarChanged)
     Q_PROPERTY(bool badges READ badges NOTIFY taskbarChanged)
@@ -108,6 +109,7 @@ public:
     QString alignment() const;
     QString searchMode() const;
     bool taskView() const;
+    bool systemMonitor() const;
     bool widgets() const;
     bool autoHide() const;
     bool onScreenKeyboard() const;

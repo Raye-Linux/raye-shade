@@ -39,6 +39,7 @@ constexpr Key Table[] = {
     {"Taskbar", "Position", Kind::Choice, "bottom", "bottom,top,left,right"},
     {"Taskbar", "Search", Kind::Choice, "box", "box,iconlabel,icon,hidden"},
     {"Taskbar", "TaskView", Kind::Bool, "true"},
+    {"Taskbar", "SystemMonitor", Kind::Bool, "true"},
     {"Taskbar", "Widgets", Kind::Bool, "false"},
     {"Taskbar", "AutoHide", Kind::Bool, "false"},
     {"Taskbar", "Badges", Kind::Bool, "true"},
@@ -353,6 +354,7 @@ void ShellSettings::write(const QString &group, const QString &key, const QVaria
 RIFT_STRING(look, "Appearance", "Look")
 RIFT_STRING(searchMode, "Taskbar", "Search")
 RIFT_BOOL(taskView, "Taskbar", "TaskView")
+RIFT_BOOL(systemMonitor, "Taskbar", "SystemMonitor")
 RIFT_BOOL(widgets, "Taskbar", "Widgets")
 RIFT_BOOL(autoHide, "Taskbar", "AutoHide")
 RIFT_STRING(position, "Taskbar", "Position")

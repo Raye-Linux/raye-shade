@@ -147,19 +147,29 @@ PlasmoidItem {
     }
 
     fullRepresentation: Item {
-        Layout.minimumWidth: root.vertical ? 0 : pill.implicitWidth
-        Layout.preferredWidth: root.vertical ? -1 : pill.implicitWidth
+        readonly property int faceWidth: pill.implicitWidth + (meter.shown ? meter.implicitWidth : 0)
+        Layout.minimumWidth: root.vertical ? 0 : faceWidth
+        Layout.preferredWidth: root.vertical ? -1 : faceWidth
         Layout.fillHeight: !root.vertical
         Layout.minimumHeight: root.vertical ? pill.implicitHeight : 0
         Layout.preferredHeight: root.vertical ? pill.implicitHeight : -1
         Layout.fillWidth: root.vertical
-        implicitWidth: pill.implicitWidth
+        implicitWidth: faceWidth
         implicitHeight: pill.implicitHeight
+
+        // with the buttons on the left, the CPU, GPU and memory use is here
+        SystemMeter {
+            id: meter
+            objectName: "systemMeter"
+            here: ShellSettings.windows10 || ShellSettings.alignment === "left"
+            anchors.verticalCenter: parent.verticalCenter
+        }
 
         QuickPill {
             id: pill
             vertical: root.vertical
-            anchors.centerIn: parent
+            x: root.vertical ? Math.round((parent.width - width) / 2) : parent.width - width
+            anchors.verticalCenter: parent.verticalCenter
             backend: system
             selected: panelWindow.visible
             onClicked: root.toggle()

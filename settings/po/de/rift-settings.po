@@ -3923,6 +3923,12 @@ msgstr "Suchfeld"
 msgid "Task view"
 msgstr "Aktive Anwendungen"
 
+msgid "System monitor"
+msgstr "Systemmonitor"
+
+msgid "Processor, graphics and memory use on the taskbar"
+msgstr "Prozessor-, Grafik- und Speicherauslastung in der Taskleiste"
+
 msgid "Widgets"
 msgstr "Widgets"
 

@@ -71,6 +71,16 @@ Item {
         NumberAnimation { duration: ShellTokens.durationNormal; easing: Motion.pointToPoint }
     }
 
+    // in the empty room before the centred buttons, when it fits there
+    SystemMeter {
+        id: meter
+        objectName: "systemMeter"
+        here: !row.windows10 && !row.vertical && row.settings.alignment !== "left"
+              && row.leadingSpace >= implicitWidth + 3 * ShellTokens.edgeMargin
+        x: ShellTokens.edgeMargin
+        anchors.verticalCenter: parent.verticalCenter
+    }
+
     Grid {
         id: buttons
         objectName: "startButtons"

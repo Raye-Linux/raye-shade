@@ -45,13 +45,16 @@ set(_rift_shell_lib_qml
     RiftTooltip.qml
     TooltipWarmth.qml
     PanelMenu.qml
+    SystemMeter.qml
+    SystemMeterSensors.qml
+    SystemReadings.qml
     BarEdge.js)
 set(_rift_shell_lib_qml_files "")
 foreach(_file IN LISTS _rift_shell_lib_qml)
     set_source_files_properties(qml/${_file} PROPERTIES QT_RESOURCE_ALIAS ${_file})
     list(APPEND _rift_shell_lib_qml_files qml/${_file})
 endforeach()
-set_source_files_properties(qml/ShellTokens.qml qml/TooltipWarmth.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(qml/ShellTokens.qml qml/TooltipWarmth.qml qml/SystemReadings.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 qt_add_library(riftshellplugin MODULE)
 # QML looks for lib<name>.so; KDE's settings drop the prefix of modules
