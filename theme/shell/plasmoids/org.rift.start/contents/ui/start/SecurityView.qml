@@ -1,6 +1,6 @@
 // The cybersecurity tool catalog of Raye Shade, in the Start menu: the
 // authorized-use notice, a search field and category chips over the 42
-// tools of the pack. Catalog names, categories and descriptions are shown
+// tools of the pack and the Kali Linux tools. Catalog names, categories and descriptions are shown
 // verbatim from tools.json (never translated).
 //
 // Status comes from the raye-security-tools helper when it is installed
@@ -8,7 +8,7 @@
 // requires-hardware-driver-service or installed-but-failing, with only the
 // actions the helper can really perform. Without the helper the page falls
 // back to the static ISO status (included / not included); it never offers
-// an install for a tool without a verified archive package. Nothing here
+// an install for a tool without a verified Ubuntu or Kali package. Nothing here
 // runs on its own, takes a target or starts a service: Open only opens the
 // local launcher with no arguments, and Install/Repair/Uninstall call the
 // helper's privileged action which shows its own pkexec prompt.
@@ -37,6 +37,8 @@ FocusScope {
     readonly property bool liveAvailable: view.liveTools !== null
                                            && view.liveTools.available === true
                                            && view.liveTools.tools !== undefined
+    // read once: every read of the C++ map converts all of its records
+    readonly property var records: view.liveAvailable ? view.liveTools.tools : null
     readonly property string actionMessage: {
         if (!view.liveAvailable)
             return ""
@@ -66,14 +68,12 @@ FocusScope {
             view.liveTools.refresh()
     }
     function recordFor(toolId) {
-        if (!view.liveAvailable)
-            return null
-        return view.liveTools.tools[toolId] || null
+        return view.records ? view.records[toolId] || null : null
     }
     function launch(tool) {
-        if (tool && tool.available === true && tool.launcherId !== "" && view.backend) {
+        if (tool && tool.launcherId !== "" && view.backend) {
             const record = view.recordFor(tool.id)
-            if (record === null || record.state === "installed")
+            if (record === null ? tool.available === true : record.state === "installed")
                 view.backend.launch(tool.launcherId)
         }
     }
@@ -112,7 +112,9 @@ FocusScope {
         if (row.modelData.available === true)
             return ""
         return row.modelData.installable === true
-               ? i18nd("rift_shell_start", "Available from the Ubuntu archive when the tools helper is installed.")
+               ? (row.modelData.installSource === "kali"
+                  ? i18nd("rift_shell_start", "Available from Kali Linux when the tools helper is installed.")
+                  : i18nd("rift_shell_start", "Available from the Ubuntu archive when the tools helper is installed."))
                : (row.modelData.note || "")
     }
     onQueryChanged: {

@@ -323,6 +323,9 @@ msgstr "Todas as categorias"
 msgid "Not included in this ISO"
 msgstr "Não incluído nesta ISO"
 
+msgid "Available from Kali Linux when the tools helper is installed."
+msgstr "Disponível no Kali Linux quando o assistente de ferramentas está instalado."
+
 msgid "Included in this ISO"
 msgstr "Incluído nesta ISO"
 

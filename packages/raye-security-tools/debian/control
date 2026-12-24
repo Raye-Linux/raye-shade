@@ -15,14 +15,16 @@ Architecture: all
 Depends: python3,
          ${misc:Depends}
 Description: inventory, repair and optional install for Raye Shade security tools
- raye-security-tools reports the real state of the 42 tools in the Raye
- Shade cybersecurity catalog as installed, absent, unsupported,
+ raye-security-tools reports the real state of the tools in the Raye Shade
+ cybersecurity catalog (the pack and the Kali Linux tools) as installed, absent, unsupported,
  requires-hardware-driver-service or installed-but-failing. It plans and,
  only with --apply, repairs missing wrappers or dependencies of failing
  tools, optionally installs tools that have a verified Ubuntu 26.04
- (resolute) archive package, and cleanly removes them again.
+ (resolute) archive package, and cleanly removes them again. Tools that
+ only Kali Linux packages are installed in a podman container made from the
+ official Kali image, never on the system itself.
  .
  It bundles no third-party software, offers no install for tools without
- an archive package, runs no scan, starts no service, writes no system
+ an Ubuntu or Kali package, runs no scan, starts no service, writes no system
  setting on its own and never contacts a target. Package work is delegated
  to apt-get and needs administrator privileges.

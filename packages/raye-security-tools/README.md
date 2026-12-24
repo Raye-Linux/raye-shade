@@ -1,10 +1,10 @@
 # raye-security-tools
 
-Source-only Raye Shade add-on for the 42 tools in the Start menu
-cybersecurity catalog. It reports what is really installed,
+Source-only Raye Shade add-on for the tools in the Start menu
+cybersecurity catalog: the 42 of the pack and the Kali Linux tools. It reports what is really installed,
 plans repairs/optional installs/removals, and changes the system only when
 `--apply` is given. It never bundles a tool. Python 3 standard library
-only; no telemetry, no network access of its own, no scans and no service
+only; no telemetry, no network access except the installs you ask for, no scans and no service
 starts.
 
 ```sh
@@ -18,13 +18,35 @@ sudo raye-security-tools uninstall socat --apply   # apt-get remove + our wrappe
 raye-security-tools verify nmap --json             # harmless --version probe
 ```
 
+## Kali Linux tools
+
+`kali-tools.json` lists the packages of Kali's menu and tool metapackages that
+have a command, without general system software. `gen-kali-tools.py CACHE_DIR`
+rebuilds it from Kali's and Ubuntu's public package indexes; then run
+`theme/shell/menus/gen-security-catalog.py`.
+
+- A tool that Ubuntu 26.04 packages too is installed with `apt-get`.
+- The rest is installed in one podman container, `raye-kali`, made from the
+  official `kalilinux/kali-rolling` image on the first such install. Kali's
+  repository is never added to the system.
+- The container shares the network, devices and `/home`, and is privileged:
+  the tools need raw sockets, Wi-Fi and USB. It separates packages; it is
+  **not a sandbox**. Opening a tool asks for the administrator password, then
+  runs it as your own user.
+- It has no systemd, so tools with a server part (marked `service`, such as
+  BloodHound or DVWA) may need that server started by hand.
+- A launcher is written to `/usr/local/share/applications` on install and
+  removed on uninstall.
+- Free all the space again: uninstall the tools, then `sudo podman rm -f
+  raye-kali` and `sudo podman rmi kalilinux/kali-rolling`.
+
 ## States
 
 | State | Meaning |
 | --- | --- |
 | `installed` | Present, launcher resolvable, dependencies and runtime ready. |
-| `absent` | Not installed; a verified Ubuntu 26.04 (resolute) archive package is mapped, optional install offered. |
-| `unsupported` | Not installed and not packaged in the Ubuntu 26.04 archive (17 tools); no install is offered. |
+| `absent` | Not installed; a verified Ubuntu 26.04 (resolute) or Kali package is mapped, optional install offered. |
+| `unsupported` | Not installed and not packaged by Ubuntu 26.04 or Kali, or broken there (4 tools); no install is offered. |
 | `installed-but-failing` | Present, but a required command, generated wrapper, desktop launcher or package dependency is missing. |
 | `requires-hardware-driver-service` | Installed and complete, but needs a wireless adapter/driver (Aircrack-ng), an OpenCL ICD (Hashcat) or an initialized GVM service; never reported as working without it. |
 

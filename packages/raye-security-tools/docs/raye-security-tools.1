@@ -1,4 +1,4 @@
-.TH RAYE-SECURITY-TOOLS 1 "December 2026" "raye-security-tools 1.0" "User Commands"
+.TH RAYE-SECURITY-TOOLS 1 "December 2026" "raye-security-tools 1.1" "User Commands"
 .SH NAME
 raye-security-tools \- inventory, repair, optionally install or remove the Raye Shade cybersecurity tools
 .SH SYNOPSIS
@@ -13,13 +13,13 @@ raye-security-tools \- inventory, repair, optionally install or remove the Raye 
 .SH DESCRIPTION
 .B raye-security-tools
 is a source-only add-on helper for Raye Shade, the Cybersecurity Edition of
-Raye Linux 3.0. It reports the real state of each of the 42 tools in the
+Raye Linux 3.0. It reports the real state of each tool in the
 Start menu cybersecurity catalog and can plan, and only with
 .B \-\-apply
 perform, repairs, optional installs and clean removals.
 .PP
 It never bundles a tool, never offers to install software that has no
-verified Ubuntu 26.04 (resolute) archive package, never scans or contacts a
+verified Ubuntu 26.04 (resolute) or Kali Linux package, never scans or contacts a
 target, never starts a service and changes nothing on its own. Package work
 is delegated to
 .BR apt-get (8)
@@ -30,6 +30,12 @@ The desktop launchers of the 25 installed tools call
 with the catalog tool id, so command-line tools stay open in a terminal with
 their usage, examples or a shell, privileged packet tools use sudo, and
 Autopsy opens its browser interface.
+.PP
+Tools that only Kali Linux packages are installed in one privileged, root-owned
+.BR podman (1)
+container named raye-kali, made from the official kali-rolling image on the
+first such install. It keeps Kali's packages apart from the system; it is not a
+security sandbox.
 .SH STATES
 .TP
 .B unsupported
@@ -76,6 +82,12 @@ the helper's own generated wrappers or symlinks.
 Run one harmless non-interactive version or help probe on an installed tool
 and report whether it produced output without a launch error. GUI and
 service tools have no automatic probe.
+.TP
+.B open TOOL
+Open an installed Kali tool. The generated desktop launchers call this.
+.TP
+.B sync\-launchers
+Add launchers for catalog tools that apt-get installed (run by the package).
 .SH OPTIONS
 .TP
 .B \-\-root DIR

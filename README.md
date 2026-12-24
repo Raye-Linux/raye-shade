@@ -31,7 +31,7 @@ Raye Shade identity & security overlay
   raye-security-branding 1.1  identity marker + exact supplied logo/wallpaper
   raye-security 1.0           cybersecurity tool-set metapackage
   raye-security-audit 1.0     read-only local security report CLI
-  raye-security-tools 1.0     catalog inventory, repair and optional install helper
+  raye-security-tools 1.1     catalog inventory, repair and optional install helper
   raye-security-defaults 1.0  reversible hardening drop-ins
 
 RiftOS-derived desktop experience source (adapted and branded for Raye Shade)
@@ -131,12 +131,13 @@ These additions are in the source tree on
 2026-12-20 official ISO**. No official Raye Linux base source or identity file
 is modified.
 
-- **`raye-security-tools`** (`packages/raye-security-tools`, 1.0): Python 3
-  standard-library CLI for the 42-tool catalog. Reports five truthful states
+- **`raye-security-tools`** (`packages/raye-security-tools`, 1.1): Python 3
+  standard-library CLI for the tool catalog, Kali Linux tools included (those
+  Ubuntu does not package run in a podman container). Reports five truthful states
   (`installed`, `absent`, `unsupported`, `installed-but-failing`,
   `requires-hardware-driver-service`), prints plans by default and changes the
   system only with `--apply`; repairs Impacket wrappers, Aircrack-ng helpers,
-  Hashcat's OpenCL ICD and libFuzzer runtime, and keeps 17 unpackaged tools
+  Hashcat's OpenCL ICD and libFuzzer runtime, and keeps the 4 unpackaged tools
   `unsupported`. Compatible with official Raye Linux 3.0 (`ID=raye`,
   `VERSION_ID=3.*`, `VERSION_CODENAME=resolute`); refuses mutation on other
   bases unless `--force` is given for testing.

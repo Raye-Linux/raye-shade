@@ -37,6 +37,9 @@ ARCHIVE_IDS = (
 )
 
 
+UNSUPPORTED_IDS = ("zeek", "volatility3", "capa", "floss")
+
+
 def load_module():
     loader = importlib.machinery.SourceFileLoader("raye_security_tools", str(SCRIPT))
     spec = importlib.util.spec_from_loader("raye_security_tools", loader)
@@ -107,10 +110,12 @@ def installed_tool(root, tid, version="1.0-1", command=None, pkg=None):
 
 
 def test_metadata_covers_the_catalog():
-    assert [tool["id"] for tool in mod.TOOLS] == list(TOOL_IDS)
-    assert [tool["id"] for tool in mod.TOOLS if tool.get("pkgs")] == list(ARCHIVE_IDS)
-    assert len(mod.TOOLS) == 42
-    assert len(mod.BY_ID) == 42
+    # the 42 tools of the pack first, then the Kali Linux tools
+    assert [tool["id"] for tool in mod.TOOLS[:42]] == list(TOOL_IDS)
+    assert [tool["id"] for tool in mod.TOOLS[:42] if not tool.get("extra")
+            and tool.get("pkgs")] == list(ARCHIVE_IDS)
+    assert [tool["id"] for tool in mod.TOOLS if not tool.get("pkgs")] == list(UNSUPPORTED_IDS)
+    assert len(mod.TOOLS) == len(mod.BY_ID) > 600
     for tool in mod.TOOLS:
         assert tool["launch"] in ("terminal", "gui"), tool["id"]
         assert tool["commands"], tool["id"]
@@ -126,9 +131,9 @@ def test_empty_supported_root_reports_absent_and_unsupported(tmp_path):
     assert data["base"]["supported"] is True
     assert data["base"]["codename"] == "resolute"
     records = by_id(data)
-    assert list(records) == list(TOOL_IDS)
+    assert list(records)[:42] == list(TOOL_IDS)
     assert data["summary"] == {
-        "total": 42, "installed": 0, "absent": 25, "unsupported": 17,
+        "total": len(mod.TOOLS), "installed": 0, "absent": len(mod.TOOLS) - 4, "unsupported": 4,
         "requires-hardware-driver-service": 0, "installed-but-failing": 0,
     }
     required_fields = {
@@ -149,7 +154,7 @@ def test_empty_supported_root_reports_absent_and_unsupported(tmp_path):
         assert rec["can_install"] is True and rec["can_repair"] is False
         assert rec["package"] in rec["packages"]
         assert "resolute" in rec["install_source"]
-    for tid in set(TOOL_IDS) - set(ARCHIVE_IDS):
+    for tid in UNSUPPORTED_IDS:
         rec = records[tid]
         assert rec["state"] == "unsupported", tid
         assert rec["can_install"] is False and rec["can_repair"] is False
@@ -165,7 +170,7 @@ def test_text_inventory_and_single_tool(tmp_path):
     result = run_cli("inventory", "--root", str(tmp_path))
     assert result.returncode == 0, result.stderr
     assert "Raye Shade cybersecurity tools" in result.stdout
-    assert "absent 25" in result.stdout and "unsupported 17" in result.stdout
+    assert f"absent {len(mod.TOOLS) - 4}" in result.stdout and "unsupported 4" in result.stdout
     single = inventory(tmp_path, "nmap")
     assert single["tools"][0]["id"] == "nmap"
     unknown = run_cli("inventory", "--root", str(tmp_path), "nosuchtool")
@@ -441,15 +446,90 @@ def test_optional_install_plan_only_for_archive_tools(tmp_path):
     assert any("not run for an alternate root" in line for line in payload["output"])
     assert by_id(inventory(tmp_path))["nmap"]["state"] == "absent"
 
-    unsupported = run_cli("install", "ghidra", "--root", str(tmp_path), "--json")
+    unsupported = run_cli("install", "capa", "--root", str(tmp_path), "--json")
     assert unsupported.returncode == 1
     payload = json.loads(unsupported.stdout)
     assert payload["ok"] is False
     assert "no automatic install is offered" in payload["message"]
-    for tid in ("theharvester", "maltego", "burp-suite", "zeek", "kismet",
-                "volatility3", "cutter", "jadx", "capa", "floss", "bloodhound",
-                "dradis", "faraday", "cyberchef", "owasp-zap", "nuclei"):
-        assert mod.BY_ID[tid].get("pkgs") is None
+
+
+def test_kali_tools_file_is_well_formed():
+    entries = json.loads((PKG / "kali-tools.json").read_text(encoding="utf-8"))["tools"]
+    ids = [entry["id"] for entry in entries]
+    assert len(set(ids)) == len(ids)
+    assert not set(ids) & set(ARCHIVE_IDS)
+    for entry in entries:
+        # the Start menu bridge only accepts these ids
+        assert mod.re.fullmatch(r"[a-z0-9-]+", entry["id"]), entry["id"]
+        assert entry["source"] in ("kali", "ubuntu", "ubuntu-multiverse"), entry["id"]
+        assert entry["launch"] in ("terminal", "gui"), entry["id"]
+        assert entry["commands"] and entry["description"] and entry["name"], entry["id"]
+        for package in entry["packages"]:
+            assert mod.re.fullmatch(r"[a-z0-9][a-z0-9+.-]+", package), entry["id"]
+        assert "\n" not in entry["name"] + entry["start"] and "/usr/share/kali-menu" not in entry["start"]
+    # other programs have these package names in Ubuntu
+    for tid in ("hurl", "sbd", "spike"):
+        assert mod.BY_ID[tid]["source"] == "kali"
+
+
+def test_kali_only_tool_is_installed_in_the_container(tmp_path):
+    add_base(tmp_path)
+    plan = json.loads(run_cli("install", "metasploit-framework", "--root", str(tmp_path), "--json").stdout)
+    launcher = "usr/local/share/applications/org.rift.cybersecurity.metasploit-framework.desktop"
+    assert plan["plan"] == [
+        "apt-get install -y --no-install-recommends podman catatonit",
+        "create the container raye-kali from docker.io/kalilinux/kali-rolling:latest",
+        "in raye-kali: apt-get install -y --no-install-recommends metasploit-framework",
+        f"write launcher /{launcher}",
+    ]
+    for command in ("podman", "catatonit"):
+        add_exec(tmp_path, f"usr/bin/{command}")
+    add_exec(tmp_path, "usr/bin/raye-security-tools")
+    # alternate root: no container is touched, only the launcher is written
+    applied = run_cli("install", "metasploit-framework", "--root", str(tmp_path), "--json", "--apply")
+    assert applied.returncode == 0, applied.stdout
+    assert "Exec=/usr/bin/raye-security-tools open metasploit-framework" in (tmp_path / launcher).read_text()
+    rec = by_id(inventory(tmp_path))["metasploit-framework"]
+    assert (rec["state"], rec["can_uninstall"], rec["can_install"]) == ("installed", True, False)
+    removed = run_cli("uninstall", "metasploit-framework", "--root", str(tmp_path), "--json", "--apply")
+    assert removed.returncode == 0, removed.stdout
+    assert not (tmp_path / launcher).exists()
+    assert by_id(inventory(tmp_path))["metasploit-framework"]["state"] == "absent"
+
+
+def test_failed_container_step_writes_no_launcher(tmp_path, monkeypatch):
+    monkeypatch.setattr(mod, "container_exists", lambda: False)
+    actions = [{"kind": "container"}, mod.launcher_action(mod.BY_ID["nuclei"])]
+    ok, msgs, code = mod.execute_actions(actions, tmp_path, True, apt_runner=lambda argv: (125, "no network"))
+    assert (ok, code) == (False, 125) and "no network" in msgs[-1]
+    assert not (tmp_path / "usr/local").exists()
+
+
+def test_ubuntu_packaged_kali_tool_gets_a_launcher_by_sync(tmp_path):
+    add_base(tmp_path)
+    add_exec(tmp_path, "usr/bin/raye-security-tools")
+    add_exec(tmp_path, "usr/bin/hydra")
+    # the command alone is not the package
+    assert by_id(inventory(tmp_path))["hydra"]["state"] == "absent"
+    set_dpkg(tmp_path, {"hydra": "9.6-1"})
+    rec = by_id(inventory(tmp_path))["hydra"]
+    assert (rec["state"], rec["reason"], rec["can_repair"]) == ("installed-but-failing", "launcher-missing", True)
+    assert run_cli("sync-launchers", "--root", str(tmp_path), "--apply").returncode == 0
+    assert by_id(inventory(tmp_path))["hydra"]["state"] == "installed"
+    set_dpkg(tmp_path, {"other": "1"})
+    assert run_cli("sync-launchers", "--root", str(tmp_path), "--apply").returncode == 0
+    assert not list((tmp_path / "usr/local/share/applications").iterdir())
+
+
+def test_session_script_quotes_and_elevates():
+    script = mod.session_script(mod.BY_ID["set"], "sudo -E")
+    assert "\nsudo -E setoolkit\n" in script and script.endswith("exec bash -i")
+    assert mod.session_script(mod.BY_ID["burp-suite"], "sudo -E") == "exec burpsuite"
+    for tool in mod.TOOLS:
+        if tool.get("extra"):
+            check = subprocess.run(["bash", "-n", "-c", mod.session_script(tool, "sudo")],
+                                   capture_output=True, text=True)
+            assert check.returncode == 0, (tool["id"], check.stderr)
 
 
 def test_base_compatibility_blocks_mutation_unless_forced(tmp_path):
@@ -496,14 +576,15 @@ def test_verify_runs_only_a_harmless_probe_from_the_root(tmp_path):
 def test_cli_version_and_packaging_metadata():
     result = run_cli("--version")
     assert result.returncode == 0
-    assert "raye-security-tools 1.0" in result.stdout
+    assert "raye-security-tools 1.1" in result.stdout
     control = (PKG / "debian" / "control").read_text(encoding="utf-8")
     assert "Source: raye-security-tools" in control
     assert "Package: raye-security-tools" in control
     assert "Depends: python3," in control
     assert "Rules-Requires-Root: no" in control
     assert "Standards-Version: 4.7.0" in control
-    assert (PKG / "debian" / "install").read_text(encoding="utf-8").strip() == "raye-security-tools usr/bin"
+    assert (PKG / "debian" / "install").read_text(encoding="utf-8").splitlines() == [
+        "raye-security-tools usr/bin", "kali-tools.json usr/share/raye-security-tools"]
     rules = (PKG / "debian" / "rules").read_text(encoding="utf-8")
     assert "python3 -m pytest -q -p no:cacheprovider tests" in rules
     assert (PKG / "debian" / "source" / "format").read_text(encoding="utf-8").strip() == "3.0 (native)"

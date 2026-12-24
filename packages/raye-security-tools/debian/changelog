@@ -1,3 +1,10 @@
+raye-security-tools (1.1) resolute; urgency=medium
+
+  * Add the Kali Linux tools to the catalog: from the Ubuntu archive when it
+    has them, else from Kali's repository in one podman container.
+
+ -- Vivihi01 <285834645+Vivihi01@users.noreply.github.com>  Wed, 23 Dec 2026 22:30:00 +0000
+
 raye-security-tools (1.0) resolute; urgency=medium
 
   * Initial Raye Shade add-on for the 42-tool cybersecurity catalog:

@@ -1,6 +1,5 @@
-// The live state of the 42-tool cybersecurity catalog in the Start menu.
-// The catalog's packages.json knows which tools have a verified Ubuntu
-// 26.04 archive package; this bridge asks the raye-security-tools add-on
+// The live state of the cybersecurity catalog in the Start menu. The
+// catalog knows which tools have a verified Ubuntu or Kali package; this bridge asks the raye-security-tools add-on
 // helper what is really installed on this machine, and runs its optional
 // repair/install/uninstall actions through pkexec.
 //
