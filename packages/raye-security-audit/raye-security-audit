@@ -5,7 +5,7 @@
 Raye Shade is the Cybersecurity Edition of Raye Linux, an add-on layer on
 top of the official Raye Linux 3.0 base. The command reads existing
 Raye/Ubuntu and system state (os-release, Secure Boot EFI variable, TPM
-presence, encrypted root, ufw state, listening sockets, AppArmor,
+presence, encrypted root, ufw state, VPN, listening sockets, AppArmor,
 package-list freshness, automatic scanner schedules and the default tool
 set) and prints a local report.  It never changes system settings, never
 deletes or quarantines files, never starts a daemon and never sends
@@ -35,7 +35,7 @@ import sys
 import tempfile
 import time
 
-_ = gettext.gettext
+_ = gettext.translation("raye-security-audit", "/usr/share/locale", fallback=True).gettext
 
 SCHEMA = 1
 EDITION = "Raye Shade - Cybersecurity Edition of Raye Linux"
@@ -115,6 +115,8 @@ AUTO_SCAN_FILES = [
     "/usr/lib/systemd/system/chkrootkit.timer",
     "/usr/lib/systemd/system/dailyaidecheck.timer",
 ]
+# the names network interfaces of VPN programs start with
+VPN_PREFIXES = ("tun", "tap", "wg", "ppp", "proton", "nordlynx")
 DISABLED_SUFFIX = ".raye-security-disabled"
 
 SCANNERS = {
@@ -480,6 +482,37 @@ def check_tpm(ctx):
         {"present": False})
 
 
+def device_is_encrypted(ctx, source):
+    """Whether a /dev/mapper device is, or sits on, a LUKS one; None when
+    /sys does not say. LVM and RAID are mapper devices too."""
+    blocks = ctx.path("/sys/block")
+    try:
+        names = {(ctx.read_text(f"/sys/block/{dm.name}/dm/name") or "").strip(): dm.name
+                 for dm in blocks.iterdir() if dm.name.startswith("dm-")}
+    except OSError:
+        return None
+    wanted = os.path.basename(source)
+    todo = [names.get(wanted, wanted)]
+    seen = set()
+    while todo:
+        name = todo.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        uuid = ctx.read_text(f"/sys/block/{name}/dm/uuid")
+        if uuid is None:
+            if len(seen) == 1:
+                return None
+            continue
+        if uuid.startswith("CRYPT-"):
+            return True
+        try:
+            todo += [entry.name for entry in (blocks / name / "slaves").iterdir()]
+        except OSError:
+            pass
+    return False
+
+
 def check_disk_encryption(ctx):
     title = _("Disk encryption")
     crypttab_text = ctx.read_text("/etc/crypttab") or ""
@@ -509,9 +542,14 @@ def check_disk_encryption(ctx):
         "root_fstype": root_fstype,
         "root_on_mapper": on_mapper,
     }
-    if on_mapper:
+    encrypted = device_is_encrypted(ctx, root_source) if on_mapper else False
+    if encrypted:
         return make_check("disk-encryption", title, STATUS_OK,
                           _("Root filesystem is on a mapped encrypted device."), details)
+    if encrypted is None:
+        return make_check("disk-encryption", title, STATUS_UNKNOWN,
+                          _("Root filesystem is on a mapper device; whether it is encrypted could not be read."),
+                          details)
     if entries:
         return make_check(
             "disk-encryption", title, STATUS_OK,
@@ -530,6 +568,43 @@ def check_disk_encryption(ctx):
         details)
 
 
+def check_firewall_setting(ctx, title):
+    """What an ordinary account can tell: ufw status is for root only."""
+    enabled = parse_kv(ctx.read_text("/etc/ufw/ufw.conf") or "").get("ENABLED", "").lower()
+    details = {"installed": True, "source": "ufw.conf", "enabled": enabled}
+    if enabled == "no":
+        return make_check("firewall", title, STATUS_ATTENTION,
+                          _("ufw is inactive; the firewall is not blocking incoming connections."),
+                          details)
+    if enabled != "yes":
+        return make_check("firewall", title, STATUS_UNKNOWN,
+                          _("ufw status output was not recognized."), details)
+    if not ctx.path("/run/systemd/system").is_dir():
+        return make_check("firewall", title, STATUS_UNKNOWN,
+                          _("The firewall is set to on; whether it started could not be read."), details)
+    if ctx.run(["systemctl", "is-active", "ufw"]).get("exit_code") != 0:
+        return make_check("firewall", title, STATUS_ATTENTION,
+                          _("The firewall is set to on but did not start."), details)
+    return make_check("firewall", title, STATUS_OK,
+                      _("The firewall is on and started with this PC."), details)
+
+
+def check_vpn(ctx):
+    title = _("VPN")
+    try:
+        names = sorted(entry.name for entry in ctx.path("/sys/class/net").iterdir())
+    except OSError:
+        names = []
+    found = [name for name in names if name.startswith(VPN_PREFIXES)]
+    if found:
+        return make_check("vpn", title, STATUS_OK,
+                          _("A VPN is connected (%(list)s).") % {"list": ", ".join(found)},
+                          {"interfaces": found[:MAX_LIST_ITEMS]})
+    return make_check("vpn", title, STATUS_INFO,
+                      _("No VPN is connected; websites and the network see this PC's own address."),
+                      {"interfaces": []})
+
+
 def check_firewall(ctx):
     title = _("Firewall (ufw)")
     if ctx.which("ufw") is None:
@@ -540,6 +615,8 @@ def check_firewall(ctx):
     if result.get("timeout"):
         return make_check("firewall", title, STATUS_UNKNOWN,
                           _("ufw status timed out."), {"installed": True})
+    if result.get("exit_code") != 0 and "need to be root" in result.get("stderr", ""):
+        return check_firewall_setting(ctx, title)
     if result.get("exit_code") != 0:
         return make_check(
             "firewall", title, STATUS_UNKNOWN,
@@ -648,7 +725,9 @@ def check_apparmor(ctx):
                                   _("AppArmor is not loaded."), details)
         elif not result.get("timeout"):
             stderr = (result.get("stdout", "") + "\n" + result.get("stderr", "")).lower()
-            if "not loaded" in stderr or "apparmor" in stderr:
+            # an ordinary account may not read the profiles: the module is
+            # loaded all the same, and the kernel parameter below says so
+            if "privilege" not in stderr and ("not loaded" in stderr or "apparmor" in stderr):
                 return make_check("apparmor", title, STATUS_ATTENTION,
                                   _("AppArmor is not loaded."),
                                   {"source": "aa-status", "exit_code": result.get("exit_code")})
@@ -799,6 +878,7 @@ CHECKS = [
     check_tpm,
     check_disk_encryption,
     check_firewall,
+    check_vpn,
     check_sockets,
     check_apparmor,
     check_updates,
@@ -902,14 +982,15 @@ def build_report(ctx, scanner_names, target=None):
 
 
 STATUS_LABELS = {
-    STATUS_OK: "OK",
-    STATUS_ATTENTION: "ATTENTION",
-    STATUS_INFO: "INFO",
-    STATUS_UNKNOWN: "UNKNOWN",
+    STATUS_OK: _("OK"),
+    STATUS_ATTENTION: _("ATTENTION"),
+    STATUS_INFO: _("INFO"),
+    STATUS_UNKNOWN: _("UNKNOWN"),
 }
+STATUS_COLORS = {STATUS_OK: "32", STATUS_ATTENTION: "33", STATUS_INFO: "34", STATUS_UNKNOWN: "90"}
 
 
-def render_text(report):
+def render_text(report, color=False):
     lines = []
     lines.append(_("Raye Shade - Cybersecurity Edition of Raye Linux - read-only security report"))
     host = report.get("host", {})
@@ -920,7 +1001,10 @@ def render_text(report):
     lines.append("")
     for check in report.get("checks", []):
         label = STATUS_LABELS.get(check["status"], check["status"].upper())
-        lines.append("[%s] %s" % (label, check.get("title", check.get("id", ""))))
+        head = "[%s]" % label
+        if color:
+            head = "\033[1;%sm%s\033[0m" % (STATUS_COLORS.get(check["status"], "0"), head)
+        lines.append("%s %s" % (head, check.get("title", check.get("id", ""))))
         lines.append("    " + check.get("summary", ""))
     scanners = report.get("scanners", [])
     if scanners:
@@ -1028,6 +1112,8 @@ def main(argv=None, env=None):
         if args.output:
             write_report(args.output, output)
         if not args.quiet:
+            if not args.json and sys.stdout.isatty() and "NO_COLOR" not in ctx.env:
+                output = render_text(report, color=True)
             sys.stdout.write(output)
     except AuditError as exc:
         print("raye-security-audit: error: %s" % exc, file=sys.stderr)

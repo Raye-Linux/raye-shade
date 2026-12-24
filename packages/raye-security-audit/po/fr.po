@@ -1,0 +1,311 @@
+# French words of raye-security-audit.
+msgid ""
+msgstr ""
+"Project-Id-Version: raye-security-audit\n"
+"PO-Revision-Date: 2026-12-24 12:00+0000\n"
+"Last-Translator: Raye Shade\n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Operating system identity"
+msgstr "Système installé"
+
+msgid "os-release was not found in the inspected system."
+msgstr "Le fichier os-release est introuvable sur ce système."
+
+#, python-format
+msgid "%(pretty)s (ID=raye; %(name)s, %(edition)s)."
+msgstr "%(pretty)s (ID=raye ; %(name)s, %(edition)s)."
+
+#, python-format
+msgid "%(pretty)s (ID=raye, official Raye Linux base identity)."
+msgstr "%(pretty)s (ID=raye, base officielle Raye Linux)."
+
+#, python-format
+msgid "%(pretty)s (ID=%(id)s; Raye edition identity not detected)."
+msgstr "%(pretty)s (ID=%(id)s ; édition Raye non détectée)."
+
+#, python-format
+msgid "Unrecognized distribution: %(pretty)s (ID=%(id)s)."
+msgstr "Distribution non reconnue : %(pretty)s (ID=%(id)s)."
+
+msgid "Secure Boot"
+msgstr "Démarrage sécurisé (Secure Boot)"
+
+msgid "Legacy BIOS boot or EFI variables are not available; Secure Boot state is not readable."
+msgstr "Démarrage en mode BIOS ou variables EFI absentes : l’état de Secure Boot n’est pas lisible."
+
+msgid "EFI variables are present but the SecureBoot variable was not found."
+msgstr "Les variables EFI sont là, mais pas celle de Secure Boot."
+
+msgid "The SecureBoot EFI variable is empty or unreadable."
+msgstr "La variable EFI de Secure Boot est vide ou illisible."
+
+msgid "Secure Boot is enabled."
+msgstr "Secure Boot est activé."
+
+msgid "Secure Boot is disabled."
+msgstr "Secure Boot est désactivé."
+
+#, python-format
+msgid "The SecureBoot EFI variable has an unexpected value (%(v)s)."
+msgstr "La variable EFI de Secure Boot a une valeur inattendue (%(v)s)."
+
+msgid "TPM device"
+msgstr "Puce de sécurité (TPM)"
+
+msgid "A TPM device is present; disk unlocking can use it when configured."
+msgstr "Une puce TPM est présente ; elle peut servir à déverrouiller le disque."
+
+msgid "No TPM device was detected; LUKS passphrases and recovery keys remain available."
+msgstr "Aucune puce TPM détectée ; le mot de passe du disque et la clé de récupération fonctionnent quand même."
+
+msgid "Disk encryption"
+msgstr "Chiffrement du disque"
+
+msgid "Root filesystem is on a mapped encrypted device."
+msgstr "Le disque du système est chiffré."
+
+msgid "Root filesystem is on a mapper device; whether it is encrypted could not be read."
+msgstr "Impossible de savoir si le disque du système est chiffré."
+
+#, python-format
+msgid "Encrypted volumes are configured in /etc/crypttab (%(n)s entries); root is not on a mapper device."
+msgstr "Volumes chiffrés dans /etc/crypttab : %(n)s ; le système lui-même n’est pas dessus."
+
+msgid "Mount table is unavailable and /etc/crypttab has no entries."
+msgstr "La liste des disques montés est illisible et /etc/crypttab est vide."
+
+msgid "Root filesystem was not found in the mount table."
+msgstr "Le disque du système est introuvable dans la liste des disques montés."
+
+msgid "No disk encryption was detected for the root filesystem or /etc/crypttab."
+msgstr "Le disque du système n’est pas chiffré."
+
+msgid "Firewall (ufw)"
+msgstr "Pare-feu (ufw)"
+
+msgid "ufw is not installed; firewall state was not checked."
+msgstr "ufw n’est pas installé ; le pare-feu n’a pas été vérifié."
+
+msgid "ufw status timed out."
+msgstr "ufw n’a pas répondu à temps."
+
+#, python-format
+msgid "ufw status could not be read (exit code %(code)s)."
+msgstr "L’état de ufw n’a pas pu être lu (code %(code)s)."
+
+msgid "ufw is active."
+msgstr "Le pare-feu est actif."
+
+msgid "ufw is inactive; the firewall is not blocking incoming connections."
+msgstr "Le pare-feu est éteint : les connexions entrantes ne sont pas bloquées."
+
+msgid "ufw status output was not recognized."
+msgstr "L’état du pare-feu n’a pas été reconnu."
+
+msgid "The firewall is set to on; whether it started could not be read."
+msgstr "Le pare-feu est réglé sur actif ; impossible de savoir s’il a démarré."
+
+msgid "The firewall is set to on but did not start."
+msgstr "Le pare-feu est réglé sur actif, mais il n’a pas démarré."
+
+msgid "The firewall is on and started with this PC."
+msgstr "Le pare-feu est actif et a démarré avec ce PC."
+
+msgid "VPN"
+msgstr "VPN"
+
+#, python-format
+msgid "A VPN is connected (%(list)s)."
+msgstr "Un VPN est connecté (%(list)s)."
+
+msgid "No VPN is connected; websites and the network see this PC's own address."
+msgstr "Aucun VPN connecté : les sites et le réseau voient la vraie adresse de ce PC."
+
+msgid "Listening network sockets"
+msgstr "Ports ouverts"
+
+msgid "ss is not installed; listening sockets were not checked."
+msgstr "ss n’est pas installé ; les ports n’ont pas été vérifiés."
+
+msgid "Reading listening sockets timed out."
+msgstr "La lecture des ports a pris trop de temps."
+
+#, python-format
+msgid "ss could not list listening sockets (exit code %(code)s)."
+msgstr "ss n’a pas pu lister les ports (code %(code)s)."
+
+msgid "No listening TCP or UDP sockets were found."
+msgstr "Aucun port TCP ou UDP ouvert."
+
+#, python-format
+msgid "%(n)s listening socket(s) are reachable outside localhost: %(list)s"
+msgstr "Ports à l’écoute au-delà de ce PC : %(n)s (%(list)s)"
+
+#, python-format
+msgid "%(n)s listening socket(s) are bound to localhost only."
+msgstr "Ports ouverts pour ce PC seulement : %(n)s."
+
+msgid "AppArmor"
+msgstr "AppArmor"
+
+msgid "AppArmor is loaded."
+msgstr "AppArmor est actif : il limite ce que les applis peuvent toucher."
+
+#, python-format
+msgid "AppArmor is loaded (%(n)s profiles in enforce mode)."
+msgstr "AppArmor est actif (profils appliqués : %(n)s)."
+
+msgid "AppArmor is not loaded."
+msgstr "AppArmor n’est pas chargé."
+
+msgid "AppArmor is enabled (kernel parameter)."
+msgstr "AppArmor est actif : il limite ce que les applis peuvent toucher."
+
+msgid "AppArmor status is not available (aa-status is not installed and the kernel parameter was not found)."
+msgstr "L’état d’AppArmor n’est pas disponible."
+
+msgid "Package list freshness"
+msgstr "Mises à jour"
+
+msgid "APT package list state was not found (offline, never updated, or APT is not present)."
+msgstr "La liste des paquets n’a jamais été téléchargée."
+
+#, python-format
+msgid "Package lists are %(days).1f days old; the system may be offline or updates may be pending."
+msgstr "La liste des paquets date de %(days).1f jours ; des mises à jour attendent peut-être."
+
+#, python-format
+msgid "Package lists were refreshed %(hours).1f hours ago."
+msgstr "Liste des paquets rafraîchie il y a %(hours).1f h."
+
+msgid "Automatic scanner schedules"
+msgstr "Analyses automatiques"
+
+#, python-format
+msgid "Automatic background schedules are present: %(list)s"
+msgstr "Des analyses tournent en arrière-plan : %(list)s"
+
+#, python-format
+msgid "Automatic rkhunter, chkrootkit and AIDE schedules are disabled (%(n)s)."
+msgstr "Aucune analyse ne tourne sans votre demande (rkhunter, chkrootkit, AIDE ; désactivées : %(n)s)."
+
+msgid "No automatic rkhunter, chkrootkit or AIDE schedules were found."
+msgstr "Aucune analyse automatique rkhunter, chkrootkit ou AIDE."
+
+msgid "Default security tool set"
+msgstr "Outils de sécurité"
+
+#, python-format
+msgid "All %(n)s default tool packages were detected."
+msgstr "Les %(n)s outils de base sont installés."
+
+#, python-format
+msgid "%(present)s of %(total)s default tool packages were detected; missing: %(missing)s"
+msgstr "%(present)s outils de base sur %(total)s sont installés ; il manque : %(missing)s"
+
+#, python-format
+msgid "%(tool)s requires --target PATH."
+msgstr "%(tool)s a besoin de --target CHEMIN."
+
+#, python-format
+msgid "scan target does not exist: %(target)s"
+msgstr "la cible n’existe pas : %(target)s"
+
+#, python-format
+msgid "No AIDE baseline database was found at %(path)s; initialize one deliberately with aideinit."
+msgstr "Aucune base AIDE à %(path)s ; crée-la avec aideinit."
+
+#, python-format
+msgid "command not found: %(command)s"
+msgstr "commande introuvable : %(command)s"
+
+msgid "scanner timed out"
+msgstr "l’analyse a pris trop de temps"
+
+msgid "command not found"
+msgstr "commande introuvable"
+
+msgid "scanner could not be started"
+msgstr "l’analyse n’a pas pu démarrer"
+
+#, python-format
+msgid "scanner exited with code %(code)s; review its output (false positives are possible)."
+msgstr "l’analyse s’est terminée avec le code %(code)s ; lis son résultat (des fausses alertes sont possibles)."
+
+msgid "OK"
+msgstr "OK"
+
+msgid "ATTENTION"
+msgstr "À VÉRIFIER"
+
+msgid "INFO"
+msgstr "INFO"
+
+msgid "UNKNOWN"
+msgstr "INCONNU"
+
+msgid "Raye Shade - Cybersecurity Edition of Raye Linux - read-only security report"
+msgstr "Raye Shade - édition cybersécurité de Raye Linux - rapport de sécurité en lecture seule"
+
+#, python-format
+msgid "Host: %(host)s  Kernel: %(kernel)s"
+msgstr "PC : %(host)s  Noyau : %(kernel)s"
+
+#, python-format
+msgid "Generated: %(time)s"
+msgstr "Créé : %(time)s"
+
+msgid "Nothing was changed. No report data was sent anywhere."
+msgstr "Rien n’a été modifié. Rien n’a été envoyé."
+
+msgid "On-demand scanners"
+msgstr "Analyses demandées"
+
+#, python-format
+msgid "Summary: %(ok)s ok, %(attention)s attention, %(info)s info, %(unknown)s unknown"
+msgstr "Résumé : %(ok)s OK, %(attention)s à vérifier, %(info)s info, %(unknown)s inconnu"
+
+#, python-format
+msgid "refusing to write a report through a symlink: %(path)s"
+msgstr "refus d’écrire le rapport à travers un lien : %(path)s"
+
+#, python-format
+msgid "output directory does not exist: %(path)s"
+msgstr "le dossier n’existe pas : %(path)s"
+
+#, python-format
+msgid "output path is not a regular file: %(path)s"
+msgstr "ce n’est pas un fichier ordinaire : %(path)s"
+
+msgid "Read-only local security report for Raye Shade, the Cybersecurity Edition of Raye Linux."
+msgstr "Rapport de sécurité local, en lecture seule, de Raye Shade, l’édition cybersécurité de Raye Linux."
+
+msgid "write the report as JSON instead of text"
+msgstr "écrire le rapport en JSON"
+
+msgid "also write the report atomically to FILE (mode 0600)"
+msgstr "écrire aussi le rapport dans FILE (mode 0600)"
+
+msgid "inspect files under this root instead of / (for tests)"
+msgstr "lire les fichiers sous cette racine au lieu de / (pour les tests)"
+
+#, python-format
+msgid "run an on-demand scanner: %(choices)s (repeatable)"
+msgstr "lancer une analyse : %(choices)s (répétable)"
+
+msgid "file or directory for scanners that need a target (clamscan)"
+msgstr "fichier ou dossier à analyser (clamscan)"
+
+msgid "timeout in seconds for each external command"
+msgstr "délai maximal de chaque commande, en secondes"
+
+msgid "maximum bytes captured from each scanner"
+msgstr "octets gardés au maximum pour chaque analyse"
+
+msgid "do not print the report to stdout"
+msgstr "ne pas afficher le rapport"

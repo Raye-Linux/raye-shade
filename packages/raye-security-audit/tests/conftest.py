@@ -7,6 +7,9 @@ from pathlib import Path
 
 import pytest
 
+# the words of the report are checked in English
+os.environ["LANGUAGE"] = "C"
+
 PKG = Path(__file__).resolve().parents[1]
 SCRIPT = PKG / "raye-security-audit"
 
@@ -115,6 +118,8 @@ def make_sysroot(tmp_path, name="root", full_tools=False, disabled=True):
           b"\x06\x00\x00\x00\x01")
     (root / "sys/class/tpm/tpm0").mkdir(parents=True, exist_ok=True)
     write(root, "proc/mounts", "/dev/mapper/root_crypt / btrfs rw,relatime 0 0\n")
+    write(root, "sys/block/dm-0/dm/name", "root_crypt\n")
+    write(root, "sys/block/dm-0/dm/uuid", "CRYPT-LUKS2-1111-root_crypt\n")
     write(root, "etc/crypttab",
           "# comment\nroot_crypt UUID=1111-2222 none luks,discard,tpm2-device=auto\n")
     write(root, "sys/module/apparmor/parameters/enabled", "Y\n")

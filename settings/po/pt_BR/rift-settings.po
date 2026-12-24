@@ -11687,3 +11687,43 @@ msgstr "Não foi possível configurar o DankMaterialShell. Verifique se você es
 msgctxt "@info"
 msgid "A community bar, launcher and notifications instead of Raye Shade's taskbar and Start, on Hyprland only. Raye Shade downloads it from its makers (Dux Labs) the first time. Turn it off to get Raye Shade's taskbar back."
 msgstr "Uma barra, um lançador e notificações da comunidade no lugar da barra de tarefas e do Iniciar do Raye Shade, somente no Hyprland. O Raye Shade baixa isso dos seus autores (Dux Labs) na primeira vez. Desative para ter a barra de tarefas do Raye Shade de volta."
+
+msgctxt "@title:group"
+msgid "Security check"
+msgstr "Verificação de segurança"
+
+msgctxt "@info"
+msgid "Checking this PC…"
+msgstr "Verificando este PC…"
+
+msgctxt "@info"
+msgid "The check couldn't finish"
+msgstr "Não foi possível concluir a verificação"
+
+msgctxt "@info"
+msgid "Checked at %1"
+msgstr "Verificado às %1"
+
+msgctxt "@info"
+msgid "The check only looks: it changes nothing, and nothing leaves this PC."
+msgstr "A verificação só observa: não altera nada, e nada sai deste PC."
+
+msgctxt "@action:button"
+msgid "Full report"
+msgstr "Relatório completo"
+
+msgctxt "@action:button runs the security check"
+msgid "Check again"
+msgstr "Verificar novamente"
+
+msgctxt "@label a security check"
+msgid "In order"
+msgstr "Em ordem"
+
+msgctxt "@label a security check"
+msgid "Needs a look"
+msgstr "Precisa de atenção"
+
+msgctxt "@label a security check"
+msgid "For information"
+msgstr "Para informação"

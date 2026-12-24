@@ -154,6 +154,28 @@
         ]
     },
     {
+        "id": "privacy/device-security#security-check",
+        "label": "Security check",
+        "label_fr": "Vérification de sécurité",
+        "label_es": "Comprobación de seguridad",
+        "label_de": "Sicherheitsprüfung",
+        "label_pt": "Verificação de segurança",
+        "label_it": "Controllo di sicurezza",
+        "label_uk": "Перевірка безпеки",
+        "keywords": [
+            "security center",
+            "security audit",
+            "open ports",
+            "apparmor"
+        ],
+        "keywords_fr": [
+            "centre de sécurité",
+            "audit de sécurité",
+            "ports ouverts",
+            "apparmor"
+        ]
+    },
+    {
         "id": "privacy/camera#camera-access",
         "label": "Let apps use your camera",
         "label_fr": "Autoriser les applications à utiliser votre caméra",

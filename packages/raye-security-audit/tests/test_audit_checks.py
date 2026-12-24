@@ -5,8 +5,7 @@ import time
 
 import pytest
 
-from conftest import (DISABLED_PATHS, RAYE_BASE_OS, UBUNTU_OS, check_by_id,
-                      make_sysroot, stub_say, write)
+from conftest import DISABLED_PATHS, RAYE_BASE_OS, UBUNTU_OS, check_by_id, make_sysroot, stub, stub_say, write
 
 
 def ctx(audit, root, env, **kwargs):
@@ -144,7 +143,48 @@ def test_disk_encryption_without_mount_table_is_unknown(audit, tmp_path):
     assert check["status"] == "unknown"
 
 
+def test_disk_encryption_tells_lvm_from_luks(audit, tmp_path):
+    root, bindir, env = make_sysroot(tmp_path, disabled=False)
+    write(root, "etc/crypttab", "")
+    write(root, "proc/mounts", "/dev/mapper/vg-root / ext4 rw 0 0\n")
+    write(root, "sys/block/dm-1/dm/name", "vg-root\n")
+    write(root, "sys/block/dm-1/dm/uuid", "LVM-abc\n")
+    (root / "sys/block/dm-1/slaves/sda3").mkdir(parents=True)
+    assert run_check(audit, audit.check_disk_encryption, root, env)["status"] == "attention"
+    (root / "sys/block/dm-1/slaves/dm-0").mkdir()
+    assert run_check(audit, audit.check_disk_encryption, root, env)["status"] == "ok"
+    write(root, "proc/mounts", "/dev/mapper/other / ext4 rw 0 0\n")
+    assert run_check(audit, audit.check_disk_encryption, root, env)["status"] == "unknown"
+
+
+# ---- VPN ----
+
+def test_vpn_by_interface(audit, tmp_path):
+    root, bindir, env = make_sysroot(tmp_path, disabled=False)
+    (root / "sys/class/net/eth0").mkdir(parents=True)
+    assert run_check(audit, audit.check_vpn, root, env)["status"] == "info"
+    (root / "sys/class/net/wg0").mkdir()
+    check = run_check(audit, audit.check_vpn, root, env)
+    assert check["status"] == "ok" and "wg0" in check["summary"]
+
+
 # ---- firewall ----
+
+def test_firewall_for_an_ordinary_account(audit, tmp_path):
+    root, bindir, env = make_sysroot(tmp_path, disabled=False)
+    stub(bindir, "ufw", "echo 'ERROR: You need to be root to run this script' >&2; exit 1\n")
+    status = lambda: run_check(audit, audit.check_firewall, root, env)["status"]
+    assert status() == "unknown"
+    write(root, "etc/ufw/ufw.conf", "ENABLED=no\n")
+    assert status() == "attention"
+    write(root, "etc/ufw/ufw.conf", "ENABLED=yes\n")
+    assert status() == "unknown"  # nothing says it started
+    (root / "run/systemd/system").mkdir(parents=True)
+    stub(bindir, "systemctl", "exit 0\n")
+    assert status() == "ok"
+    stub(bindir, "systemctl", "exit 3\n")
+    assert status() == "attention"
+
 
 def test_firewall_active_and_inactive(audit, tmp_path):
     root, bindir, env = make_sysroot(tmp_path, disabled=False)
@@ -257,6 +297,13 @@ def test_apparmor_sysfs_and_aa_status(audit, tmp_path):
     stub_say(bindir, "aa-status", ["apparmor module is not loaded."], exit_code=1)
     check = run_check(audit, audit.check_apparmor, root, env)
     assert check["status"] == "attention"
+
+
+def test_apparmor_for_an_ordinary_account(audit, tmp_path):
+    root, bindir, env = make_sysroot(tmp_path, disabled=False)
+    stub(bindir, "aa-status", "echo 'apparmor module is loaded.'; "
+         "echo 'You do not have enough privilege to read the profile set.' >&2; exit 4\n")
+    assert run_check(audit, audit.check_apparmor, root, env)["status"] == "ok"
 
 
 def test_apparmor_unavailable_is_info(audit, tmp_path):

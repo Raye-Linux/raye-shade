@@ -4,10 +4,15 @@ export PYTHONDONTWRITEBYTECODE = 1
 %:
 	dh $@
 
+override_dh_auto_build:
+	set -e; for po in po/*.po; do \
+		dir=locale/$$(basename $$po .po)/LC_MESSAGES; mkdir -p $$dir; \
+		msgfmt -c -o $$dir/raye-security-audit.mo $$po; done
+
 override_dh_auto_test:
 ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
 	python3 -m pytest -q -p no:cacheprovider tests
 endif
 
 override_dh_auto_clean:
-	rm -rf tests/__pycache__ .pytest_cache
+	rm -rf locale tests/__pycache__ .pytest_cache
