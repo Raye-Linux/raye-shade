@@ -1,0 +1,191 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""shade: the Raye Shade command of the terminal.
+
+Reads only; the welcome switch is the one thing it writes. The French words
+(outils, accueil, aide) and the English ones work in either language.
+"""
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+from importlib.machinery import SourceFileLoader
+from importlib.util import module_from_spec, spec_from_loader
+
+# raye-security-tools holds the whole catalog: its own tools and the Kali ones
+CATALOG = os.environ.get("SHADE_CATALOG", "/usr/bin/raye-security-tools")
+KALI = pathlib.Path("/usr/share/raye-security-tools/kali-tools.json")
+LAUNCHERS = pathlib.Path("/usr/share/applications")
+LOGO = pathlib.Path("/usr/share/rift/terminal/logo.txt")
+SWITCH = pathlib.Path.home() / ".config/raye-shade/no-welcome"
+FR = (os.environ.get("LC_ALL") or os.environ.get("LC_MESSAGES") or os.environ.get("LANG") or "").startswith("fr")
+COLOR = sys.stdout.isatty()
+VPN = ("tun", "tap", "wg", "ppp", "proton", "nordlynx")
+CATEGORIES = {
+    "Web Security": "Sécurité web", "Forensics": "Forensique", "Password Auditing": "Mots de passe",
+    "Reconnaissance": "Reconnaissance", "Wireless": "Sans-fil", "Post-Exploitation": "Post-exploitation",
+    "Utilities": "Utilitaires", "Vulnerability Assessment": "Vulnérabilités", "Exploitation": "Exploitation",
+    "Network Analysis": "Analyse réseau", "VoIP": "VoIP", "Reverse Engineering": "Rétro-ingénierie",
+    "Databases": "Bases de données", "Active Directory Auditing": "Active Directory", "OSINT": "OSINT",
+    "Reporting": "Rapports", "Hardware": "Matériel", "Social Engineering": "Ingénierie sociale", "Fuzzing": "Fuzzing",
+    "Malware Analysis": "Logiciels malveillants",
+}
+
+
+def t(fr, en):
+    return fr if FR else en
+
+
+HELP = t("""\
+    shade                 l'état de ce PC en quelques lignes
+    shade outils [MOT]    les outils de sécurité, par catégorie, ou ceux qui correspondent
+    shade audit           le rapport de sécurité, en lecture seule
+    shade accueil on|off  l'accueil dans les nouveaux onglets""", """\
+    shade                 the state of this PC in a few lines
+    shade tools [WORD]    the security tools, by category, or those matching
+    shade audit           the read-only security report
+    shade welcome on|off  the welcome in new tabs""")
+
+
+def paint(code, text):
+    return f"\033[{code}m{text}\033[0m" if COLOR else text
+
+
+ACCENT, DIM, GOOD, BAD, BOLD = "38;2;133;135;173", "35", "32", "31", "1"
+
+
+def firewall():
+    """On only when it is set to start and, where systemd runs, did start."""
+    try:
+        wanted = "ENABLED=yes" in pathlib.Path("/etc/ufw/ufw.conf").read_text().split()
+    except OSError:
+        return False
+    if wanted and os.path.isdir("/run/systemd/system"):
+        return subprocess.run(["systemctl", "-q", "is-active", "ufw"], stderr=subprocess.DEVNULL).returncode == 0
+    return wanted
+
+
+def vpn():
+    try:
+        return next((n for n in sorted(os.listdir("/sys/class/net")) if n.startswith(VPN)), "")
+    except OSError:
+        return ""
+
+
+def catalog():
+    loader = SourceFileLoader("raye_security_tools", CATALOG)
+    try:
+        module = module_from_spec(spec_from_loader("raye_security_tools", loader))
+        loader.exec_module(module)
+        return module.TOOLS
+    except (OSError, SyntaxError, AttributeError, ValueError):
+        return []
+
+
+def describe(found):
+    """What each tool does: its launcher's words, else the Kali list's."""
+    try:
+        kali = {x["id"]: x["description"] for x in json.loads(KALI.read_text())["tools"]}
+    except (OSError, ValueError, KeyError):
+        kali = {}
+    for tool in found:
+        text = kali.get(tool["id"], "")
+        try:
+            lines = (LAUNCHERS / f"org.rift.cybersecurity.{tool['id']}.desktop").read_text().splitlines()
+            said = dict(x.split("=", 1) for x in lines if x.startswith("Comment"))
+            text = said.get("Comment[fr]" if FR else "Comment") or said.get("Comment") or text
+        except OSError:
+            pass
+        yield tool, text
+
+
+def ready(tool):
+    return any(shutil.which(c) for c in tool.get("commands", []))
+
+
+def light(on, yes, no):
+    return paint(GOOD, "● ") + yes if on else paint(BAD, "○ ") + no
+
+
+def welcome():
+    tools = catalog()
+    net = vpn()
+    lines = [
+        paint(BOLD, "RAYE SHADE") + paint(DIM, t("  édition cybersécurité", "  cybersecurity edition")),
+        light(firewall(), t("Pare-feu actif", "Firewall on"), t("Pare-feu inactif", "Firewall off")) + "   " +
+        (paint(GOOD, "● ") + f"VPN {net}" if net else paint(DIM, "○ ") + t("Sans VPN", "No VPN")) + "   " +
+        paint(ACCENT, "▲ ") + t(f"{sum(map(ready, tools))} outils prêts", f"{sum(map(ready, tools))} tools ready"),
+        "",
+        paint(ACCENT, t("shade outils", "shade tools")) + paint(DIM, t("  trouver un outil     ", "  find a tool     ")) +
+        paint(ACCENT, "shade audit") + paint(DIM, t("  vérifier ce PC", "  check this PC")),
+    ]
+    try:
+        logo = LOGO.read_text().rstrip("\n").split("\n")
+    except OSError:
+        logo = []
+    wide = max(map(len, logo), default=0)
+    top = max(0, (len(logo) - len(lines)) // 2)
+    lines = [""] * top + lines
+    print()
+    for i in range(max(len(logo), len(lines))):
+        mark = (logo[i] if i < len(logo) else "").ljust(wide)
+        print(("  " + paint(ACCENT, mark) + "   " + (lines[i] if i < len(lines) else "")).rstrip())
+
+
+def tools(word):
+    all_tools = catalog()
+    if not all_tools:
+        sys.exit(t("Le catalogue d'outils n'est pas installé.", "The tool catalog is not installed."))
+    name = lambda c: CATEGORIES.get(c, c) if FR else c
+    if not word:
+        groups = {}
+        for tool in all_tools:
+            groups.setdefault(tool["category"], []).append(ready(tool))
+        print()
+        for category in sorted(groups, key=name):
+            have = sum(groups[category])
+            print(f"  {paint(ACCENT, '▲')} {name(category):<28}" + paint(GOOD if have else DIM, f"{have:>3}") +
+                  paint(DIM, t(f" prêts sur {len(groups[category])}", f" ready of {len(groups[category])}")))
+        print("\n  " + paint(DIM, t("Exemple : ", "Example: ")) + t("shade outils nmap", "shade tools nmap") +
+              paint(DIM, t("  ou  ", "  or  ")) + t("shade outils web", "shade tools web"))
+        return
+    low = word.lower()
+    found = [x for x in describe(all_tools)
+             if low in " ".join((x[0]["name"], x[0]["category"], name(x[0]["category"]), x[1])).lower()]
+    # the exact name first, then what is ready to run
+    found.sort(key=lambda x: (x[0]["name"].lower() != low, not ready(x[0]), low not in x[0]["name"].lower(), x[0]["name"].lower()))
+    if not found:
+        sys.exit(t(f"Aucun outil pour « {word} ».", f"No tool for “{word}”."))
+    room = max(20, shutil.get_terminal_size().columns - 30)
+    print()
+    for x, text in found[:25]:
+        print(f"  {paint(GOOD, '●') if ready(x) else paint(DIM, '○')} {x['name']:<22} " +
+              paint(DIM, text if len(text) <= room else text[:room - 1] + "…"))
+    if len(found) > 25:
+        print(paint(DIM, t(f"  … et {len(found) - 25} autres", f"  … and {len(found) - 25} more")))
+    print("\n  " + paint(GOOD, "●") + t(" prêt   ", " ready   ") + "○" + t(" à installer depuis le menu Cybersécurité", " install it from the Cybersecurity menu"))
+
+
+def main(argv):
+    what = argv[0] if argv else ""
+    if not what:
+        return welcome()
+    if what in ("outils", "tools"):
+        return tools(" ".join(argv[1:]))
+    if what == "audit":
+        os.execvp("raye-security-audit", ["raye-security-audit"] + argv[1:])
+    if what in ("accueil", "welcome") and argv[1:] in (["on"], ["off"]):
+        if argv[1] == "on":
+            SWITCH.unlink(missing_ok=True)
+        else:
+            SWITCH.parent.mkdir(parents=True, exist_ok=True)
+            SWITCH.touch()
+        return None
+    print(HELP)
+    return None if what in ("aide", "help", "-h", "--help") else sys.exit(2)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
