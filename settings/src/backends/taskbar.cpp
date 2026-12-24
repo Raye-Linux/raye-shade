@@ -376,17 +376,6 @@ void TaskbarSettings::setMultiDisplayButtons(const QString &mode)
     runSync();
 }
 
-bool TaskbarSettings::systemMonitor() const
-{
-    return shellBool("SystemMonitor", true);
-}
-
-void TaskbarSettings::setSystemMonitor(bool on)
-{
-    if (on != systemMonitor())
-        writeShell("SystemMonitor", on);
-}
-
 bool TaskbarSettings::badges() const
 {
     return shellBool("Badges", true);

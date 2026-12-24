@@ -22,7 +22,7 @@ PageScaffold {
     Connections {
         target: Router
         function onAnchorRequested(anchor) {
-            if (["search", "task-view", "system-monitor", "widgets"].indexOf(anchor) >= 0)
+            if (["search", "task-view", "widgets"].indexOf(anchor) >= 0)
                 items.expanded = true
             else if (["taskbar-alignment", "taskbar-position", "icon-size", "bar-height", "auto-hide", "badges", "flashing", "all-displays",
                       "multi-display-apps", "show-desktop-corner", "combine"].indexOf(anchor) >= 0)
@@ -102,25 +102,6 @@ PageScaffold {
                 text: i18n("Task view")
                 checked: taskbar.taskView
                 onCheckedChanged: if (checked !== taskbar.taskView) taskbar.taskView = checked
-            }
-        }
-        ExpanderRow {
-            searchId: "system-monitor"
-            title: i18n("System monitor")
-            description: i18n("Processor, graphics and memory use on the taskbar")
-            enabled: taskbar.available && taskbar.riftStart
-            Text {
-                anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-                text: taskbar.systemMonitor ? i18nc("@label a setting that is on", "On") : i18nc("@label a setting that is off", "Off")
-                font: Theme.body
-                color: parent && parent.enabled ? Theme.text : Theme.textDisabled
-                Accessible.ignored: true
-            }
-            ToggleSwitch {
-                anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-                text: i18n("System monitor")
-                checked: taskbar.systemMonitor
-                onCheckedChanged: if (checked !== taskbar.systemMonitor) taskbar.systemMonitor = checked
             }
         }
     }

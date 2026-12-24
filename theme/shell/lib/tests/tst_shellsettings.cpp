@@ -68,7 +68,6 @@ private Q_SLOTS:
         QVERIFY(!s.widgets());
         QVERIFY(!s.autoHide());
         QVERIFY(s.badges());
-        QVERIFY(s.systemMonitor());
         QVERIFY(s.flashing());
         QVERIFY(!s.allDisplays());
         QCOMPARE(s.multiDisplayApps(), u"all"_s);
@@ -122,6 +121,8 @@ private Q_SLOTS:
         QVERIFY(!d.floatingTaskbar());
         QVERIFY(ShellSettings(config("[Addons]\nFloatingTaskbar=true\n")).floatingTaskbar());
         QVERIFY(ShellSettings(config("[Addons]\nGlassy=true\n")).glassy());
+        QVERIFY(d.systemMonitor());
+        QVERIFY(!ShellSettings(config("[Addons]\nSystemMonitor=false\n")).systemMonitor());
         ShellSettings on(config("[Addons]\nAnimatedWallpaper=true\n"));
         QVERIFY(on.animatedWallpaper());
         QVERIFY(on.desktopIconOutline());

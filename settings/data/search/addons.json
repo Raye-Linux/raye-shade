@@ -265,6 +265,55 @@
                 "dock",
                 "barra fluttuante"
             ]
+        },
+        {
+            "id": "addons/desktop#system-monitor",
+            "label": "System monitor",
+            "label_fr": "Moniteur système",
+            "label_es": "Monitor del sistema",
+            "label_de": "Systemmonitor",
+            "label_pt": "Monitor do sistema",
+            "label_it": "Monitor di sistema",
+            "label_uk": "Системний монітор",
+            "keywords": [
+                "add-ons",
+                "cpu",
+                "gpu",
+                "ram",
+                "usage graph"
+            ],
+            "keywords_fr": [
+                "modules complémentaires",
+                "cpu",
+                "gpu",
+                "ram",
+                "mémoire",
+                "processeur"
+            ],
+            "keywords_es": [
+                "complementos",
+                "cpu",
+                "gpu",
+                "ram"
+            ],
+            "keywords_de": [
+                "erweiterungen",
+                "cpu",
+                "gpu",
+                "ram"
+            ],
+            "keywords_pt": [
+                "complementos",
+                "cpu",
+                "gpu",
+                "ram"
+            ],
+            "keywords_it": [
+                "componenti aggiuntivi",
+                "cpu",
+                "gpu",
+                "ram"
+            ]
         }
     ]
 }
