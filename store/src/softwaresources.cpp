@@ -25,7 +25,7 @@ Source named(const QString &uri, const QStringList &components, bool enabled)
     s.address = uri;
     s.components = components;
     s.enabled = enabled;
-    if (host.endsWith(QLatin1String("rift.example")) || uri.contains(QLatin1String("riftos-linux.github.io"))) {
+    if (host.endsWith(QLatin1String("rayelinux.com")) || uri.contains(QLatin1String("raye-linux.github.io"))) {
         s.name = QStringLiteral("Raye Shade");
         s.kind = QStringLiteral("rift");
     } else if (host.endsWith(QLatin1String("ubuntu.com"))) {

@@ -8,7 +8,7 @@ use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 
-pub const DEFAULT_SERVER: &str = "https://account.rift.example";
+pub const DEFAULT_SERVER: &str = "https://account.rayelinux.com";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
@@ -317,7 +317,7 @@ mod tests {
         unsafe { std::env::set_var("XDG_STATE_HOME", &dir) }
 
         let mut s = State {
-            server: "https://account.rift.example".into(),
+            server: "https://account.rayelinux.com".into(),
             email: "ana@example.com".into(),
             display_name: "Ana Tremblay".into(),
             device_name: "Bureau".into(),
@@ -388,7 +388,7 @@ mod tests {
 
     #[test]
     fn server_urls() {
-        assert!(server_url_ok("https://account.rift.example"));
+        assert!(server_url_ok("https://account.rayelinux.com"));
         assert!(server_url_ok("http://127.0.0.1:8787"));
         assert!(!server_url_ok("http://192.168.50.213:8787"));
         assert!(!server_url_ok("ftp://x"));

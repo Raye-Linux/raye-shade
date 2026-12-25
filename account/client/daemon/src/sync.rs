@@ -276,7 +276,7 @@ mod tests {
 
     #[test]
     fn local_change_is_pushed_and_not_overwritten_by_pull() {
-        let kde = fake(Some("123,60,255"));
+        let kde = fake(Some("107,107,107"));
         let local = Local { config: kde.dir.clone(), system_config: vec![], data_dirs: vec![], exec: &kde };
         let mut state = State::default();
         state.keys.insert("appearance.accentColor".into(), Synced { rev: 3, hash: hash(Some(&json!("#ff0000"))) });
@@ -367,8 +367,8 @@ mod tests {
         let local = Local { config: kde.dir.clone(), system_config: vec![], data_dirs: vec![], exec: &kde };
         let mut state = State::default();
         let keys: Vec<String> = changes_to_push(&state, &local, &|_| "t".into()).into_iter().map(|c| c.key).collect();
-        assert!(keys.contains(&"cfg:riftshellrc:Taskbar:Alignment".to_owned()), "{keys:?}");
-        assert!(keys.contains(&"cfg:riftshellrc:Sound:VolumeChime".to_owned()), "{keys:?}");
+        assert!(keys.contains(&"cfg:rayeshellrc:Taskbar:Alignment".to_owned()), "{keys:?}");
+        assert!(keys.contains(&"cfg:rayeshellrc:Sound:VolumeChime".to_owned()), "{keys:?}");
         state.set_category("system", false);
         let keys: Vec<String> = changes_to_push(&state, &local, &|_| "t".into()).into_iter().map(|c| c.key).collect();
         assert!(!keys.iter().any(|k| k.contains("VolumeChime")), "system is off");
@@ -435,7 +435,7 @@ mod tests {
             rev: 7,
             items: vec![
                 item("appearance.accentColor", json!("#6b6b6b"), 5),
-                item("cfg:riftshellrc:Taskbar:Alignment", json!("left"), 7),
+                item("cfg:rayeshellrc:Taskbar:Alignment", json!("left"), 7),
             ],
         };
         adopt_account_revs(&mut state, &page);

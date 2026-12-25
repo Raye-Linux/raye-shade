@@ -149,7 +149,7 @@ impl Pending {
                 ("code_verifier", &self.verifier),
                 ("device_name", &device.name),
                 ("device_model", &device.model),
-                ("rift_version", &device.rift_version),
+                ("raye_version", &device.rift_version),
                 ("device_key", &URL_SAFE_NO_PAD.encode(key.verifying_key().to_bytes())),
             ])
             .map_err(|e| SignInError::Api(ApiError::Offline(e.to_string())))?

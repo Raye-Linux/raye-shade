@@ -17,8 +17,8 @@ ApplicationWindow {
     title: "Raye Shade Community"
     color: "#111111"
 
-    readonly property string home: Nav.setting(Qt.application.arguments, "url", "https://community.rift.example")
-    readonly property string account: Nav.setting(Qt.application.arguments, "account", "https://account.rift.example")
+    readonly property string home: Nav.setting(Qt.application.arguments, "url", "https://community.rayelinux.com")
+    readonly property string account: Nav.setting(Qt.application.arguments, "account", "https://account.rayelinux.com")
     readonly property var allowed: [home, account]
     property bool failed: false
     property var notifications: ({})

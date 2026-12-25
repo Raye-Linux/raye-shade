@@ -56,7 +56,7 @@ async fn authorize_refuses_foreign_redirects_and_forged_forms() {
     let Some(app) = app().await else { return };
     for redirect in ["https://evil.example/callback", "http://localhost:5000/callback", "http://127.0.0.1:5000/other"] {
         let uri = format!(
-            "/oauth/authorize?response_type=code&client_id=rift-desktop&redirect_uri={}&state=state-0123456789abcdef&code_challenge={}&code_challenge_method=S256",
+            "/oauth/authorize?response_type=code&client_id=raye-desktop&redirect_uri={}&state=state-0123456789abcdef&code_challenge={}&code_challenge_method=S256",
             enc(redirect),
             pkce::challenge("x")
         );
@@ -143,12 +143,12 @@ async fn removing_a_device_signs_it_out_and_stays_in_the_account() {
     assert_eq!(refresh(&app, &b, &b.tokens.refresh_token, 0).await.0, StatusCode::BAD_REQUEST);
 
     let (s, _) = app
-        .json(Method::PATCH, "/v1/devices/current", &a.tokens.access_token, Some(json!({"name": "Salon", "rift_version": "0.2"})))
+        .json(Method::PATCH, "/v1/devices/current", &a.tokens.access_token, Some(json!({"name": "Salon", "raye_version": "0.2"})))
         .await;
     assert_eq!(s, StatusCode::NO_CONTENT);
     let (_, list) = app.json(Method::GET, "/v1/devices", &a.tokens.access_token, None).await;
     assert_eq!(list[0]["name"], "Salon");
-    assert_eq!(list[0]["rift_version"], "0.2");
+    assert_eq!(list[0]["raye_version"], "0.2");
 
     assert_eq!(app.json(Method::POST, "/v1/oauth/revoke", &a.tokens.access_token, None).await.0, StatusCode::NO_CONTENT);
     assert_eq!(app.json(Method::GET, "/v1/devices", &a.tokens.access_token, None).await.0, StatusCode::UNAUTHORIZED);
@@ -354,7 +354,7 @@ async fn export_then_delete_the_account() {
 async fn pages_carry_safe_headers_and_speak_french() {
     let Some(app) = app().await else { return };
     let uri = format!(
-        "/oauth/authorize?response_type=code&client_id=rift-desktop&redirect_uri={}&state=state-0123456789abcdef&code_challenge={}&code_challenge_method=S256&screen=signup",
+        "/oauth/authorize?response_type=code&client_id=raye-desktop&redirect_uri={}&state=state-0123456789abcdef&code_challenge={}&code_challenge_method=S256&screen=signup",
         enc(REDIRECT),
         pkce::challenge(&pkce::new_verifier())
     );

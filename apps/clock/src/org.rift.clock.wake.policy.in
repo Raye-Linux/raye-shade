@@ -3,7 +3,7 @@
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <policyconfig>
   <vendor>Raye Shade</vendor>
-  <vendor_url>https://rift.example</vendor_url>
+  <vendor_url>https://rayelinux.com</vendor_url>
   <!-- no password: setting when the PC wakes for an alarm is harmless, the
        helper only takes a time, and it is asked from the clock's own
        timer, outside any open session -->

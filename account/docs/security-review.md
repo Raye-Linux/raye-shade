@@ -136,7 +136,7 @@ account gets 404 on someone else's device). **No finding.**
 ## API3 Broken object property level authorization
 
 Request bodies are fixed structs (`PatchMe { display_name }`,
-`PatchDevice { name, rift_version }`); there is no field to set
+`PatchDevice { name, raye_version }`); there is no field to set
 `email_verified`, `settings_rev` or anything else. Responses are built
 field by field; the export has no password hash (asserted in
 `export_then_delete_the_account`). **No finding.**

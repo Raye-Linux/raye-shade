@@ -76,14 +76,16 @@ class Session(unittest.TestCase):
         return self.log.read_text() if self.log.exists() else ""
 
     def test_a_2_gb_pc_gets_light_mode_once(self):
-        self.assertEqual(lm.session(self.env, int(1.9 * GIB_KIB)), "light effects indexing")
+        self.assertEqual(lm.session(self.env, int(1.9 * GIB_KIB)), "light effects addons indexing")
         k = self.keys()
         self.assertEqual(k["kdeglobals|KDE|AnimationDurationFactor"], "0")
         self.assertEqual(k["kwinrc|Plugins|blurEnabled"], "false")
-        self.assertEqual(k["kdeglobals|Rift|TransparencyEffects"], "false")
+        self.assertEqual(k["kdeglobals|Raye Shade|TransparencyEffects"], "false")
         self.assertEqual(k["riftrc|Common|ShadowSize"], "ShadowNone")
+        for key in lm.ADDONS_OFF:
+            self.assertEqual(k["riftshellrc|Addons|" + key], "false")
         # Settings then reads "Let Rift choose", the choice of a slow PC
-        self.assertEqual(k["kdeglobals|Rift|VisualEffectsMode"], "auto")
+        self.assertEqual(k["kdeglobals|Raye Shade|VisualEffectsMode"], "auto")
         self.assertEqual(k["baloofilerc|Basic Settings|Indexing-Enabled"], "false")
         self.assertIn("balooctl6 disable", self.calls())
         self.assertIn("notify-send", self.calls())
@@ -110,13 +112,31 @@ class Session(unittest.TestCase):
         self.assertEqual(self.calls(), "")
 
     def test_a_choice_the_person_made_stays(self):
-        self.store.write_text("kdeglobals|Rift|VisualEffectsMode=appearance\n"
-                              "baloofilerc|Basic Settings|Indexing-Enabled=true\n")
-        self.assertEqual(lm.session(self.env, 2 * GIB_KIB), "light none")
-        self.assertEqual(self.keys()["kdeglobals|Rift|VisualEffectsMode"], "appearance")
+        self.store.write_text("kdeglobals|Raye Shade|VisualEffectsMode=appearance\n"
+                              "baloofilerc|Basic Settings|Indexing-Enabled=true\n"
+                              "riftshellrc|Addons|Glassy=true\n")
+        self.assertEqual(lm.session(self.env, 2 * GIB_KIB), "light addons")
+        self.assertEqual(self.keys()["kdeglobals|Raye Shade|VisualEffectsMode"], "appearance")
         self.assertNotIn("kwinrc|Plugins|blurEnabled", self.keys())
-        # nothing changed: nothing to say
+        # the add-on turned on stays on, the others go off
+        self.assertEqual(self.keys()["riftshellrc|Addons|Glassy"], "true")
+        self.assertEqual(self.keys()["riftshellrc|Addons|SystemMonitor"], "false")
+
+    def test_a_person_who_chose_everything_hears_nothing(self):
+        self.store.write_text("kdeglobals|Raye Shade|VisualEffectsMode=custom\n"
+                              "baloofilerc|Basic Settings|Indexing-Enabled=true\n"
+                              + "".join("riftshellrc|Addons|%s=true\n" % k for k in lm.ADDONS_OFF))
+        self.assertEqual(lm.session(self.env, 2 * GIB_KIB), "light none")
         self.assertNotIn("notify-send", self.calls())
+
+    def test_the_names_are_the_ones_settings_reads(self):
+        backends = HERE.parents[5] / "settings/src/backends"
+        if not backends.is_dir():
+            self.skipTest("only this package is here")
+        addons = (backends / "addons.cpp").read_text()
+        for key in lm.ADDONS_OFF:
+            self.assertIn('"%s"' % key, addons)
+        self.assertIn('"Raye Shade"', (backends / "performance.cpp").read_text())
 
     def test_unreadable_memory_decides_nothing(self):
         self.assertEqual(lm.session(self.env, 0), "unknown")

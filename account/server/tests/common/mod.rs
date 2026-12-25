@@ -165,7 +165,7 @@ pub async fn password_step(
 ) -> (StatusCode, HeaderMap, String) {
     let state = "state-0123456789abcdef";
     let uri = format!(
-        "/oauth/authorize?response_type=code&client_id=rift-desktop&redirect_uri={}&state={state}&code_challenge={challenge}&code_challenge_method=S256",
+        "/oauth/authorize?response_type=code&client_id=raye-desktop&redirect_uri={}&state={state}&code_challenge={challenge}&code_challenge_method=S256",
         enc(REDIRECT)
     );
     let (s, page) = app.page(&uri).await;
@@ -261,13 +261,13 @@ pub async fn exchange(app: &App, code: &str, verifier: &str, name: &str) -> (Sta
             "/v1/oauth/token",
             &[
                 ("grant_type", "authorization_code"),
-                ("client_id", "rift-desktop"),
+                ("client_id", "raye-desktop"),
                 ("code", code),
                 ("redirect_uri", REDIRECT),
                 ("code_verifier", verifier),
                 ("device_name", name),
                 ("device_model", "Dell Latitude 5420"),
-                ("rift_version", "0.1"),
+                ("raye_version", "0.1"),
                 ("device_key", &pk),
             ],
         )
@@ -339,7 +339,7 @@ pub async fn refresh(app: &App, d: &Device, token: &str, ts_offset: i64) -> (Sta
             "/v1/oauth/token",
             &[
                 ("grant_type", "refresh_token"),
-                ("client_id", "rift-desktop"),
+                ("client_id", "raye-desktop"),
                 ("refresh_token", token),
                 ("device_id", &id.to_string()),
                 ("proof_ts", &ts.to_string()),

@@ -51,7 +51,7 @@ private Q_SLOTS:
               "Suites: resolute-security\n"
               "Components: main restricted universe multiverse\n");
         write(root.filePath(QStringLiteral("etc/apt/sources.list.d/rift.sources")),
-              "Types: deb\nURIs: https://dl.rift.example/apt/\nSuites: brocken\nComponents: main\n");
+              "Types: deb\nURIs: https://dl.rayelinux.com/apt/\nSuites: brocken\nComponents: main\n");
         write(root.filePath(QStringLiteral("etc/apt/sources.list.d/mozilla.list")),
               "# Firefox\ndeb [signed-by=/etc/apt/keyrings/mozilla.asc] https://packages.mozilla.org/apt mozilla main\n");
         write(root.filePath(QStringLiteral("etc/apt/sources.list.d/old.sources")),

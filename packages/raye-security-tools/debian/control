@@ -25,6 +25,6 @@ Description: inventory, repair and optional install for Raye Shade security tool
  official Kali image, never on the system itself.
  .
  It bundles no third-party software, offers no install for tools without
- an Ubuntu or Kali package, runs no scan, starts no service, writes no system
- setting on its own and never contacts a target. Package work is delegated
+ an Ubuntu or Kali package, runs no scan, starts no service (it keeps OpenVAS off until
+ it is opened), writes no other system setting on its own and never contacts a target. Package work is delegated
  to apt-get and needs administrator privileges.

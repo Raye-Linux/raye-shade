@@ -14,7 +14,7 @@ const CHALLENGE: &str = "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM";
 
 fn authorize_uri() -> String {
     format!(
-        "/oauth/authorize?response_type=code&client_id=rift-desktop&redirect_uri={}&state={STATE}&code_challenge={CHALLENGE}&code_challenge_method=S256",
+        "/oauth/authorize?response_type=code&client_id=raye-desktop&redirect_uri={}&state={STATE}&code_challenge={CHALLENGE}&code_challenge_method=S256",
         enc(REDIRECT)
     )
 }

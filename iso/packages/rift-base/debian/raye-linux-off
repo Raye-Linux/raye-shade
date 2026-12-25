@@ -1,0 +1,34 @@
+# Parts of raye-system that rift-system does too, under its own name. Raye
+# Shade's own wins; both at once made two restore points a day, unlocked the
+# TPM key slot twice and listed every other system twice in the boot menu.
+#   mask  FILE   a system unit: /etc/systemd/system/FILE -> /dev/null
+#   quiet FILE   a script that is only run when executable: mode 0644
+# raye-kernel-finish.service stays on: it does nothing until a Raye Linux
+# kernel is installed, and then nobody else finishes that step.
+mask  raye-bbr3.service
+mask  raye-boot-ok.service
+mask  raye-chromebook-keys.service
+mask  raye-cleanup.timer
+mask  raye-drivers.service
+mask  raye-dualboot.service
+mask  raye-encryption.service
+mask  raye-flatpak-gl.service
+mask  raye-go-back-at-boot.service
+mask  raye-graphics-ok.service
+mask  raye-graphics-trial.service
+mask  raye-hw-drivers.service
+mask  raye-power-tune.service
+mask  raye-sleep-guard.service
+mask  raye-snapshots-daily.timer
+mask  raye-snapshots.service
+mask  raye-tpm-check.service
+mask  raye-tpm-status.service
+mask  raye-tpm-watch.path
+quiet /etc/grub.d/05_raye_boot_picture
+quiet /etc/grub.d/06_raye_fonts
+quiet /etc/grub.d/09_raye_graphics
+quiet /etc/grub.d/11_raye_safe_graphics
+quiet /etc/grub.d/31_raye_menu_wait
+quiet /etc/grub.d/32_raye_other_systems
+quiet /etc/grub.d/42_raye_earlier_states
+quiet /usr/lib/systemd/system-sleep/raye-sleep-guard

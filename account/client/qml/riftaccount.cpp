@@ -111,7 +111,7 @@ void RiftAccount::refreshBadges()
 QUrl RiftAccount::manageUrl() const
 {
     const QString server = m_state.value(QStringLiteral("server")).toString();
-    return QUrl(server.startsWith(QLatin1String("https://")) ? server : QStringLiteral("https://account.rift.example"));
+    return QUrl(server.startsWith(QLatin1String("https://")) ? server : QStringLiteral("https://account.rayelinux.com"));
 }
 
 void RiftAccount::keepSettings(const QString &from)

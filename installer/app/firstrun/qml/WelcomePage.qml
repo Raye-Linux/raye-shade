@@ -58,9 +58,9 @@ SetupFrame {
 
         Repeater {
             model: page.last ? [
-                { label: "helpDiscord", url: "https://discord.gg/rift" },
-                { label: "helpWebsite", url: "https://rift.example" },
-                { label: "helpHandbook", url: "https://github.com/RiftOs-linux/rift-os/tree/main/handbook" }
+                { label: "helpDiscord", url: "https://discord.gg/rayelinux" },
+                { label: "helpWebsite", url: "https://rayelinux.com" },
+                { label: "helpHandbook", url: "https://github.com/Raye-Linux/handbook" }
             ] : []
 
             LinkButton {

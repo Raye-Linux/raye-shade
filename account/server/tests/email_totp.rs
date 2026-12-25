@@ -319,7 +319,7 @@ async fn password_stage(app: &App, email: &str) -> (String, String) {
     let challenge = pkce::challenge(&v);
     let state = "state-0123456789abcdef";
     let uri = format!(
-        "/oauth/authorize?response_type=code&client_id=rift-desktop&redirect_uri={}&state={state}&code_challenge={challenge}&code_challenge_method=S256",
+        "/oauth/authorize?response_type=code&client_id=raye-desktop&redirect_uri={}&state={state}&code_challenge={challenge}&code_challenge_method=S256",
         enc(REDIRECT)
     );
     let (_, page) = app.page(&uri).await;

@@ -10,6 +10,9 @@ export PYTHONDONTWRITEBYTECODE = 1
 
 RELEASE = python3 debian/rift_release.py
 
+# what raye-system does twice with us (debian/raye-linux-off)
+raye_off = $(shell sed -n 's/^$(1)  *//p' debian/raye-linux-off)
+
 %:
 	dh $@
 
@@ -55,6 +58,16 @@ endif
 override_dh_install:
 	dh_install
 	$(RELEASE) install
+	# systemd starts every file of xdg/autostart, whatever its ending: the
+	# diverted .desktop.ubuntu ran the phone and alarm services regardless
+	mkdir -p debian/rift-desktop/etc/systemd/user
+	for f in $$(sed -n 's|.* etc/xdg/autostart/\([^ ]*\)\.desktop  *divert$$|\1|p' debian/rift-release-paths); do \
+		ln -s /dev/null "debian/rift-desktop/etc/systemd/user/app-$$(echo "$$f" | sed 's/-/\\x2d/g').desktop.ubuntu@autostart.service" || exit 1; \
+	done
+	mkdir -p debian/rift-system/etc/systemd/system
+	for u in $(call raye_off,mask); do \
+		ln -s /dev/null debian/rift-system/etc/systemd/system/$$u || exit 1; \
+	done
 
 # A CUPS backend that writes into homes runs as root only when no one else
 # may run it.
@@ -85,7 +98,8 @@ override_dh_installdeb:
 			windows=yes; \
 		fi; \
 		dh_installdeb -p$$p -DRIFT_DIVERT="$$($(RELEASE) divert $$p)" \
-			-DRIFT_WINDOWS_ENTRY="$$windows"; \
+			-DRIFT_WINDOWS_ENTRY="$$windows" \
+			-DRIFT_RAYE_QUIET="$(call raye_off,quiet)"; \
 	done
 	dh_installdeb -Nrift-release -Nrift-system -Nrift-desktop
 	# a placeholder left in a script would run as a path

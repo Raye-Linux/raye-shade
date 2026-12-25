@@ -7,6 +7,9 @@ DIVERT="#RIFT_DIVERT#"
 WINDOWS_ENTRY="#RIFT_WINDOWS_ENTRY#"
 
 OS_PROBER=/etc/grub.d/30_os-prober
+# scripts of raye-system that ours replace (debian/raye-linux-off)
+RAYE_QUIET="#RIFT_RAYE_QUIET#"
+RAYE_QUIET_DONE=/var/lib/rift-system/raye-quiet
 # set when this package is the one that turned os-prober's entry off
 OS_PROBER_OFF=/var/lib/rift-system/os-prober-off
 # set once Ubuntu's upgrade guard was made to start with each upgrade run
@@ -38,6 +41,17 @@ if [ "$1" = configure ]; then
             *" $file "*) continue ;;
         esac
         dpkg-divert --package rift-system --remove --rename --divert "$to" "$file"
+    done
+
+    # Raye Linux's copies of our boot menu and sleep scripts: only run when
+    # executable, and a statoverride survives updates of raye-system.
+    for f in $RAYE_QUIET; do
+        dpkg-statoverride --list "$f" >/dev/null 2>&1 && continue
+        update=
+        [ ! -e "$DPKG_ROOT$f" ] || update=--update
+        dpkg-statoverride $update --add root root 0644 "$f"
+        mkdir -p "$DPKG_ROOT${RAYE_QUIET_DONE%/*}"
+        echo "$f" >> "$DPKG_ROOT$RAYE_QUIET_DONE"
     done
 
     # The Rift entry finds Windows itself and names it plainly; the stock

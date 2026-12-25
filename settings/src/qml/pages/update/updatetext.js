@@ -90,8 +90,8 @@ function waitingCount(u) {
 // Rift's own archive, however apt reaches it: the words for a repository
 // belong to the reader, the file only names its address.
 function isRiftSource(uri) {
-    return /\/mirrors\/rift\.list$/.test(uri)
-        || /^[a-z+]+:\/\/([^\/]*\.)?(rift\.example|rift-os\.github\.io)(\/|$)/.test(uri)
+    return /\/mirrors\/(rift|raye)\.list$/.test(uri)
+        || /^[a-z+]+:\/\/([^\/]*\.)?(rayelinux\.com|raye-linux\.github\.io)(\/|$)/.test(uri)
 }
 
 // What to add next to the status when a place updates come from could not
