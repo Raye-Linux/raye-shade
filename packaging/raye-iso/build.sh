@@ -396,7 +396,7 @@ configure_apt() {
         rm -f "$saved_mozilla"
     fi
     install -m644 "$here/config/ubuntu.sources" "$root/etc/apt/sources.list.d/ubuntu.sources"
-    # Mullvad VPN and its updates come from Mullvad's own signed archive
+    # Mullvad VPN's updates come from Mullvad's own signed archive
     install -D -m644 "$here/config/mullvad-keyring.asc" "$root/usr/share/keyrings/mullvad-keyring.asc"
     install -m644 "$here/config/mullvad.sources" "$root/etc/apt/sources.list.d/mullvad.sources"
     install -D -m644 "$here/config/mullvad.pref" "$root/etc/apt/preferences.d/mullvad.pref"
@@ -652,6 +652,10 @@ install_system() {
     fi
     in_root apt-get install -y -q "${pkgs[@]}"
     in_root apt-get -y -q full-upgrade
+    # Mullvad VPN, put in by the Store itself: the app its page offers
+    in_root /usr/libexec/rift-store-extra install mullvad-vpn
+    install -D -m644 "$here/config/mullvad-live.conf" \
+        "$root/usr/lib/systemd/system/mullvad-daemon.service.d/raye-live.conf"
     # Build workspace hook: reinstall packages whose contents were rebuilt at
     # the same version (apt would otherwise keep the older installed copy).
     if [ -n "${REINSTALL_PKGS:-}" ]; then
@@ -810,6 +814,10 @@ check_image() {
             [ -L "$root/usr/local/bin/$cmd" ] || { echo "!! impacket command /usr/local/bin/$cmd is missing"; bad=1; }
         done
     fi
+
+    for p in etc/apparmor.d/mullvad usr/lib/systemd/system/mullvad-daemon.service.d/raye-live.conf; do
+        [ -f "$root/$p" ] || { echo "!! $p is missing: Mullvad VPN would not open"; bad=1; }
+    done
 
     # a French session: a package left out fails nothing, the words stay English
     bash "$here/tests/test_french_session.sh" --root "$root" || bad=1
