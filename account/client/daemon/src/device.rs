@@ -23,7 +23,7 @@ fn installed_version(status: &str) -> Option<&str> {
     let (mut package, mut installed, mut version) = ("", false, None);
     for line in status.lines().chain(std::iter::once("")) {
         if line.trim().is_empty() {
-            if package == "rift-release" && installed && version.is_some() {
+            if package == "raye-release" && installed && version.is_some() {
                 return version;
             }
             (package, installed, version) = ("", false, None);
@@ -112,11 +112,11 @@ mod tests {
         fs::write(&release, "VERSION_ID=\"1.0\"\n").unwrap();
         assert_eq!(version(), "1.0");
         let other = "Package: other\nStatus: install ok installed\nVersion: 2.0\n\n";
-        fs::write(&status, format!("{other}Package: rift-release\nStatus: deinstall ok config-files\nVersion: 1.0.9")).unwrap();
+        fs::write(&status, format!("{other}Package: raye-release\nStatus: deinstall ok config-files\nVersion: 1.0.9")).unwrap();
         assert_eq!(version(), "1.0");
-        fs::write(&status, format!("{other}Package: rift-release\nStatus: hold ok installed\nVersion: 1.0.10")).unwrap();
+        fs::write(&status, format!("{other}Package: raye-release\nStatus: hold ok installed\nVersion: 1.0.10")).unwrap();
         assert_eq!(version(), "1.0.10");
-        fs::write(&status, format!("Package: rift-release\nStatus: install ok installed\nVersion: {}", "1".repeat(40))).unwrap();
+        fs::write(&status, format!("Package: raye-release\nStatus: install ok installed\nVersion: {}", "1".repeat(40))).unwrap();
         assert_eq!(version(), "1".repeat(32));
         fs::remove_dir_all(dir).unwrap();
     }

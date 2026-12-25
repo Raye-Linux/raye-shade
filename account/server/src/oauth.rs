@@ -554,6 +554,7 @@ pub struct TokenForm {
     code_verifier: Option<String>,
     device_name: Option<String>,
     device_model: Option<String>,
+    #[serde(rename = "raye_version")]
     rift_version: Option<String>,
     device_key: Option<String>,
     // refresh_token
@@ -601,7 +602,7 @@ async fn redeem_code(app: &Shared, f: TokenForm) -> Result<Response> {
     let redirect_uri = f.redirect_uri.ok_or(Error::BadRequest("redirect_uri missing"))?;
     let name = short_text(f.device_name.as_deref(), 64).ok_or(Error::BadRequest("device_name"))?;
     let model = short_text(f.device_model.as_deref(), 96).unwrap_or_else(|| "PC".into());
-    let version = short_text(f.rift_version.as_deref(), 32).ok_or(Error::BadRequest("rift_version"))?;
+    let version = short_text(f.rift_version.as_deref(), 32).ok_or(Error::BadRequest("raye_version"))?;
     let key = f
         .device_key
         .as_deref()

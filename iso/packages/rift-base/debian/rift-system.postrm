@@ -5,6 +5,7 @@ set -e
 
 OS_PROBER=/etc/grub.d/30_os-prober
 OS_PROBER_OFF=/var/lib/rift-system/os-prober-off
+RAYE_QUIET_DONE=/var/lib/rift-system/raye-quiet
 GUARD_ON_DEMAND=/var/lib/rift-system/upgrade-guard-on-demand
 
 #DEBHELPER#
@@ -16,6 +17,14 @@ case "$1" in
             [ "$kind" = diversion ] && [ "$owner" = rift-system ] || continue
             dpkg-divert --package rift-system --remove --rename --divert "$to" "$file"
         done
+        # Raye Linux's own scripts run again
+        if [ -e "$DPKG_ROOT$RAYE_QUIET_DONE" ]; then
+            while read -r f; do
+                dpkg-statoverride --remove "$f" >/dev/null 2>&1 || true
+                [ ! -e "$DPKG_ROOT$f" ] || chmod 755 "$DPKG_ROOT$f"
+            done < "$DPKG_ROOT$RAYE_QUIET_DONE"
+            rm -f "$DPKG_ROOT$RAYE_QUIET_DONE"
+        fi
         # the drop-ins that started the upgrade guard go with this package
         if [ -e "$DPKG_ROOT$GUARD_ON_DEMAND" ]; then
             if command -v deb-systemd-helper >/dev/null 2>&1; then

@@ -41,6 +41,7 @@ pub async fn list(State(app): State<Shared>, auth: AuthDevice) -> Result<Json<Ve
 #[derive(Deserialize)]
 pub struct PatchDevice {
     name: Option<String>,
+    #[serde(rename = "raye_version")]
     rift_version: Option<String>,
 }
 

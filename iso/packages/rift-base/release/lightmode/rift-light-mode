@@ -11,8 +11,9 @@ Below 4000 MiB of memory (a "4 GB" PC reports a little less than 4 GiB,
 the same line Settings > Performance options draws):
 
   - at the first sign-in of an account, once: the visual effects go off
-    the way "Let Rift choose" turns them off on a slow PC, and the file
-    index stops, unless the person already chose for either. A notice says
+    the way "Let Raye Shade choose" turns them off on a slow PC, and so do
+    every add-on (Settings > Add-ons) and the file index, except where the
+    person already chose. A notice says
     so and opens Performance options. Nothing is changed again later, so
     what the person turns back on stays on.
   - at every start: the Store's catalog refresh and app updates, and the
@@ -55,49 +56,54 @@ EFFECTS_OFF = (
     ("kwinrc", "Plugins", "rift_popupsEnabled", "false"),
     ("kwinrc", "Plugins", "slidingpopupsEnabled", "false"),
     ("kwinrc", "Plugins", "slideEnabled", "false"),
-    ("kdeglobals", "Rift", "TransparencyEffects", "false"),
+    ("kdeglobals", "Raye Shade", "TransparencyEffects", "false"),
     ("kwinrc", "Plugins", "blurEnabled", "false"),
     ("kwinrc", "Plugins", "contrastEnabled", "false"),
     ("riftrc", "Common", "ShadowSize", "ShadowNone"),
-    ("kdeglobals", "Rift", "VisualEffectsMode", "auto"),
+    ("kdeglobals", "Raye Shade", "VisualEffectsMode", "auto"),
 )
+
+# the extras of Settings > Add-ons (settings src/backends/addons.cpp), each a
+# picture, an animation or a poll the taskbar and the desktop keep in memory
+ADDONS_OFF = ("AnimatedWallpaper", "DesktopEntryAnimations", "DesktopIconOutline", "FloatingTaskbar",
+              "FrutigerAero", "Glassy", "SystemMonitor")
 
 WORDS = {
     "en": {
         "title": "Light mode is on",
-        "body": "This PC has {gb} GB of memory, so Rift turned off visual effects and file "
-                "indexing to keep it fast. You can turn them back on in Performance options.",
+        "body": "This PC has {gb} GB of memory, so Raye Shade turned off visual effects, add-ons "
+                "and file indexing to keep it fast. You can turn them back on in Settings.",
         "open": "Performance options",
     },
     "fr": {
         "title": "Mode léger activé",
-        "body": "Ce PC a {gb} Go de mémoire : Rift a coupé les effets visuels et l'indexation "
-                "des fichiers pour qu'il reste rapide. Vous pouvez les rétablir dans Options de "
-                "performances.",
+        "body": "Ce PC a {gb} Go de mémoire : Raye Shade a coupé les effets visuels, les add-ons et "
+                "l'indexation des fichiers pour qu'il reste rapide. Vous pouvez les rétablir dans "
+                "Paramètres.",
         "open": "Options de performances",
     },
     "es": {
         "title": "El modo ligero está activado",
-        "body": "Este PC tiene {gb} GB de memoria, así que Rift desactivó los efectos visuales y la "
-                "indexación de archivos para que siga rápido. Puedes volver a activarlos en Opciones de rendimiento.",
+        "body": "Este PC tiene {gb} GB de memoria, así que Raye Shade desactivó los efectos visuales, "
+                "los complementos y la indexación de archivos para que siga rápido. Puedes volver a activarlos en Configuración.",
         "open": "Opciones de rendimiento",
     },
     "de": {
         "title": "Der Sparmodus ist aktiviert",
-        "body": "Dieser PC hat {gb} GB Arbeitsspeicher, daher hat Rift die visuellen Effekte und die "
-                "Dateiindizierung deaktiviert, damit er schnell bleibt. Sie können sie unter Leistungsoptionen wieder aktivieren.",
+        "body": "Dieser PC hat {gb} GB Arbeitsspeicher, daher hat Raye Shade die visuellen Effekte, die "
+                "Add-ons und die Dateiindizierung deaktiviert, damit er schnell bleibt. Sie können sie in den Einstellungen wieder aktivieren.",
         "open": "Leistungsoptionen",
     },
     "pt": {
         "title": "O modo leve está ativado",
-        "body": "Este PC tem {gb} GB de memória, então o Rift desativou os efeitos visuais e a "
-                "indexação de arquivos para mantê-lo rápido. Você pode reativá-los em Opções de desempenho.",
+        "body": "Este PC tem {gb} GB de memória, então o Raye Shade desativou os efeitos visuais, os "
+                "complementos e a indexação de arquivos para mantê-lo rápido. Você pode reativá-los em Configurações.",
         "open": "Opções de desempenho",
     },
     "it": {
         "title": "La modalità leggera è attiva",
-        "body": "Questo PC ha {gb} GB di memoria, quindi Rift ha disattivato gli effetti visivi e "
-                "l'indicizzazione dei file per mantenerlo veloce. Puoi riattivarli in Opzioni prestazioni.",
+        "body": "Questo PC ha {gb} GB di memoria, quindi Raye Shade ha disattivato gli effetti visivi, "
+                "i componenti aggiuntivi e l'indicizzazione dei file per mantenerlo veloce. Puoi riattivarli in Impostazioni.",
         "open": "Opzioni prestazioni",
     },
 }
@@ -179,7 +185,7 @@ def quiet(cmd):
 def effects_off():
     """True when the effects were turned off here, False when the person
     had already chosen (Settings keeps the choice in VisualEffectsMode)."""
-    if read_key("kdeglobals", "Rift", "VisualEffectsMode"):
+    if read_key("kdeglobals", "Raye Shade", "VisualEffectsMode"):
         return False
     delete_key("kwinrc", "Plugins", "wobblywindowsEnabled")
     for file, group, key, value in EFFECTS_OFF:
@@ -188,6 +194,14 @@ def effects_off():
     quiet(["dbus-send", "--session", "--type=signal", "/KWin", "org.kde.KWin.reloadConfig"])
     quiet(["dbus-send", "--session", "--print-reply", "--dest=org.kde.KWin", "/KWin", "org.kde.KWin.reconfigure"])
     return True
+
+
+def addons_off():
+    """True when an add-on was turned off here; one the person set stays."""
+    keys = [k for k in ADDONS_OFF if not read_key("riftshellrc", "Addons", k)]
+    for key in keys:
+        write_key("riftshellrc", "Addons", key, "false")
+    return bool(keys)
 
 
 def indexing_off():
@@ -204,7 +218,7 @@ def indexing_off():
 def notify(env, kib):
     words = WORDS[language(env)]
     body = words["body"].format(gb=gigabytes(kib))
-    ask = ["notify-send", "--app-name=Rift", "--icon=preferences-desktop-effects", "--urgency=normal",
+    ask = ["notify-send", "--app-name=Raye Shade", "--icon=preferences-desktop-effects", "--urgency=normal",
            "--action=open=" + words["open"], "--wait", words["title"], body]
     script = ('[ "$(%s)" = open ] && exec rift-settings --page system/performance'
               % " ".join("'%s'" % a.replace("'", "'\\''") for a in ask))
@@ -227,7 +241,8 @@ def session(env, kib):
     if not is_low(kib):
         marker.write_text("normal %d\n" % (kib // 1024), encoding="ascii")
         return "normal"
-    changed = [name for name, ok in (("effects", effects_off()), ("indexing", indexing_off())) if ok]
+    changed = [name for name, ok in (("effects", effects_off()), ("addons", addons_off()),
+                                ("indexing", indexing_off())) if ok]
     marker.write_text("light %d %s\n" % (kib // 1024, " ".join(changed) or "none"), encoding="ascii")
     if changed:
         notify(env, kib)

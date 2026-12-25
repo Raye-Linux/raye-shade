@@ -208,18 +208,18 @@ private Q_SLOTS:
         const QString rift = QStringLiteral("{phase: 'idle', checkedEverything: false, brokenSources: [{uri: '%1', problem: 'missing'}]}");
         QTest::newRow("all read") << QStringLiteral("{phase: 'idle', checkedEverything: true, brokenSources: []}") << QString();
         QTest::newRow("old file") << QStringLiteral("{phase: 'idle'}") << QString();
-        QTest::newRow("Rift mirror list") << rift.arg(QStringLiteral("mirror+file:/etc/apt/mirrors/rift.list")) << QStringLiteral("rift");
-        QTest::newRow("Rift host") << rift.arg(QStringLiteral("https://dl.rift.example/apt/")) << QStringLiteral("rift");
-        QTest::newRow("Rift second host") << rift.arg(QStringLiteral("https://riftos-linux.github.io/packages/")) << QStringLiteral("rift");
+        QTest::newRow("Rift mirror list") << rift.arg(QStringLiteral("mirror+file:/etc/apt/mirrors/raye.list")) << QStringLiteral("rift");
+        QTest::newRow("Rift host") << rift.arg(QStringLiteral("https://dl.rayelinux.com/apt/")) << QStringLiteral("rift");
+        QTest::newRow("Rift second host") << rift.arg(QStringLiteral("https://raye-linux.github.io/packages/")) << QStringLiteral("rift");
         QTest::newRow("another source") << QStringLiteral("{phase: 'idle', checkedEverything: false, brokenSources: [{uri: 'https://example.org/x', problem: 'offline'}]}") << QStringLiteral("offline");
         QTest::newRow("a name that only looks like Rift") << QStringLiteral("{phase: 'idle', checkedEverything: false, brokenSources: [{uri: 'https://riftpics.example/x', problem: 'invalid'}]}") << QStringLiteral("invalid");
         QTest::newRow("a word we do not know") << QStringLiteral("{phase: 'idle', checkedEverything: false, brokenSources: [{uri: 'https://example.org/x', problem: 'strange'}]}") << QStringLiteral("unknown");
         QTest::newRow("the flag alone") << QStringLiteral("{phase: 'idle', checkedEverything: false, brokenSources: []}") << QStringLiteral("unknown");
-        QTest::newRow("Rift second of two") << QStringLiteral("{phase: 'idle', brokenSources: [{uri: 'https://example.org/x', problem: 'offline'}, {uri: 'mirror+file:/etc/apt/mirrors/rift.list', problem: 'missing'}]}") << QStringLiteral("rift");
+        QTest::newRow("Rift second of two") << QStringLiteral("{phase: 'idle', brokenSources: [{uri: 'https://example.org/x', problem: 'offline'}, {uri: 'mirror+file:/etc/apt/mirrors/raye.list', problem: 'missing'}]}") << QStringLiteral("rift");
         // a check is running: what it found last time is about to be replaced
-        QTest::newRow("while checking") << QString(rift.arg(QStringLiteral("https://dl.rift.example/apt/"))).replace(QStringLiteral("'idle'"), QStringLiteral("'checking'")) << QString();
+        QTest::newRow("while checking") << QString(rift.arg(QStringLiteral("https://dl.rayelinux.com/apt/"))).replace(QStringLiteral("'idle'"), QStringLiteral("'checking'")) << QString();
         // the whole check failed: the error says it, in its own words
-        QTest::newRow("error") << QString(rift.arg(QStringLiteral("https://dl.rift.example/apt/"))).replace(QStringLiteral("'idle'"), QStringLiteral("'error'")) << QString();
+        QTest::newRow("error") << QString(rift.arg(QStringLiteral("https://dl.rayelinux.com/apt/"))).replace(QStringLiteral("'idle'"), QStringLiteral("'error'")) << QString();
     }
 
     void theSourceThatWasNotRead()

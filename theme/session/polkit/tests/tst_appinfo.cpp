@@ -155,9 +155,9 @@ private Q_SLOTS:
                                         << QStringList{"Ubuntu"} << ubuntu << "Rift OS";
         QTest::newRow("ubuntu mirror") << "coreutils" << QStringList{"http://ca.archive.ubuntu.com/ubuntu resolute"}
                                        << QStringList{"Ubuntu"} << ubuntu << "Rift OS";
-        QTest::newRow("rift archive") << "rift-store" << QStringList{"https://dl.rift.example/apt resolute"}
+        QTest::newRow("rift archive") << "rift-store" << QStringList{"https://dl.rayelinux.com/apt resolute"}
                                       << QStringList{"Rift"} << rift << "Rift OS";
-        QTest::newRow("rift second mirror") << "rift-store" << QStringList{"https://riftos-linux.github.io/packages resolute"}
+        QTest::newRow("rift second mirror") << "rift-store" << QStringList{"https://raye-linux.github.io/packages resolute"}
                                             << QStringList{""} << rift << "Rift OS";
         QTest::newRow("other archive") << "firefox" << QStringList{"https://packages.mozilla.org/apt mozilla"}
                                        << QStringList{"mozilla"} << "Mozilla <x@mozilla.com>" << "Mozilla";

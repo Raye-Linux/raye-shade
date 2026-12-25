@@ -419,8 +419,8 @@ QString publisherFor(const QString &package, const QStringList &sources, const Q
 
     static const QStringList ourHosts = {
         QStringLiteral("archive.ubuntu.com"), QStringLiteral("security.ubuntu.com"),
-        QStringLiteral("ports.ubuntu.com"),   QStringLiteral("dl.rift.example"),
-        QStringLiteral("riftos-linux.github.io"),
+        QStringLiteral("ports.ubuntu.com"),   QStringLiteral("dl.rayelinux.com"),
+        QStringLiteral("raye-linux.github.io"),
     };
     for (qsizetype i = 0; i < sources.size(); ++i) {
         const QString host = QUrl(sources.at(i).section(QLatin1Char(' '), 0, 0)).host();

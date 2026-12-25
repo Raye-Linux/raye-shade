@@ -12,7 +12,9 @@ use uuid::Uuid;
 
 /// The desktop app's OAuth client id. There is no client secret: a desktop
 /// app cannot keep one, PKCE and the loopback redirect do that job.
-pub const DESKTOP_CLIENT_ID: &str = "rift-desktop";
+/// Raye Shade signs in to the Raye Linux account server, so this id, the
+/// refresh message, the field names and the setting ids (table.rs) are its.
+pub const DESKTOP_CLIENT_ID: &str = "raye-desktop";
 
 /// How far a refresh proof's timestamp may drift from the server clock.
 pub const REFRESH_PROOF_SKEW_SECS: i64 = 300;
@@ -23,7 +25,7 @@ pub const REFRESH_PROOF_SKEW_SECS: i64 = 300;
 /// the key) cannot be used from somewhere else.
 pub fn refresh_proof_message(device_id: &Uuid, ts: i64, refresh_token: &str) -> Vec<u8> {
     format!(
-        "rift-account refresh v1\n{}\n{}\n{}",
+        "raye-account refresh v1\n{}\n{}\n{}",
         device_id,
         ts,
         hex(&Sha256::digest(refresh_token.as_bytes()))
@@ -60,7 +62,7 @@ mod tests {
         let msg = String::from_utf8(refresh_proof_message(&id, 1_700_000_000, "abc")).unwrap();
         assert_eq!(
             msg,
-            "rift-account refresh v1\n6f1c2c8e-1d1b-4c55-9a3e-2f6a1b0c9d10\n1700000000\n\
+            "raye-account refresh v1\n6f1c2c8e-1d1b-4c55-9a3e-2f6a1b0c9d10\n1700000000\n\
              ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
         );
     }

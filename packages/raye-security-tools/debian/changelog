@@ -2,6 +2,7 @@ raye-security-tools (1.1) resolute; urgency=medium
 
   * Add the Kali Linux tools to the catalog: from the Ubuntu archive when it
     has them, else from Kali's repository in one podman container.
+  * OpenVAS and its databases start when it is opened, not with the PC.
 
  -- Vivihi01 <285834645+Vivihi01@users.noreply.github.com>  Wed, 23 Dec 2026 22:30:00 +0000
 

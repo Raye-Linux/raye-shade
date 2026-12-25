@@ -165,9 +165,15 @@ impl Local<'_> {
         self.data_dirs.iter().map(|d| d.join(rel)).find(|p| p.exists())
     }
 
+    /// A value as the account keeps it: the colour scheme and the pins carry
+    /// Raye Linux's names there, as a Raye Linux PC on the same account reads them.
+    pub fn read(&self, key: &str) -> Option<Value> {
+        self.read_here(key).map(|v| renamed(key, v, "Rift", "Raye"))
+    }
+
     /// The local value, or None when the setting is at its default or this
     /// PC has no way to express it.
-    pub fn read(&self, key: &str) -> Option<Value> {
+    fn read_here(&self, key: &str) -> Option<Value> {
         if let Some(e) = table::entry(key) {
             return self.file(&e.file).get(&e.group, &e.key).and_then(|raw| e.from_config(raw));
         }
@@ -250,6 +256,8 @@ impl Local<'_> {
     }
 
     pub fn apply(&self, key: &str, value: Option<&Value>) -> Result<(), String> {
+        let value = value.map(|v| renamed(key, v.clone(), "Raye", "Rift"));
+        let value = value.as_ref();
         if let Some(e) = table::entry(key) {
             return self.apply_entry(e, value);
         }
@@ -336,6 +344,21 @@ fn rgb_of(hex: &str) -> String {
         .join(",")
 }
 
+/// The same built-in scheme or application under the other system's name:
+/// RiftNight is RayeNight, org.rift.settings is org.raye.settings.
+fn renamed(key: &str, value: Value, from: &str, to: &str) -> Value {
+    let (app, app_to) = (format!("org.{}.", from.to_lowercase()), format!("org.{}.", to.to_lowercase()));
+    let start = |t: &str, a: &str, b: &str| t.strip_prefix(a).map(|rest| format!("{b}{rest}"));
+    match (key, value) {
+        ("appearance.colorScheme", Value::String(t)) => json!(start(&t, from, to).unwrap_or(t)),
+        ("taskbar.pins", Value::Array(ids)) => ids
+            .into_iter()
+            .map(|v| v.as_str().and_then(|t| start(t, &app, &app_to)).map(|t| json!(t)).unwrap_or(v))
+            .collect(),
+        (_, v) => v,
+    }
+}
+
 /// "file:///usr/share/wallpapers/Raye Shade Dusk/contents/images/1920x1080.png" -> "Raye Shade Dusk".
 /// Pictures of the user's own are not synced (yet): they are files, not names.
 pub fn wallpaper_name(image: &str) -> Option<String> {
@@ -402,13 +425,13 @@ mod tests {
 plugin=org.kde.plasma.folder
 
 [Containments][1][Wallpaper][org.kde.image][General]
-Image=file:///usr/share/wallpapers/Rift Dusk/contents/images/1920x1080.png
+Image=file:///usr/share/wallpapers/Raye Shade Dusk/contents/images/1920x1080.png
 
 [Containments][2][Applets][5]
 plugin=org.kde.plasma.icontasks
 
 [Containments][2][Applets][5][Configuration][General]
-launchers=applications:org.kde.dolphin.desktop,preferred://browser,applications:firefox.desktop
+launchers=applications:org.rift.files.desktop,preferred://browser,applications:firefox.desktop
 ";
 
     #[test]
@@ -423,10 +446,10 @@ launchers=applications:org.kde.dolphin.desktop,preferred://browser,applications:
         ]);
         let r = Record::default();
         let l = Local { config: d.path.clone(), system_config: vec![], data_dirs: vec![], exec: &r };
-        assert_eq!(l.read("appearance.colorScheme"), Some(json!("RiftNight")));
+        assert_eq!(l.read("appearance.colorScheme"), Some(json!("RayeNight")));
         assert_eq!(l.read("appearance.accentColor"), Some(json!("#6b6b6b")));
         assert_eq!(l.read("appearance.wallpaper"), Some(json!("Raye Shade Dusk")));
-        assert_eq!(l.read("taskbar.pins"), Some(json!(["org.kde.dolphin.desktop", "firefox.desktop"])));
+        assert_eq!(l.read("taskbar.pins"), Some(json!(["org.raye.files.desktop", "firefox.desktop"])));
         assert_eq!(l.read("region.language"), Some(json!(["fr_CA", "fr", "en_US"])));
         assert_eq!(l.read("region.formats"), Some(json!("fr_CA.UTF-8")));
         assert_eq!(l.read("input.keyboardLayouts"), Some(json!(["ca", "us"])));
@@ -448,8 +471,17 @@ launchers=applications:org.kde.dolphin.desktop,preferred://browser,applications:
         std::fs::write(d.path.join("xdg/kdeglobals"), "[General]\nColorScheme=RiftNight\nAccentColor=1,2,3\n").unwrap();
         let r = Record::default();
         let l = Local { config: d.path.clone(), system_config: vec![d.path.join("xdg")], data_dirs: vec![], exec: &r };
-        assert_eq!(l.read("appearance.colorScheme"), Some(json!("RiftNight")));
+        assert_eq!(l.read("appearance.colorScheme"), Some(json!("RayeNight")));
         assert_eq!(l.read("appearance.accentColor"), Some(json!("#00aa88")));
+    }
+
+    #[test]
+    fn names_go_both_ways() {
+        let pins = json!(["org.raye.files.desktop", "firefox.desktop"]);
+        let here = renamed("taskbar.pins", pins.clone(), "Raye", "Rift");
+        assert_eq!(here, json!(["org.rift.files.desktop", "firefox.desktop"]));
+        assert_eq!(renamed("taskbar.pins", here, "Rift", "Raye"), pins);
+        assert_eq!(renamed("region.formats", json!("Raye"), "Raye", "Rift"), json!("Raye"));
     }
 
     #[test]
@@ -468,7 +500,7 @@ launchers=applications:org.kde.dolphin.desktop,preferred://browser,applications:
         std::fs::write(d.path.join("data/color-schemes/RiftNight.colors"), "").unwrap();
         let r = Record::default();
         let l = Local { config: d.path.clone(), system_config: vec![], data_dirs: vec![d.path.join("data")], exec: &r };
-        l.apply("appearance.colorScheme", Some(&json!("RiftNight"))).unwrap();
+        l.apply("appearance.colorScheme", Some(&json!("RayeNight"))).unwrap();
         assert!(l.apply("appearance.colorScheme", Some(&json!("Missing"))).is_err());
         l.apply("appearance.accentColor", Some(&json!("#00aa88"))).unwrap();
         l.apply("accessibility.cursorSize", None).unwrap();
@@ -491,12 +523,12 @@ launchers=applications:org.kde.dolphin.desktop,preferred://browser,applications:
         let secs = "cfg:powerdevilrc:AC/Display:TurnOffDisplayIdleTimeoutSec";
         assert_eq!(l.read(secs), Some(json!(600)));
         assert_eq!(l.read("cfg:powerdevilrc:AC/Display:TurnOffDisplayWhenIdle"), Some(json!(true)));
-        assert_eq!(l.read("cfg:riftshellrc:Taskbar:Alignment"), Some(json!("left")));
+        assert_eq!(l.read("cfg:rayeshellrc:Taskbar:Alignment"), Some(json!("left")));
         assert_eq!(l.read("cfg:kwinrc:Plugins:blurEnabled"), None, "absent is the default");
 
         l.apply(secs, Some(&json!(300))).unwrap();
         l.apply("cfg:kwinrc:Plugins:blurEnabled", Some(&json!(false))).unwrap();
-        l.apply("cfg:riftshellrc:Taskbar:Alignment", None).unwrap();
+        l.apply("cfg:rayeshellrc:Taskbar:Alignment", None).unwrap();
         assert!(l.apply(secs, Some(&json!("300"))).is_err(), "a value of the wrong type is not written");
         let calls = r.0.borrow();
         let want: Vec<String> = ["kwriteconfig6", "--file", "powerdevilrc", "--group", "AC", "--group", "Display", "--key", "TurnOffDisplayIdleTimeoutSec", "--notify", "--", "300"]

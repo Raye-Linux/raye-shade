@@ -88,7 +88,7 @@ impl Shared {
         if !state.should_send_rift_version(&version) {
             return;
         }
-        let body = json!({"rift_version": version});
+        let body = json!({"raye_version": version});
         match with_client(&state, move |c| c.no_content("PATCH", "/v1/devices/current", Some(&body))).await {
             Ok(()) => self.update(|s| s.last_rift_version = version),
             Err(e) => eprintln!("rift-accountd: device version not sent: {e}"),

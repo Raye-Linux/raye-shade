@@ -482,7 +482,7 @@ DIVERSIONS = ("diversion of /usr/sbin/update-grub to /usr/sbin/update-grub.ubunt
 
 def test_system_postinst_drops_diversions_the_package_no_longer_needs(tmp_path):
     script, bin_dir = maintscript(tmp_path, "rift-system.postinst",
-                                  {"RIFT_DIVERT": "/usr/sbin/update-grub", "RIFT_WINDOWS_ENTRY": ""})
+                                  {"RIFT_DIVERT": "/usr/sbin/update-grub", "RIFT_WINDOWS_ENTRY": "", "RIFT_RAYE_QUIET": ""})
     fake(bin_dir, "dpkg-divert", f'[ "$1" = --list ] && printf "{DIVERSIONS}"\ntrue')
     fake(bin_dir, "dpkg-statoverride", "exit 1")
     fake(bin_dir, "chmod")
@@ -496,7 +496,7 @@ def test_system_postinst_drops_diversions_the_package_no_longer_needs(tmp_path):
 def test_system_postinst_turns_off_os_prober_once_the_windows_entry_ships(tmp_path):
     write(tmp_path / "root/etc/grub.d/30_os-prober", mode=0o755)
     script, bin_dir = maintscript(tmp_path, "rift-system.postinst",
-                                  {"RIFT_DIVERT": "", "RIFT_WINDOWS_ENTRY": "yes"})
+                                  {"RIFT_DIVERT": "", "RIFT_WINDOWS_ENTRY": "yes", "RIFT_RAYE_QUIET": ""})
     fake(bin_dir, "dpkg-divert")
     fake(bin_dir, "dpkg-statoverride", '[ "$1" = --list ] && exit 1\ntrue')
     fake(bin_dir, "chmod")
@@ -508,7 +508,7 @@ def test_system_postinst_turns_off_os_prober_once_the_windows_entry_ships(tmp_pa
 
 def test_system_postinst_sets_the_override_even_without_os_prober(tmp_path):
     script, bin_dir = maintscript(tmp_path, "rift-system.postinst",
-                                  {"RIFT_DIVERT": "", "RIFT_WINDOWS_ENTRY": "yes"})
+                                  {"RIFT_DIVERT": "", "RIFT_WINDOWS_ENTRY": "yes", "RIFT_RAYE_QUIET": ""})
     fake(bin_dir, "dpkg-divert")
     fake(bin_dir, "dpkg-statoverride", '[ "$1" = --list ] && exit 1\ntrue')
     fake(bin_dir, "chmod")
@@ -522,7 +522,7 @@ def test_system_postinst_gives_os_prober_back_when_the_entry_goes(tmp_path):
     write(tmp_path / "root/etc/grub.d/30_os-prober", mode=0o644)
     write(tmp_path / "root/etc/netplan/01-network-manager-all.yaml", mode=0o644)
     script, bin_dir = maintscript(tmp_path, "rift-system.postinst",
-                                  {"RIFT_DIVERT": "", "RIFT_WINDOWS_ENTRY": ""})
+                                  {"RIFT_DIVERT": "", "RIFT_WINDOWS_ENTRY": "", "RIFT_RAYE_QUIET": ""})
     fake(bin_dir, "dpkg-divert")
     fake(bin_dir, "dpkg-statoverride", "true")
     proc, log = run(script, bin_dir, tmp_path, "configure", "0.1")
@@ -530,6 +530,40 @@ def test_system_postinst_gives_os_prober_back_when_the_entry_goes(tmp_path):
     assert "dpkg-statoverride --remove /etc/grub.d/30_os-prober" in log
     assert not marker.exists()
     assert os.access(tmp_path / "root/etc/grub.d/30_os-prober", os.X_OK)
+
+
+def raye_off(kind):
+    lines = (HERE / "raye-linux-off").read_text().splitlines()
+    return [l.split()[1] for l in lines if l.split()[:1] == [kind]]
+
+
+def test_what_raye_linux_does_twice_is_ours_too():
+    """Only a part Raye Shade really ships itself may turn Raye Linux's off."""
+    ours = "\n".join(p.name for p in (TOP / "release").rglob("*rift*"))
+    assert raye_off("mask") and raye_off("quiet")
+    for name in raye_off("mask") + raye_off("quiet"):
+        assert name.rsplit("/", 1)[-1].replace("raye", "rift") in ours or name.endswith("raye_fonts"), name
+    assert "raye-kernel-finish.service" not in raye_off("mask")
+
+
+def test_system_quiets_raye_linux_scripts_and_gives_them_back(tmp_path):
+    grub = write(tmp_path / "root/etc/grub.d/09_raye_graphics", mode=0o755)
+    write(tmp_path / "root/etc/netplan/01-network-manager-all.yaml", mode=0o644)
+    both = "/etc/grub.d/09_raye_graphics /etc/grub.d/not-there"
+    script, bin_dir = maintscript(tmp_path, "rift-system.postinst",
+                                  {"RIFT_DIVERT": "", "RIFT_WINDOWS_ENTRY": "", "RIFT_RAYE_QUIET": both})
+    fake(bin_dir, "dpkg-divert")
+    fake(bin_dir, "dpkg-statoverride", '[ "$1" = --list ] && exit 1\ntrue')
+    proc, log = run(script, bin_dir, tmp_path, "configure", "")
+    assert proc.returncode == 0, proc.stderr
+    assert "dpkg-statoverride --update --add root root 0644 /etc/grub.d/09_raye_graphics" in log
+    assert "dpkg-statoverride --add root root 0644 /etc/grub.d/not-there" in log
+    grub.chmod(0o644)
+    script, bin_dir = maintscript(tmp_path, "rift-system.postrm", {})
+    proc, log = run(script, bin_dir, tmp_path, "remove")
+    assert proc.returncode == 0, proc.stderr
+    assert "dpkg-statoverride --remove /etc/grub.d/09_raye_graphics" in log
+    assert os.access(grub, os.X_OK)
 
 
 def test_system_postrm_undoes_everything(tmp_path):
@@ -547,7 +581,7 @@ def test_system_postrm_undoes_everything(tmp_path):
 
 def test_system_postinst_starts_the_upgrade_guard_on_demand_once(tmp_path):
     script, bin_dir = maintscript(tmp_path, "rift-system.postinst",
-                                  {"RIFT_DIVERT": "", "RIFT_WINDOWS_ENTRY": ""})
+                                  {"RIFT_DIVERT": "", "RIFT_WINDOWS_ENTRY": "", "RIFT_RAYE_QUIET": ""})
     fake(bin_dir, "dpkg-divert")
     fake(bin_dir, "chmod")
     fake(bin_dir, "deb-systemd-helper")
@@ -567,7 +601,7 @@ def test_system_postinst_sets_up_the_firewall(tmp_path):
     root = tmp_path / "root"
     write(root / "usr/libexec/rift-firewall-setup", '#!/bin/sh\necho "setup root=$RIFT_ROOT" >> "$LOG"\n', mode=0o755)
     script, bin_dir = maintscript(tmp_path, "rift-system.postinst",
-                                  {"RIFT_DIVERT": "", "RIFT_WINDOWS_ENTRY": ""})
+                                  {"RIFT_DIVERT": "", "RIFT_WINDOWS_ENTRY": "", "RIFT_RAYE_QUIET": ""})
     fake(bin_dir, "dpkg-divert")
     fake(bin_dir, "chmod")
     fake(bin_dir, "deb-systemd-helper")
@@ -578,7 +612,7 @@ def test_system_postinst_sets_up_the_firewall(tmp_path):
 
 def test_system_postinst_leaves_the_guard_alone_without_the_helper(tmp_path):
     script, bin_dir = maintscript(tmp_path, "rift-system.postinst",
-                                  {"RIFT_DIVERT": "", "RIFT_WINDOWS_ENTRY": ""})
+                                  {"RIFT_DIVERT": "", "RIFT_WINDOWS_ENTRY": "", "RIFT_RAYE_QUIET": ""})
     fake(bin_dir, "dpkg-divert")
     fake(bin_dir, "chmod")
     proc, log = run(script, bin_dir, tmp_path, "configure", "",

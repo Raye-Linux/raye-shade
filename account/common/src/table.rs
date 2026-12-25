@@ -5,7 +5,9 @@
 //! writing a key that is in neither list.
 //!
 //! The id of an entry is `cfg:<file>:<group>:<key>`, with nested groups
-//! joined by '/'.
+//! joined by '/'. On the account it carries Raye Linux's names (see
+//! `on_account`): the server only knows those, and a Raye Linux PC on the
+//! same account reads them.
 
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
@@ -61,9 +63,14 @@ const TEXT_MAX: usize = 200;
 pub static TABLE: LazyLock<Table> =
     LazyLock::new(|| serde_json::from_str(include_str!("../sync-table.json")).expect("sync-table.json"));
 
+/// "riftshellrc" is "rayeshellrc" and the group "Raye Shade" is "Raye" there.
+fn on_account(id: &str) -> String {
+    id.replace("Raye Shade", "Raye").replace("rift", "raye")
+}
+
 impl Entry {
     pub fn id(&self) -> String {
-        format!("{PREFIX}{}:{}:{}", self.file, self.group, self.key)
+        on_account(&format!("{PREFIX}{}:{}:{}", self.file, self.group, self.key))
     }
 
     pub fn groups(&self) -> Vec<&str> {
@@ -118,11 +125,9 @@ fn text_ok(s: &str) -> bool {
 }
 
 pub fn entry(id: &str) -> Option<&'static Entry> {
-    let rest = id.strip_prefix(PREFIX)?;
-    TABLE.synced.iter().find(|e| {
-        let (f, g, k) = (&e.file, &e.group, &e.key);
-        rest.len() == f.len() + g.len() + k.len() + 2 && rest == format!("{f}:{g}:{k}")
-    })
+    static BY_ID: LazyLock<BTreeMap<String, &'static Entry>> =
+        LazyLock::new(|| TABLE.synced.iter().map(|e| (e.id(), e)).collect());
+    BY_ID.get(id).copied()
 }
 
 /// The config files the entries live in, sorted, each once.
@@ -169,6 +174,17 @@ mod tests {
             for w in writes {
                 assert!(known.contains(w), "{site} writes {w}, which is neither synced nor excluded");
             }
+        }
+    }
+
+    #[test]
+    fn the_account_gets_raye_linux_names() {
+        let e = entry("cfg:rayeshellrc:Taskbar:Alignment").unwrap();
+        assert_eq!((e.file.as_str(), e.group.as_str()), ("riftshellrc", "Taskbar"));
+        let e = entry("cfg:kdeglobals:Raye:TransparencyEffects").unwrap();
+        assert_eq!(e.group, "Raye Shade");
+        for e in &TABLE.synced {
+            assert!(!e.id().to_lowercase().contains("rift") && !e.id().contains("Shade"), "{}", e.id());
         }
     }
 

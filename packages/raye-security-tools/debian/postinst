@@ -5,6 +5,19 @@ case "$1" in
     configure|triggered)
         # launchers for the Kali tools that are here as Ubuntu packages
         raye-security-tools sync-launchers --apply >/dev/null || true
+
+        # OpenVAS and its databases start when it is opened (gvm-start pulls
+        # them in), not at every start of the PC, like on Kali. Once: turned
+        # back on, it stays on. Its databases may serve something else on a
+        # PC in use, so only an image being built turns those off too.
+        done=/var/lib/raye-security-tools/gvm-on-demand
+        if [ -e /usr/lib/systemd/system/gvmd.service ] && [ ! -e "$done" ]; then
+            units="gsad gvmd ospd-openvas notus-scanner"
+            [ -d /run/systemd/system ] || units="$units mosquitto postgresql redis-server"
+            systemctl disable $units >/dev/null 2>&1 || true
+            mkdir -p "${done%/*}"
+            touch "$done"
+        fi
         ;;
 esac
 

@@ -1,0 +1,9 @@
+# Raye Shade sits on top of Raye Linux: what Raye Shade built itself (a
+# version with +rift or ~rift) always wins, even over a newer Raye Linux or
+# Ubuntu build of the same package. raye-pins.pref, of Raye Linux, asks for
+# Raye's build at 1001, which would take the desktop back to an older one
+# and stop Raye Update. Everything else still comes from Raye Linux and
+# Ubuntu as usual. Read first (00-): apt keeps the first line that fits.
+Package: /./
+Pin: version /[+~]rift/
+Pin-Priority: 1002

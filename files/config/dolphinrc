@@ -1,6 +1,6 @@
 # Files: system defaults (explorer spec 3.18). Installed as
 # /etc/xdg/dolphinrc; an account's own ~/.config/dolphinrc wins over it.
-# Rift Settings and Files write the [Rift] keys per user, never this file.
+# Rift Settings and Files write the [Raye Shade] keys per user, never this file.
 
 [General]
 # Windows opens Home in a new window, not the tabs of last time.
@@ -13,7 +13,7 @@ ConfirmClosingMultipleTabs=false
 OpenExternallyCalledFolderInNewTab=false
 ShowFullPathInTitlebar=false
 RenameInline=true
-# Item check boxes come from [Rift] ItemCheckBoxes.
+# Item check boxes come from [Raye Shade] ItemCheckBoxes.
 ShowSelectionToggle=false
 # 0 = natural order (file2 before file10).
 SortingChoice=0
@@ -43,7 +43,7 @@ Plugins=appimagethumbnail,audiothumbnail,blenderthumbnail,comicbookthumbnail,cur
 PreviewSize=16
 ExpandableFolders=false
 
-[Rift]
+[Raye Shade]
 # home or thispc: what a new window opens on.
 StartPage=home
 ShowExtensions=false

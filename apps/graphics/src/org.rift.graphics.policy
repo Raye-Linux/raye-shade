@@ -3,7 +3,7 @@
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <policyconfig>
   <vendor>Raye Shade</vendor>
-  <vendor_url>https://rift.example</vendor_url>
+  <vendor_url>https://rayelinux.com</vendor_url>
   <!-- kept a few minutes: tuning a card is a few tries in a row, and the
        helper refuses anything outside the card's own limits -->
   <action id="org.rift.graphics.apply">

@@ -19,6 +19,7 @@ pub struct TokenResponse {
 pub struct DeviceInfo {
     pub name: String,
     pub model: String,
+    #[serde(rename = "raye_version")]
     pub rift_version: String,
     /// Ed25519 public key, base64url.
     pub public_key: String,
@@ -73,6 +74,7 @@ pub struct Device {
     pub id: Uuid,
     pub name: String,
     pub model: String,
+    #[serde(rename = "raye_version")]
     pub rift_version: String,
     pub created_at: String,
     pub last_seen_at: String,

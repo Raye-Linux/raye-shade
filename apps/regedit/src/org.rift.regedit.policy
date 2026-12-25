@@ -3,7 +3,7 @@
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <policyconfig>
   <vendor>Raye Shade</vendor>
-  <vendor_url>https://rift.example</vendor_url>
+  <vendor_url>https://rayelinux.com</vendor_url>
   <action id="org.rift.regedit.write">
     <description>Change a system setting in the Registry Editor</description>
     <description xml:lang="fr">Modifier un paramètre du système dans l’Éditeur du Registre</description>
