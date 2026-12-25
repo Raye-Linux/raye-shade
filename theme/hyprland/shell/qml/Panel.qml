@@ -131,7 +131,7 @@ Window {
         // the acrylic: Hyprland blurs what is behind (layerrule rift-acrylic)
         Rectangle {
             anchors.fill: parent
-            // the Glassy add-on: as see-through as the rift-glass Plasma style
+            // the Liquid Glass add-on: as see-through as the rift-glass Plasma style
             color: ShellSettings.glassy ? Qt.alpha(ShellTokens.taskbar, 0.45) : ShellTokens.taskbar
             radius: panel.gap > 0 ? 14 : 0
             // glass: a bright rim and light from the top

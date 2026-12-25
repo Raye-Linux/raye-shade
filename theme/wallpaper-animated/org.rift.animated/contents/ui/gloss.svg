@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="900" viewBox="0 0 1600 900">
-<!-- The Glassy add-on's Frutiger Aero glass, laid over the theme wallpaper (still or moving):
+<!-- The Liquid Glass add-on's Frutiger Aero glass, laid over the theme wallpaper (still or moving):
      an aqua tint, light ribbons, one big gloss and a few bubbles. SVG Tiny only: Qt draws it. -->
 <defs>
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fb4ff" stop-opacity=".42"/><stop offset=".5" stop-color="#1496e6" stop-opacity=".2"/><stop offset="1" stop-color="#19d3a2" stop-opacity=".36"/></linearGradient>

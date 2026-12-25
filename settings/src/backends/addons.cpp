@@ -125,11 +125,13 @@ bool AddonsSettings::glassyEnabled()
 void AddonsSettings::setGlassy(bool on)
 {
     const bool changed = write(glassyKey, on, false);
-    // the shell's own surfaces follow the key; Plasma's and the menus of
-    // the applications have settings of their own
+    // the shell's own surfaces and the lens at their edges (the KWin effect
+    // rift_liquidglass) follow the key; Plasma's, the menus of the
+    // applications and the blur have settings of their own
     if (changed && m_watcher) {
         AppearanceSettings::applyPlasmaStyle(on);
         AppearanceSettings::applyMenuGlass(on);
+        AppearanceSettings::applyGlassBlur(on);
     }
 }
 

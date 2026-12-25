@@ -297,6 +297,30 @@ private Q_SLOTS:
         QVERIFY(!AddonsSettings::animatedWallpaperEnabled());
     }
 
+    // Liquid Glass: a light blur, given back when it goes off
+    void glassBlurFollowsTheAddon()
+    {
+        const QString file = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/kwinrc");
+        const auto strength = [&file] {
+            return KConfig(file, KConfig::SimpleConfig).group(QStringLiteral("Effect-blur")).readEntry("BlurStrength", -1);
+        };
+        AppearanceSettings::applyGlassBlur(true);
+        QCOMPARE(strength(), 3);
+        AppearanceSettings::applyGlassBlur(false);
+        QCOMPARE(strength(), -1);
+        // a strength the person chose stays
+        {
+            KConfig own(file, KConfig::SimpleConfig);
+            own.group(QStringLiteral("Effect-blur")).writeEntry("BlurStrength", 9);
+        }
+        AppearanceSettings::applyGlassBlur(true);
+        QCOMPARE(strength(), 9);
+        AppearanceSettings::applyGlassBlur(false);
+        QCOMPARE(strength(), 9);
+        KConfig own(file, KConfig::SimpleConfig);
+        own.deleteGroup(QStringLiteral("Effect-blur"));
+    }
+
     void floatingTaskbarAndBack()
     {
         // a taskbar, its copy on a second screen, a taskbar floated by hand, a dock

@@ -10,6 +10,7 @@ exec debian/install-built <<'LIST'
 ? usr/lib/*/qt6/plugins/plasma/containmentactions/org.rift.*
 ? usr/share/kwin-wayland/tabbox/rift
 usr/lib/*/qt6/plugins/kwin/effects/plugins/rift_launchfeedback.so
+usr/lib/*/qt6/plugins/kwin/effects/plugins/rift_liquidglass.so
 ? usr/share/kwin-wayland/scripts/org.rift.*
 ? usr/lib/*/libexec/rift-snap-relay
 ? usr/share/dbus-1/services/org.rift.Snap.service

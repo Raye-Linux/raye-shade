@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Category": "Appearance",
+        "Description": "The edges of see-through surfaces bend what is behind them, with the Liquid Glass add-on",
+        "Description[fr]": "Les bords des surfaces transparentes déforment ce qu'il y a derrière, avec le module Liquid Glass",
+        "EnabledByDefault": true,
+        "Name": "Liquid Glass"
+    },
+    "org.kde.kwin.effect": {
+        "internal": true
+    }
+}

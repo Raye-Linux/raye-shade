@@ -180,7 +180,7 @@ private Q_SLOTS:
         QCOMPARE(group().readEntry("AnimatedWallpaper", false), false);
 
         QQuickItem *glassy = rowWithId(view.rootObject(), QStringLiteral("glassy"));
-        QVERIFY2(glassy, "the Glassy desktop switch is not on the page");
+        QVERIFY2(glassy, "the Liquid Glass switch is not on the page");
         QVERIFY(!glassy->property("checked").toBool());
         QVERIFY(!group().hasKey("Glassy"));
         clickRow(&view, glassy);

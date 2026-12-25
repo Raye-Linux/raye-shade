@@ -367,10 +367,14 @@ def tooltip_shadow(tokens):
 OUTLINE = ("ColorScheme-Text", 0.1)
 # the corners of a taskbar that floats; at the edge Plasma leaves them out
 PANEL_RADIUS = 14
-# the taskbar and popups of the Glassy add-on (acrylic.taskbar is 0.86): the
-# clock stays readable in Day on a black wallpaper and in Night on a white one
-GLASS_OPACITY = 0.45
-GLASS_POPUP_OPACITY = 0.5
+# the taskbar and popups of the Liquid Glass add-on (acrylic.taskbar is 0.86):
+# the lens behind them (kwin/liquidglass) keeps the clock readable in Day on a
+# black wallpaper and in Night on a white one
+GLASS_OPACITY = 0.24
+GLASS_POPUP_OPACITY = 0.26
+# liquid glass is round: a taskbar that floats is a pill, popups are drops
+GLASS_PANEL_RADIUS = 24
+GLASS_POPUP_RADIUS = 20
 # light from the top (and a little from below)
 GLASS_SHEEN = [(0, "#ffffff", 0.1), (0.5, "#ffffff", 0.02), (1, "#ffffff", 0.04)]
 
@@ -455,7 +459,7 @@ def translucent_background(tokens):
                     mask=False)}
 
 
-def panels(tokens, taskbar=None, line=OUTLINE, sheen=None):
+def panels(tokens, taskbar=None, line=OUTLINE, sheen=None, radius=PANEL_RADIUS):
     """The taskbar: a 1 px line along its top, acrylic, round when it floats. The
     'thick' margins keep the icons off the edge; the shadow only shows
     when the taskbar is made to float."""
@@ -468,7 +472,7 @@ def panels(tokens, taskbar=None, line=OUTLINE, sheen=None):
                                    ("opaque/widgets/panel-background.svg", "opaque", 1)):
         svg = Svg()
         stack = Stack()
-        radius = corner = PANEL_RADIUS
+        corner = radius
         height = 2 * corner + 16
         fills = [("ColorScheme-Background", opacity)]
         if sheen:
@@ -511,17 +515,17 @@ def frames(tokens):
 
 
 def glass(tokens):
-    """The taskbar and popups of the Glassy add-on (desktoptheme/rift-glass,
-    which takes everything else from rift): much clearer, a bright rim and,
+    """The taskbar and popups of the Liquid Glass add-on (desktoptheme/rift-glass,
+    which takes everything else from rift): much clearer, rounder and,
     on the taskbar, a sheen from the top. Without blur Plasma falls back to
     rift's solid ones."""
     popup = "translucent/dialogs/background.svg"
     path = "translucent/widgets/panel-background.svg"
     return {"../rift-glass/" + path:
-            panels(tokens, GLASS_OPACITY, ("#ffffff", 0.35), GLASS_SHEEN)[path],
+            panels(tokens, GLASS_OPACITY, ("#ffffff", 0.14), GLASS_SHEEN, GLASS_PANEL_RADIUS)[path],
             "../rift-glass/" + popup:
-            surface("translucent", tokens["radius"]["overlay"], GLASS_POPUP_OPACITY, tokens, flyout_shadow(tokens),
-                    (tokens["size"]["menu.padding"],) * 4, line=("#ffffff", 0.24))}
+            surface("translucent", GLASS_POPUP_RADIUS, GLASS_POPUP_OPACITY, tokens, flyout_shadow(tokens),
+                    (tokens["size"]["menu.padding"],) * 4, line=("#ffffff", 0.14))}
 
 
 def plasmoid_heading(tokens):

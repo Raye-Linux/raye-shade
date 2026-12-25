@@ -96,9 +96,12 @@ public:
     static void reapplyThemeWallpaper();
     // the Plasma style of the taskbar: rift-glass, or back to the theme's own
     static void applyPlasmaStyle(bool glassy);
-    // the menus of the applications are clearer with Glassy (riftrc [Style]
+    // the menus of the applications are clearer with Liquid Glass (riftrc [Style]
     // MenuOpacity), unless the person chose an opacity
     static void applyMenuGlass(bool glassy);
+    // Liquid Glass is clear glass: a light blur (kwinrc [Effect-blur]
+    // BlurStrength), unless the person chose a strength
+    static void applyGlassBlur(bool glassy);
     // the Floating taskbar add-on: off the screen edge, and back
     static QString floatingScript(bool floating);
     static void applyFloating(bool floating);

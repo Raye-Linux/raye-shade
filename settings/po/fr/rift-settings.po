@@ -11809,12 +11809,12 @@ msgid "Use the animated 4K wallpaper that matches the light or dark theme instea
 msgstr "Utilise le fond d'écran animé en 4K assorti au thème clair ou sombre au lieu de l'image fixe ; il continue même quand les animations des fenêtres sont désactivées"
 
 msgctxt "@title"
-msgid "Glassy desktop"
-msgstr "Bureau effet verre"
+msgid "Liquid Glass"
+msgstr "Liquid Glass"
 
 msgctxt "@info"
-msgid "Make the taskbar, Start, the menus and the Raye Shade windows see-through like glass, with what is behind them blurred. Needs Transparency effects"
-msgstr "Rend la barre des tâches, le menu Démarrer, les menus et les fenêtres de Raye Shade transparents comme du verre, avec un flou derrière. Nécessite les Effets de transparence"
+msgid "Turn the taskbar, Start and the menus into clear liquid glass: their edges bend what is behind them and catch the light. Needs Transparency effects"
+msgstr "Transforme la barre des tâches, le menu Démarrer et les menus en verre liquide transparent : leurs bords déforment ce qu'il y a derrière et reflètent la lumière. Nécessite les Effets de transparence"
 
 msgctxt "@title"
 msgid "Floating taskbar"

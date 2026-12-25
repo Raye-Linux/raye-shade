@@ -19,7 +19,7 @@ Window {
     readonly property bool mica: micaEnabled && active && effects.transparencyEffects
                                  && effects.blurAvailable
 
-    // clearer with the Glassy add-on
+    // clearer with the Liquid Glass add-on
     color: !mica ? Tokens.bgBase
          : Qt.alpha(Tokens.bgBase, effects.glassy ? 0.66 : Tokens.night ? 0.90 : 0.88)
 

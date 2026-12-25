@@ -76,7 +76,7 @@ FocusScope {
             width: card.width + 2 * (index + 1) * 3
             height: card.height + 2 * (index + 1) * 3 - 6
             radius: ShellTokens.radiusFlyout + (index + 1) * 3
-            color: Qt.rgba(0, 0, 0, (Tokens.night ? 0.07 : 0.03) * slide.opacity)
+            color: Qt.rgba(0, 0, 0, (ShellSettings.glassy ? 0.015 : Tokens.night ? 0.07 : 0.03) * slide.opacity)
         }
     }
 
