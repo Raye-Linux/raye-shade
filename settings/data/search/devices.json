@@ -58,6 +58,28 @@
             ]
         },
         {
+            "id": "devices/mouse#cursor-motion-blur",
+            "label": "Motion blur cursor",
+            "label_fr": "Flou de mouvement du curseur",
+            "label_es": "Desenfoque de movimiento del cursor",
+            "label_de": "Bewegungsunschärfe des Mauszeigers",
+            "label_pt": "Desfoque de movimento do cursor",
+            "label_it": "Sfocatura di movimento del cursore",
+            "label_uk": "Розмиття курсора в русі",
+            "keywords": [
+                "add-ons",
+                "mouse trail",
+                "pointer trail",
+                "cursor effect"
+            ],
+            "keywords_fr": [
+                "modules complémentaires",
+                "motion blur",
+                "traînée de la souris",
+                "effet du curseur"
+            ]
+        },
+        {
             "id": "devices/mouse#scroll-speed",
             "label": "Scroll speed",
             "label_fr": "Vitesse de défilement",

@@ -13,6 +13,7 @@ const char *animatedWallpaperKey = "AnimatedWallpaper";
 const char *glassyKey = "Glassy";
 const char *floatingTaskbarKey = "FloatingTaskbar";
 const char *systemMonitorKey = "SystemMonitor";
+const char *cursorMotionBlurKey = "CursorMotionBlur";
 const char *frutigerAeroKey = "FrutigerAero";
 
 // a default-off switch of the user's riftshellrc, read fresh
@@ -159,6 +160,17 @@ bool AddonsSettings::systemMonitor() const
 void AddonsSettings::setSystemMonitor(bool on)
 {
     write(systemMonitorKey, on, true);
+}
+
+bool AddonsSettings::cursorMotionBlur() const
+{
+    return read(cursorMotionBlurKey, false);
+}
+
+void AddonsSettings::setCursorMotionBlur(bool on)
+{
+    // the KWin effect rift_cursorblur follows the key
+    write(cursorMotionBlurKey, on, false);
 }
 
 bool AddonsSettings::frutigerAero() const

@@ -202,6 +202,15 @@ private Q_SLOTS:
         clickRow(&view, monitor);
         QCOMPARE(group().readEntry("SystemMonitor", true), false);
         QCOMPARE(group().readEntry("FloatingTaskbar", false), true);
+
+        // the motion blur cursor has its switch in Mouse; this card leads to it
+        auto *mouse = view.rootObject()->findChild<QQuickItem *>(QStringLiteral("mouseSettingsCard"));
+        QVERIFY(mouse);
+        QVERIFY(mouse->isVisible());
+        QQuickView mousePage(&engine, nullptr);
+        QVERIFY(load(&mousePage, "pages/devices/MousePage.qml", 1600));
+        QCOMPARE(mouse->property("target").toString(), QStringLiteral("devices/mouse#cursor-motion-blur"));
+        QVERIFY(rowWithId(mousePage.rootObject(), QStringLiteral("cursor-motion-blur")));
     }
 
     // the Easter egg: seven clicks on the version in About, and no switch

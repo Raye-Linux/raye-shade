@@ -16,6 +16,7 @@ PageScaffold {
         kind: "mouse"
         onChanged: page.revision++
     }
+    AddonsSettings { id: addons }
     property int revision: 0
     function read(property, fallback) {
         page.revision
@@ -76,6 +77,17 @@ PageScaffold {
             input.setValue(checked ? "pointerAccelerationProfileAdaptive" : "pointerAccelerationProfileFlat", true)
             input.reload()
         }
+    }
+
+    ToggleCard {
+        objectName: "cursorMotionBlurToggle"
+        searchId: "cursor-motion-blur"
+        iconName: "org.rift.settings-mouse-pointer"
+        iconFallback: "input-mouse"
+        title: i18nc("@title", "Motion blur cursor")
+        description: i18nc("@info", "A soft streak follows the pointer when it moves fast")
+        checked: addons.cursorMotionBlur
+        onToggled: addons.cursorMotionBlur = checked
     }
 
     SectionHeader { text: i18nc("@title:group", "Scrolling") }
