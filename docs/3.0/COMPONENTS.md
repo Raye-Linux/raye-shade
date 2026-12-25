@@ -82,12 +82,11 @@ are not in the ISO; the list below is what the verified 3.0 ISO contains.
    `ColorScheme` write via `rift-accent` after look-and-feel apply;
    `rift-color-sync` for GTK 3/4 + libadwaita; mode-aware Settings previews;
    fixed stale icon/cursor/Konsole profile names.
-3. **Exact supplied wallpapers** — Dark `wallpaper-dark-mode.png` →
-   `theme/wallpaper/Rift/contents/images/1671x941.png` (1671×941, SHA-256
-   `49db41b76f3dbdb4a9ec17aded10b704e5775dd43a4c66a9a6aebdbd70ebb2b4`);
-   Light `wallpaper-light-mode.png` →
-   `theme/wallpaper/Rift-Lumen/contents/images/1672x941.png` (1672×941, SHA-256
-   `86c83144293a57b1bdae1aed2e260330108dc734143eadca0f1d6c9f96febb49`).
+3. **Supplied wallpapers, as 4K masters** — Dark
+   `theme/wallpaper/Rift/contents/images/3840x2160.png` and Light
+   `theme/wallpaper/Rift-Lumen/contents/images/3840x2160.png`, made from the
+   supplied 1671×941 and 1672×941 pictures: same composition, cleaned
+   gradients, sharper lines and logo.
    Plasma requires `contents/images/<width>x<height>.<ext>` names for bundled
    image wallpapers; descriptive filenames make the wallpaper render white.
 4. **Installer visuals** — Calamares sidebar logo reduced 22→18 px with

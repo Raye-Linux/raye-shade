@@ -11800,3 +11800,63 @@ msgstr "Требует внимания"
 msgctxt "@label a security check"
 msgid "For information"
 msgstr "Для сведения"
+
+msgctxt "@title settings category"
+msgid "Add-ons"
+msgstr "Дополнения"
+
+msgctxt "@title settings page"
+msgid "Desktop add-ons"
+msgstr "Дополнения рабочего стола"
+
+msgctxt "@info"
+msgid "Built-in desktop add-ons included in every Raye Shade installation. Turning one off hides it without uninstalling anything."
+msgstr "Встроенные дополнения рабочего стола, которые есть в каждой установке Raye Shade. Отключённое дополнение скрывается, но не удаляется."
+
+msgctxt "@title:group"
+msgid "Desktop add-ons"
+msgstr "Дополнения рабочего стола"
+
+msgctxt "@title"
+msgid "Desktop icon placement grid"
+msgstr "Сетка размещения значков рабочего стола"
+
+msgctxt "@info"
+msgid "Show a subtle 3 × 3 rounded neutral placement grid around the desktop grid cell where a dragged icon will be placed"
+msgstr "Показывает ненавязчивую сетку 3 × 3 со скруглёнными ячейками вокруг места, куда встанет перетаскиваемый значок"
+
+msgctxt "@title"
+msgid "Desktop entry animations"
+msgstr "Анимация появления рабочего стола"
+
+msgctxt "@info"
+msgid "Fade and gently zoom in the wallpaper when the desktop appears, then reveal the taskbar from the bottom edge"
+msgstr "При появлении рабочего стола обои плавно проявляются с лёгким увеличением, затем снизу выезжает панель задач"
+
+msgctxt "@title"
+msgid "Animated Wallpapers"
+msgstr "Анимированные обои"
+
+msgctxt "@info"
+msgid "Use the animated 4K wallpaper that matches the light or dark theme instead of the static picture; it keeps playing when window animations are turned off"
+msgstr "Вместо неподвижной картинки показывает анимированные обои 4K под светлую или тёмную тему; они продолжают двигаться, даже если анимация окон отключена"
+
+msgctxt "@title"
+msgid "Glassy desktop"
+msgstr "Стеклянный рабочий стол"
+
+msgctxt "@info"
+msgid "Make the taskbar, Start, the menus and the Raye Shade windows see-through like glass, with what is behind them blurred. Needs Transparency effects"
+msgstr "Делает панель задач, «Пуск», меню и окна Raye Shade прозрачными, как стекло, с размытым фоном. Нужны эффекты прозрачности"
+
+msgctxt "@title"
+msgid "Floating taskbar"
+msgstr "Плавающая панель задач"
+
+msgctxt "@info"
+msgid "Lift the taskbar off the screen edge and round its corners. It goes back to the edge while a window is maximized"
+msgstr "Отрывает панель задач от края экрана и скругляет её углы. Когда окно развёрнуто, панель возвращается к краю"
+
+msgctxt "@info"
+msgid "Desktop entry animations follow the reduced-motion setting and stay off when animation effects are disabled. Animated Wallpapers keeps playing because it is an explicit choice."
+msgstr "Анимация появления рабочего стола учитывает настройку уменьшения движения и не показывается, если эффекты анимации отключены. Анимированные обои продолжают двигаться, потому что вы выбрали их сами."

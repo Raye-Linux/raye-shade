@@ -11733,3 +11733,63 @@ msgstr "Por revisar"
 msgctxt "@label a security check"
 msgid "For information"
 msgstr "Informativo"
+
+msgctxt "@title settings category"
+msgid "Add-ons"
+msgstr "Complementos"
+
+msgctxt "@title settings page"
+msgid "Desktop add-ons"
+msgstr "Complementos de escritorio"
+
+msgctxt "@info"
+msgid "Built-in desktop add-ons included in every Raye Shade installation. Turning one off hides it without uninstalling anything."
+msgstr "Complementos de escritorio integrados, incluidos en todas las instalaciones de Raye Shade. Al desactivar uno, se oculta sin desinstalar nada."
+
+msgctxt "@title:group"
+msgid "Desktop add-ons"
+msgstr "Complementos de escritorio"
+
+msgctxt "@title"
+msgid "Desktop icon placement grid"
+msgstr "Cuadrícula de colocación de iconos del escritorio"
+
+msgctxt "@info"
+msgid "Show a subtle 3 × 3 rounded neutral placement grid around the desktop grid cell where a dragged icon will be placed"
+msgstr "Muestra una cuadrícula discreta de 3 × 3 casillas redondeadas alrededor del lugar donde se colocará el icono que arrastra"
+
+msgctxt "@title"
+msgid "Desktop entry animations"
+msgstr "Animaciones de entrada del escritorio"
+
+msgctxt "@info"
+msgid "Fade and gently zoom in the wallpaper when the desktop appears, then reveal the taskbar from the bottom edge"
+msgstr "Cuando aparece el escritorio, el fondo de pantalla entra con un fundido y un ligero zoom, y después la barra de tareas sube desde el borde inferior"
+
+msgctxt "@title"
+msgid "Animated Wallpapers"
+msgstr "Fondos de pantalla animados"
+
+msgctxt "@info"
+msgid "Use the animated 4K wallpaper that matches the light or dark theme instead of the static picture; it keeps playing when window animations are turned off"
+msgstr "Usa el fondo de pantalla animado en 4K que corresponde al tema claro u oscuro en lugar de la imagen fija; sigue en movimiento aunque las animaciones de las ventanas estén desactivadas"
+
+msgctxt "@title"
+msgid "Glassy desktop"
+msgstr "Escritorio de cristal"
+
+msgctxt "@info"
+msgid "Make the taskbar, Start, the menus and the Raye Shade windows see-through like glass, with what is behind them blurred. Needs Transparency effects"
+msgstr "Hace que la barra de tareas, Inicio, los menús y las ventanas de Raye Shade sean transparentes como el cristal, con el fondo desenfocado. Requiere los Efectos de transparencia"
+
+msgctxt "@title"
+msgid "Floating taskbar"
+msgstr "Barra de tareas flotante"
+
+msgctxt "@info"
+msgid "Lift the taskbar off the screen edge and round its corners. It goes back to the edge while a window is maximized"
+msgstr "Separa la barra de tareas del borde de la pantalla y redondea sus esquinas. Vuelve al borde mientras hay una ventana maximizada"
+
+msgctxt "@info"
+msgid "Desktop entry animations follow the reduced-motion setting and stay off when animation effects are disabled. Animated Wallpapers keeps playing because it is an explicit choice."
+msgstr "Las animaciones de entrada del escritorio respetan el ajuste de reducción de movimiento y no se muestran si los efectos de animación están desactivados. Los fondos de pantalla animados siguen en marcha porque son una elección suya."

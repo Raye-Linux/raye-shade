@@ -75,8 +75,8 @@ warm_dir 1 "$root"/usr/share/rift/signin/icons
 
 # The supplied static wallpapers, and the Animated Wallpaper plugin with
 # both theme animations and their still pictures.
-warm "$root"/usr/share/wallpapers/Rift/contents/images/1671x941.png \
-     "$root"/usr/share/wallpapers/Rift-Lumen/contents/images/1672x941.png \
+warm "$root"/usr/share/wallpapers/Rift/contents/images/3840x2160.png \
+     "$root"/usr/share/wallpapers/Rift-Lumen/contents/images/3840x2160.png \
      "$root"/usr/share/wallpapers/Rift/metadata.json \
      "$root"/usr/share/wallpapers/Rift-Lumen/metadata.json
 warm_dir 4 "$root"/usr/share/plasma/wallpapers/org.rift.animated

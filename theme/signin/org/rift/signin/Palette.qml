@@ -32,7 +32,7 @@ QtObject {
 
     // The default Rift picture for a screen <pixelHeight> device pixels high.
     function defaultPicture(pixelHeight) {
-        return wallpaperDir.toString() + "1671x941.png"
+        return wallpaperDir.toString() + "3840x2160.png"
     }
 
     // The same picture blurred and tinted at build time, for the software

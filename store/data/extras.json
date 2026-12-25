@@ -115,6 +115,10 @@
             "version": "2.1.9",
             "url": "https://github.com/balena-io/etcher/releases/download/v2.1.9/balena-etcher_2.1.9_amd64.deb",
             "sha256": "7e0d0e0986e5d0f3d9c03a4c0004f9891235150e0da99fa0bc332d8c03f1a4c0",
+            "updates": {
+                "github": "balena-io/etcher",
+                "asset": "balena-etcher_{version}_amd64.deb"
+            },
             "categories": [
                 "Utility",
                 "System"
@@ -146,6 +150,10 @@
             "version": "2026.5",
             "url": "https://github.com/mullvad/mullvadvpn-app/releases/download/2026.5/MullvadVPN-2026.5_amd64.deb",
             "sha256": "aa6bd00452588597f50e8ca2f02bb91e9c295c4f01b0ae907354552e7428e7ab",
+            "updates": {
+                "github": "mullvad/mullvadvpn-app",
+                "asset": "MullvadVPN-{version}_amd64.deb"
+            },
             "categories": [
                 "Network",
                 "Security"
