@@ -97,7 +97,7 @@ QQC2.ApplicationWindow {
     }
 
     background: Rectangle {
-        // clearer with the Glassy add-on
+        // clearer with the Liquid Glass add-on
         color: !effects.translucent ? Theme.backdropSolid
              : addons.glassy ? Qt.alpha(Theme.backdrop, 0.66) : Theme.backdrop
     }

@@ -125,7 +125,7 @@ Item {
                 anchors.margins: -(index + 1) * 2
                 anchors.topMargin: -(index + 1) * 2 + 2
                 radius: ShellTokens.radiusFlyout + (index + 1) * 2
-                color: Qt.rgba(0, 0, 0, Tokens.night ? 0.08 : 0.03)
+                color: Qt.rgba(0, 0, 0, ShellSettings.glassy ? 0.015 : Tokens.night ? 0.08 : 0.03)
             }
         }
 

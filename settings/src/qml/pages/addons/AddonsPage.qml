@@ -68,8 +68,8 @@ PageScaffold {
         searchId: "glassy"
         iconName: "org.rift.settings-addons"
         iconFallback: "preferences-desktop"
-        title: i18nc("@title", "Glassy desktop")
-        description: i18nc("@info", "Make the taskbar, Start, the menus and the Raye Shade windows see-through like glass, with what is behind them blurred. Needs Transparency effects")
+        title: i18nc("@title", "Liquid Glass")
+        description: i18nc("@info", "Turn the taskbar, Start and the menus into clear liquid glass: their edges bend what is behind them and catch the light. Needs Transparency effects")
         checked: addons.glassy
         onToggled: addons.glassy = checked
     }

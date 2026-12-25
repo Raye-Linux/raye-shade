@@ -311,6 +311,28 @@ void AppearanceSettings::applyMenuGlass(bool glassy)
                                                                   QStringLiteral("reparseConfiguration")));
 }
 
+void AppearanceSettings::applyGlassBlur(bool glassy)
+{
+    const int light = 3;
+    KSharedConfigPtr kwinrc = KSharedConfig::openConfig(QStringLiteral("kwinrc"));
+    kwinrc->reparseConfiguration();
+    KConfigGroup blur = kwinrc->group(QStringLiteral("Effect-blur"));
+    const KConfig user(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QLatin1String("/kwinrc"), KConfig::SimpleConfig);
+    const int chosen = user.group(QStringLiteral("Effect-blur")).readEntry("BlurStrength", -1);
+    if (chosen != (glassy ? -1 : light))
+        return;
+    if (glassy)
+        blur.writeEntry("BlurStrength", light);
+    else
+        blur.revertToDefault("BlurStrength");
+    kwinrc->sync();
+    // the blur reads its group again when told by name
+    QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.kde.KWin"), QStringLiteral("/Effects"),
+                                                       QStringLiteral("org.kde.kwin.Effects"), QStringLiteral("reconfigureEffect"));
+    call << QStringLiteral("blur");
+    QDBusConnection::sessionBus().send(call);
+}
+
 QColor AppearanceSettings::accentOf(const KConfigGroup &general, const KConfigGroup &selection)
 {
     const QColor accent = general.readEntry("AccentColor", QColor());

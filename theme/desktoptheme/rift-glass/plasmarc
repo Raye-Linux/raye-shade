@@ -1,4 +1,4 @@
-# The Glassy add-on: only the taskbar is drawn here, all the rest is rift's.
+# The Liquid Glass add-on: only the taskbar is drawn here, all the rest is rift's.
 # Clearer than rift and more saturated behind, which is what reads as glass.
 [ContrastEffect]
 enabled=true

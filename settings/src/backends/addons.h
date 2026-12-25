@@ -5,7 +5,7 @@
 //   DesktopIconOutline      neutral 3 x 3 rounded icon placement grid (default on)
 //   DesktopEntryAnimations  wallpaper fade/zoom + taskbar reveal (default on)
 //   AnimatedWallpaper       theme-matched animated wallpaper (default off)
-//   Glassy                  see-through glass taskbar, menus and windows (default off)
+//   Glassy                  Liquid Glass: clear glass that bends what is behind it (default off)
 //   FloatingTaskbar         the taskbar floats off the screen edge (default off)
 //   SystemMonitor           CPU, GPU and memory use on the taskbar (default on)
 //   FrutigerAero            glossy theme wallpaper; no switch: seven clicks on

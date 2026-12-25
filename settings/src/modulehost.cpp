@@ -363,7 +363,7 @@ bool FrameSettings::applyLook(const QString &id)
     connect(process, &QProcess::finished, this, [this, process, id] {
         // the tool wrote kdeglobals: read which look is current again
         KSharedConfig::openConfig(QStringLiteral("kdeglobals"))->reparseConfiguration();
-        // one of our looks: keep the Glassy add-on's taskbar
+        // one of our looks: keep the Liquid Glass add-on's taskbar
         if (id.startsWith(QLatin1String("org.rift."))) {
             AppearanceSettings::applyPlasmaStyle(AddonsSettings::glassyEnabled());
             AppearanceSettings::applyFloating(AddonsSettings::floatingTaskbarEnabled());
