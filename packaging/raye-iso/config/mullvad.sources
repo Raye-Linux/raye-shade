@@ -1,4 +1,4 @@
-# Mullvad VPN, straight from Mullvad: the app is not in Ubuntu's archive.
+# Updates for Mullvad VPN, straight from Mullvad. The Store installs the app.
 # mullvad.pref lets nothing but Mullvad's own packages come from here.
 Types: deb
 URIs: https://repository.mullvad.net/deb/stable
