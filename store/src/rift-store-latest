@@ -9,13 +9,15 @@ import json
 import re
 import urllib.request
 
-API = "https://api.github.com/repos/{repo}/releases/latest"
+API = "https://api.github.com/repos/{repo}/releases?per_page=30"
 REPO = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 VERSION = re.compile(r"^[0-9][A-Za-z0-9.+~-]{0,63}$")
 DIGEST = re.compile(r"^sha256:([0-9a-f]{64})$")
 
 
 def fetch_latest(repo, opener=None):
+    """The repository's recent releases. Not GitHub's "latest" one: Mullvad's
+    is often its Android app."""
     if not REPO.match(repo):
         raise ValueError("bad GitHub repository")
     opener = opener or urllib.request.build_opener()
@@ -25,7 +27,11 @@ def fetch_latest(repo, opener=None):
 
 
 def pick(release, asset):
-    """(version, https url, sha256 or None) of the release's asset, or None."""
+    """(version, https url, sha256 or None) of the release's asset, or None.
+    Of a list of releases, the highest version that has the asset."""
+    if isinstance(release, list):
+        found = [f for f in (pick(r, asset) for r in release) if f]
+        return max(found, key=lambda f: numbers(f[0]), default=None)
     if not isinstance(release, dict) or release.get("draft") or release.get("prerelease"):
         return None
     tag = str(release.get("tag_name", ""))

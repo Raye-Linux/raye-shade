@@ -59,8 +59,8 @@ for f in \
     usr/share/rift/signin/rift-night-blur-3840.jpg \
     usr/share/rift/signin/first-login-marker.png \
     usr/share/rift/signin/icons/power.svg \
-    usr/share/wallpapers/Rift/contents/images/1671x941.png \
-    usr/share/wallpapers/Rift-Lumen/contents/images/1672x941.png \
+    usr/share/wallpapers/Rift/contents/images/3840x2160.png \
+    usr/share/wallpapers/Rift-Lumen/contents/images/3840x2160.png \
     usr/share/wallpapers/Rift/metadata.json \
     usr/share/plasma/wallpapers/org.rift.animated/contents/ui/main.qml \
     usr/share/plasma/wallpapers/org.rift.animated/metadata.json \
@@ -116,8 +116,8 @@ ok "warms the desktop plasmoids" 'warmed usr/share/plasma/plasmoids/org.rift.sta
 ok "warms the OSD QML" 'warmed usr/share/rift/shell/osd/Volume.qml'
 ok "warms the lock screen overlay" 'warmed usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/LockScreen.qml'
 ok "warms the desktop theme" 'warmed usr/share/plasma/desktoptheme/rift/widgets/background.svg'
-ok "warms the dark wallpaper" 'warmed usr/share/wallpapers/Rift/contents/images/1671x941.png'
-ok "warms the light wallpaper" 'warmed usr/share/wallpapers/Rift-Lumen/contents/images/1672x941.png'
+ok "warms the dark wallpaper" 'warmed usr/share/wallpapers/Rift/contents/images/3840x2160.png'
+ok "warms the light wallpaper" 'warmed usr/share/wallpapers/Rift-Lumen/contents/images/3840x2160.png'
 ok "warms the animated wallpaper plugin" 'warmed usr/share/plasma/wallpapers/org.rift.animated/contents/ui/main.qml'
 ok "warms the dark animation" 'warmed usr/share/rift/wallpapers/motion/sombre_rapide_4K.mp4'
 ok "warms the light animation" 'warmed usr/share/rift/wallpapers/motion/clair_rapide_4K.mp4'

@@ -146,7 +146,7 @@ first-desktop service creates localized folders/Recycle Bin and runs first-run.
   sync helper `/usr/libexec/rift-color-sync` installed from
   `theme/session/rift-color-sync`; `theme/tokens/accent.py` and color-sync
   honour `kdedefaults/kdeglobals`; exact supplied Dark/Light PNG wallpapers
-  (`1671x941.png` in `Rift`, `1672x941.png` in `Rift-Lumen`);
+  (`3840x2160.png` in `Rift` and in `Rift-Lumen`);
   64-frame Plymouth morph animation
   and smaller installer icon (`theme/art/installer_icon.py`).
 - **Shell (`theme/shell/`)**: QML/C++ plugin `org.rift.shell` and plasmoids

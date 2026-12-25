@@ -38,7 +38,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "assets", "signin")
 WALLPAPER = os.path.join(ROOT, "wallpaper", "Rift", "contents", "images",
-                         "1671x941.png")
+                         "3840x2160.png")
 
 # the sign-in palette (lock-login spec, section 3.0)
 NIGHT = (0x10, 0x10, 0x10)

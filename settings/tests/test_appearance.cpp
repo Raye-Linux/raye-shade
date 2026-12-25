@@ -252,10 +252,10 @@ private Q_SLOTS:
         const QStringList still = runScript(AppearanceSettings::themeWallpaperScript(QStringLiteral("light"), false, true), 1);
         QVERIFY(still.contains(QStringLiteral("0 plugin org.rift.animated")));
         QVERIFY(still.contains(QStringLiteral("0 Wallpaper/org.rift.animated/General Source=\"\"")));
-        QVERIFY(still.contains(QStringLiteral("0 Wallpaper/org.rift.animated/General Still=\"file:///usr/share/wallpapers/Rift-Lumen/contents/images/1672x941.png\"")));
+        QVERIFY(still.contains(QStringLiteral("0 Wallpaper/org.rift.animated/General Still=\"file:///usr/share/wallpapers/Rift-Lumen/contents/images/3840x2160.png\"")));
         QVERIFY(still.contains(QStringLiteral("0 Wallpaper/org.rift.animated/General Aero=true")));
-        QVERIFY(QFile::exists(QString::fromUtf8(QT_TESTCASE_SOURCEDIR) + QStringLiteral("/../theme/wallpaper/Rift-Lumen/contents/images/1672x941.png")));
-        QVERIFY(QFile::exists(QString::fromUtf8(QT_TESTCASE_SOURCEDIR) + QStringLiteral("/../theme/wallpaper/Rift/contents/images/1671x941.png")));
+        QVERIFY(QFile::exists(QString::fromUtf8(QT_TESTCASE_SOURCEDIR) + QStringLiteral("/../theme/wallpaper/Rift-Lumen/contents/images/3840x2160.png")));
+        QVERIFY(QFile::exists(QString::fromUtf8(QT_TESTCASE_SOURCEDIR) + QStringLiteral("/../theme/wallpaper/Rift/contents/images/3840x2160.png")));
         const QStringList moving = runScript(AppearanceSettings::themeWallpaperScript(QStringLiteral("dark"), true, true), 1);
         QVERIFY(moving.contains(QStringLiteral("0 Wallpaper/org.rift.animated/General Source=\"file:///usr/share/rift/wallpapers/motion/sombre_rapide_4K.mp4\"")));
         QVERIFY(moving.contains(QStringLiteral("0 Wallpaper/org.rift.animated/General Aero=true")));

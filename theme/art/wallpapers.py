@@ -279,7 +279,7 @@ def night(w, h, grain=1.8):
 # --- the packages ------------------------------------------------------
 
 # folder: (Name, Name[fr], draw)
-# Rift (1671x941.png) and Rift-Lumen (1672x941.png) are the exact supplied
+# Rift and Rift-Lumen (3840x2160.png) are 4K masters of the supplied
 # PNG wallpapers, named <width>x<height>.png as Plasma requires: never drawn,
 # never overwritten here.
 WALLPAPERS = {

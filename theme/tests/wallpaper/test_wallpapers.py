@@ -1,5 +1,5 @@
-# The Raye Shade wallpapers: the Dark and Light defaults and Contour are the
-# exact supplied artwork (1671x941.png / 1672x941.png),
+# The Raye Shade wallpapers: the Dark and Light defaults are 4K masters of the
+# supplied artwork (3840x2160.png), Contour is the exact file (1672x941.png),
 # and the remaining Rift-* wallpapers are drawn by art/wallpapers.py.
 import hashlib
 import json
@@ -15,12 +15,12 @@ INSTALL = (REPO / "debian" / "rift-theme.install").read_text(encoding="utf-8")
 FIXED = sorted(p for p in WALL.iterdir()
                if p.name.startswith("Rift") and (p / "contents" / "images").is_dir())
 SUPPLIED = {
-    "Rift": ("1671x941.png",
-             "49db41b76f3dbdb4a9ec17aded10b704e5775dd43a4c66a9a6aebdbd70ebb2b4",
-             (1671, 941)),
-    "Rift-Lumen": ("1672x941.png",
-                   "86c83144293a57b1bdae1aed2e260330108dc734143eadca0f1d6c9f96febb49",
-                   (1672, 941)),
+    "Rift": ("3840x2160.png",
+             "f0c1c5d28f35374851949324d428c4a4210f650be5eba68abbd21e6a66096821",
+             (3840, 2160)),
+    "Rift-Lumen": ("3840x2160.png",
+                   "d5c3b451aa0f721772fa4650946406e428431c16c274a962c0125c57353757f6",
+                   (3840, 2160)),
     "Rift-Contour": ("1672x941.png",
                      "1a545e71979827539d6e361e87f1f4a5390f8f028ea7dd9ed8ff101569a72013",
                      (1672, 941)),
@@ -90,8 +90,7 @@ def test_default_wallpapers_use_plasma_resolution_filenames(name):
 
 @pytest.mark.parametrize("name", sorted(SUPPLIED))
 def test_default_wallpapers_are_the_exact_supplied_assets(name):
-    """Byte-for-byte the supplied PNG files at their native size (near 16:9),
-    never recreated, redrawn, resized or stretched."""
+    """Byte-for-byte the chosen PNG files, so a build never swaps one."""
     filename, digest, size = SUPPLIED[name]
     pkg = WALL / name
     files = pictures(pkg)

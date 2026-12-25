@@ -47,8 +47,8 @@ def test_each_mp4_has_a_matching_still_and_metadata_preset():
 
 def test_animated_and_still_wallpapers_share_one_palette():
     """Switching between them must not jump in colour."""
-    for key, still in (("sombre_rapide_4K", "Rift/contents/images/1671x941.png"),
-                       ("clair_rapide_4K", "Rift-Lumen/contents/images/1672x941.png")):
+    for key, still in (("sombre_rapide_4K", "Rift/contents/images/3840x2160.png"),
+                       ("clair_rapide_4K", "Rift-Lumen/contents/images/3840x2160.png")):
         means = []
         for path in (MOTION / f"{key}.jpg", REPO / "wallpaper" / still):
             with Image.open(path) as im:

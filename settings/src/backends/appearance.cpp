@@ -218,9 +218,7 @@ QString AppearanceSettings::themeWallpaperScript(const QString &mode, bool anima
     }
     if (aero) {
         // the theme's own picture, drawn by the plugin that has the gloss
-        const QUrl picture(themeImage(mode).toString()
-                           + (mode == QLatin1String("light") ? QLatin1String("contents/images/1672x941.png")
-                                                             : QLatin1String("contents/images/1671x941.png")));
+        const QUrl picture(themeImage(mode).toString() + QLatin1String("contents/images/3840x2160.png"));
         return BackgroundSettings::animatedScript(QUrl(), picture, false, false, true);
     }
     return BackgroundSettings::pictureScript(themeImage(mode), BackgroundSettings::fillModeNumber(QStringLiteral("fill")));
@@ -409,8 +407,7 @@ bool AppearanceSettings::setMode(const QString &mode)
 
 void AppearanceSettings::applyWallpaper(const QString &id)
 {
-    // The theme owns its wallpaper: Dark is the supplied 1671x941.png
-    // (Rift) and Light the supplied 1672x941.png (Rift-Lumen), on
+    // The theme owns its wallpaper: Dark is Rift and Light is Rift-Lumen, on
     // every desktop; with the Animated Wallpaper add-on on it is the matching
     // Rift motion file instead. plasma-apply-lookandfeel writes
     // kdeglobals/kdedefaults but does not tell a running Plasma shell to switch

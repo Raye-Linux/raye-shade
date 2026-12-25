@@ -48,7 +48,9 @@ MAX_RESPONSE = 16 * 1024 * 1024
 # what the Store accepts to read (src/catalog.cpp)
 MAX_FILE = 32 * 1024 * 1024
 USER_AGENT = "rift-store-feeds/1.0"
-UPDATES_URL = "https://dl.rift.example/store/extras-updates.json"
+# a signed list of newer app versions (tools/refresh-extra-updates makes it).
+# Nobody publishes one yet; the apps follow their makers' GitHub releases.
+UPDATES_URL = ""
 UPDATES = "extras-updates.json"
 UPDATES_MAX = 1024 * 1024
 SIGNATURE_MAX = 64 * 1024

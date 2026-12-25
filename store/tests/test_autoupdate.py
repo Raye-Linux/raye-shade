@@ -57,6 +57,13 @@ class TestLatest(unittest.TestCase):
         pre = dict(release(), prerelease=True)
         self.assertIsNone(latest["pick"](pre, "App-v{version}.AppImage"))
 
+    def test_the_highest_stable_release_with_the_asset_of_several(self):
+        phone = dict(release(name="App-{version}.apk"), tag_name="android/9.0")
+        pre = dict(release(), prerelease=True)
+        old = dict(release(name="App-v1.9.0.AppImage"), tag_name="v1.9.0")
+        self.assertEqual(latest["pick"]([phone, pre, old, release()], "App-v{version}.AppImage")[0], "2.0.0")
+        self.assertIsNone(latest["pick"]([phone, pre], "App-v{version}.AppImage"))
+
     def test_no_digest_gives_none_for_it(self):
         self.assertIsNone(latest["pick"](release(sha=None), "App-v{version}.AppImage")[2])
 
