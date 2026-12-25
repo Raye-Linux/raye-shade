@@ -331,3 +331,138 @@ msgstr "In diesem ISO enthalten"
 
 msgid "No tools match your search."
 msgstr "Keine Werkzeuge entsprechen Ihrer Suche."
+
+msgid "Scanning"
+msgstr "Aufklärung"
+
+msgid "Web"
+msgstr "Web"
+
+msgid "Passwords"
+msgstr "Passwörter"
+
+msgid "Attack"
+msgstr "Angriff"
+
+msgid "Forensics"
+msgstr "Forensik"
+
+msgid "Malware"
+msgstr "Malware"
+
+msgid "Utilities"
+msgstr "Werkzeuge"
+
+msgid "Find devices, people and weak points"
+msgstr "Geräte, Personen und Schwachstellen finden"
+
+msgid "Test websites and databases"
+msgstr "Websites und Datenbanken testen"
+
+msgid "Networks, Wi-Fi and calls"
+msgstr "Netzwerke, WLAN und Anrufe"
+
+msgid "Check how strong passwords are"
+msgstr "Prüfen, wie stark Passwörter sind"
+
+msgid "See how far an intruder gets"
+msgstr "Sehen, wie weit ein Eindringling kommt"
+
+msgid "Recover and study traces"
+msgstr "Spuren sichern und untersuchen"
+
+msgid "Take programs and viruses apart"
+msgstr "Programme und Viren zerlegen"
+
+msgid "Handy tools and reports"
+msgstr "Praktische Helfer und Berichte"
+
+msgid "Ready: %1 · %2 tools"
+msgstr "Bereit: %1 · gesamt: %2"
+
+msgid "All tools"
+msgstr "Alle Werkzeuge"
+
+msgid "Ready to use"
+msgstr "Einsatzbereit"
+
+msgid "More tools"
+msgstr "Weitere Werkzeuge"
+
+msgid "Reconnaissance"
+msgstr "Erkundung"
+
+msgid "OSINT"
+msgstr "OSINT"
+
+msgid "Vulnerabilities"
+msgstr "Schwachstellen"
+
+msgid "Websites"
+msgstr "Websites"
+
+msgid "Databases"
+msgstr "Datenbanken"
+
+msgid "Network analysis"
+msgstr "Netzwerkanalyse"
+
+msgid "Wireless"
+msgstr "Drahtlos"
+
+msgid "VoIP"
+msgstr "VoIP"
+
+msgid "Exploitation"
+msgstr "Exploitation"
+
+msgid "Post-exploitation"
+msgstr "Post-Exploitation"
+
+msgid "Social engineering"
+msgstr "Social Engineering"
+
+msgid "Active Directory"
+msgstr "Active Directory"
+
+msgid "Reverse engineering"
+msgstr "Reverse Engineering"
+
+msgid "Malware analysis"
+msgstr "Malware-Analyse"
+
+msgid "Fuzzing"
+msgstr "Fuzzing"
+
+msgid "Hardware"
+msgstr "Hardware"
+
+msgid "Reports"
+msgstr "Berichte"
+
+msgid "Working…"
+msgstr "Wird ausgeführt…"
+
+msgid "Installed"
+msgstr "Installiert"
+
+msgid "Not installed"
+msgstr "Nicht installiert"
+
+msgid "Unsupported"
+msgstr "Nicht unterstützt"
+
+msgid "Requires hardware, driver or service"
+msgstr "Benötigt Hardware, Treiber oder Dienst"
+
+msgid "Installed but failing"
+msgstr "Installiert, aber fehlerhaft"
+
+msgid "Available from the Ubuntu archive when the tools helper is installed."
+msgstr "Im Ubuntu-Archiv verfügbar, wenn der Werkzeughelfer installiert ist."
+
+msgid "Install"
+msgstr "Installieren"
+
+msgid "Repair"
+msgstr "Reparieren"

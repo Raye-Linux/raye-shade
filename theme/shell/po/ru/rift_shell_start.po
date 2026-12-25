@@ -330,3 +330,138 @@ msgstr "Включено в этот ISO"
 
 msgid "No tools match your search."
 msgstr "Ни один инструмент не соответствует вашему запросу."
+
+msgid "Scanning"
+msgstr "Разведка"
+
+msgid "Web"
+msgstr "Веб"
+
+msgid "Passwords"
+msgstr "Пароли"
+
+msgid "Attack"
+msgstr "Атака"
+
+msgid "Forensics"
+msgstr "Экспертиза"
+
+msgid "Malware"
+msgstr "Вирусы"
+
+msgid "Utilities"
+msgstr "Утилиты"
+
+msgid "Find devices, people and weak points"
+msgstr "Найти устройства, людей и уязвимости"
+
+msgid "Test websites and databases"
+msgstr "Проверить сайты и базы данных"
+
+msgid "Networks, Wi-Fi and calls"
+msgstr "Сети, Wi-Fi и звонки"
+
+msgid "Check how strong passwords are"
+msgstr "Проверить надёжность паролей"
+
+msgid "See how far an intruder gets"
+msgstr "Узнать, как далеко зайдёт взломщик"
+
+msgid "Recover and study traces"
+msgstr "Восстановить и изучить следы"
+
+msgid "Take programs and viruses apart"
+msgstr "Разобрать программы и вирусы"
+
+msgid "Handy tools and reports"
+msgstr "Полезные инструменты и отчёты"
+
+msgid "Ready: %1 · %2 tools"
+msgstr "Готово: %1 · всего: %2"
+
+msgid "All tools"
+msgstr "Все инструменты"
+
+msgid "Ready to use"
+msgstr "Готовы к работе"
+
+msgid "More tools"
+msgstr "Другие инструменты"
+
+msgid "Reconnaissance"
+msgstr "Рекогносцировка"
+
+msgid "OSINT"
+msgstr "OSINT"
+
+msgid "Vulnerabilities"
+msgstr "Уязвимости"
+
+msgid "Websites"
+msgstr "Сайты"
+
+msgid "Databases"
+msgstr "Базы данных"
+
+msgid "Network analysis"
+msgstr "Анализ сети"
+
+msgid "Wireless"
+msgstr "Беспроводные сети"
+
+msgid "VoIP"
+msgstr "VoIP"
+
+msgid "Exploitation"
+msgstr "Эксплуатация"
+
+msgid "Post-exploitation"
+msgstr "Постэксплуатация"
+
+msgid "Social engineering"
+msgstr "Социальная инженерия"
+
+msgid "Active Directory"
+msgstr "Active Directory"
+
+msgid "Reverse engineering"
+msgstr "Обратная разработка"
+
+msgid "Malware analysis"
+msgstr "Анализ вирусов"
+
+msgid "Fuzzing"
+msgstr "Фаззинг"
+
+msgid "Hardware"
+msgstr "Оборудование"
+
+msgid "Reports"
+msgstr "Отчёты"
+
+msgid "Working…"
+msgstr "Выполняется…"
+
+msgid "Installed"
+msgstr "Установлено"
+
+msgid "Not installed"
+msgstr "Не установлено"
+
+msgid "Unsupported"
+msgstr "Не поддерживается"
+
+msgid "Requires hardware, driver or service"
+msgstr "Требуется устройство, драйвер или служба"
+
+msgid "Installed but failing"
+msgstr "Установлено, но не работает"
+
+msgid "Available from the Ubuntu archive when the tools helper is installed."
+msgstr "Доступно в архиве Ubuntu, если установлен помощник инструментов."
+
+msgid "Install"
+msgstr "Установить"
+
+msgid "Repair"
+msgstr "Исправить"

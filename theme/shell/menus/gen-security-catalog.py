@@ -62,6 +62,19 @@ CATEGORY_ICONS = {
 }
 DEFAULT_ICON = "applications-other"
 
+# The families Start shows: every category is in exactly one of them.
+# Their words are in start/SecurityNames.qml, where they are translated.
+GROUPS = [
+    ("scan", "crosshairs", ["Reconnaissance", "OSINT", "Vulnerability Assessment"]),
+    ("web", "globe", ["Web Security", "Databases"]),
+    ("network", "network-wireless", ["Network Analysis", "Wireless", "VoIP"]),
+    ("passwords", "lock", ["Password Auditing"]),
+    ("attack", "flag", ["Exploitation", "Post-Exploitation", "Active Directory Auditing", "Social Engineering"]),
+    ("forensics", "fingerprint", ["Forensics"]),
+    ("malware", "format-text-code", ["Malware Analysis", "Reverse Engineering", "Fuzzing", "Hardware"]),
+    ("utilities", "configure", ["Utilities", "Reporting"]),
+]
+
 # Tools verified present in the image and given a clickable launcher there.
 # Everything else in the pack is catalog-only: shown as "Not included in
 # this ISO", with no launcher. Never add an entry here without the local
@@ -268,6 +281,11 @@ def render(data, tools, categories, packages, kali):
                 "launcherId", "installable", "package", "packages", "installSource", "note")})
     extra = sorted(sources.values(), key=lambda r: r["name"].lower())
     categories = categories + sorted({r["category"] for r in extra} - set(categories))
+    grouped = [c for _, _, members in GROUPS for c in members]
+    if sorted(grouped) != sorted(categories):
+        raise ValueError("GROUPS must hold every category exactly once: "
+                         + ", ".join(sorted(set(grouped) ^ set(categories))))
+    groups = [{"id": gid, "icon": icon, "categories": members} for gid, icon, members in GROUPS]
     # one line per Kali tool, so the file stays readable
     pack = json.dumps(records, ensure_ascii=False, indent=4)
     everything = pack[:-2] + "".join(
@@ -283,8 +301,11 @@ def render(data, tools, categories, packages, kali):
         "var osTarget = " + json.dumps(data.get("os_target", ""), ensure_ascii=False),
         "var toolCount = " + json.dumps(len(records)),
         "",
-        "// The categories in catalog order; names are catalog data, never translated.",
+        "// The categories in catalog order.",
         "var categories = " + json.dumps(categories, ensure_ascii=False, indent=4),
+        "",
+        "// The families Start shows, each with its categories.",
+        "var groups = " + json.dumps(groups, ensure_ascii=False, indent=4),
         "",
         "// Every tool of the pack, with its catalog fields verbatim, then the",
         "// Kali Linux tools. Only available tools are in the image; installable",
@@ -318,6 +339,23 @@ def render(data, tools, categories, packages, kali):
         "            out.push(tools[i])",
         "    }",
         "    return out",
+        "}",
+        "",
+        "// The family of a category.",
+        "function groupOf(category) {",
+        "    for (var i = 0; i < groups.length; ++i) {",
+        "        if (groups[i].categories.indexOf(category) >= 0)",
+        "            return groups[i]",
+        "    }",
+        "    return null",
+        "}",
+        "",
+        "function groupById(id) {",
+        "    for (var i = 0; i < groups.length; ++i) {",
+        "        if (groups[i].id === id)",
+        "            return groups[i]",
+        "    }",
+        "    return null",
         "}",
         "",
         "function toolById(id) {",

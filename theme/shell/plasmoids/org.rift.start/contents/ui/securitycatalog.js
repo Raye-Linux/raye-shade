@@ -7,7 +7,7 @@ var catalogVersion = "1.0"
 var osTarget = "Raye Shade"
 var toolCount = 663
 
-// The categories in catalog order; names are catalog data, never translated.
+// The categories in catalog order.
 var categories = [
     "Reconnaissance",
     "OSINT",
@@ -29,6 +29,78 @@ var categories = [
     "Post-Exploitation",
     "Social Engineering",
     "VoIP"
+]
+
+// The families Start shows, each with its categories.
+var groups = [
+    {
+        "id": "scan",
+        "icon": "crosshairs",
+        "categories": [
+            "Reconnaissance",
+            "OSINT",
+            "Vulnerability Assessment"
+        ]
+    },
+    {
+        "id": "web",
+        "icon": "globe",
+        "categories": [
+            "Web Security",
+            "Databases"
+        ]
+    },
+    {
+        "id": "network",
+        "icon": "network-wireless",
+        "categories": [
+            "Network Analysis",
+            "Wireless",
+            "VoIP"
+        ]
+    },
+    {
+        "id": "passwords",
+        "icon": "lock",
+        "categories": [
+            "Password Auditing"
+        ]
+    },
+    {
+        "id": "attack",
+        "icon": "flag",
+        "categories": [
+            "Exploitation",
+            "Post-Exploitation",
+            "Active Directory Auditing",
+            "Social Engineering"
+        ]
+    },
+    {
+        "id": "forensics",
+        "icon": "fingerprint",
+        "categories": [
+            "Forensics"
+        ]
+    },
+    {
+        "id": "malware",
+        "icon": "format-text-code",
+        "categories": [
+            "Malware Analysis",
+            "Reverse Engineering",
+            "Fuzzing",
+            "Hardware"
+        ]
+    },
+    {
+        "id": "utilities",
+        "icon": "configure",
+        "categories": [
+            "Utilities",
+            "Reporting"
+        ]
+    }
 ]
 
 // Every tool of the pack, with its catalog fields verbatim, then the
@@ -1527,6 +1599,23 @@ function filter(query, category) {
             out.push(tools[i])
     }
     return out
+}
+
+// The family of a category.
+function groupOf(category) {
+    for (var i = 0; i < groups.length; ++i) {
+        if (groups[i].categories.indexOf(category) >= 0)
+            return groups[i]
+    }
+    return null
+}
+
+function groupById(id) {
+    for (var i = 0; i < groups.length; ++i) {
+        if (groups[i].id === id)
+            return groups[i]
+    }
+    return null
 }
 
 function toolById(id) {

@@ -358,3 +358,111 @@ msgstr "Inclus dans cette ISO"
 
 msgid "No tools match your search."
 msgstr "Aucun outil ne correspond à votre recherche."
+
+msgid "Scanning"
+msgstr "Repérage"
+
+msgid "Web"
+msgstr "Web"
+
+msgid "Passwords"
+msgstr "Mots de passe"
+
+msgid "Attack"
+msgstr "Attaque"
+
+msgid "Forensics"
+msgstr "Enquête"
+
+msgid "Malware"
+msgstr "Malware"
+
+msgid "Utilities"
+msgstr "Utilitaires"
+
+msgid "Find devices, people and weak points"
+msgstr "Trouver les appareils, les infos et les failles"
+
+msgid "Test websites and databases"
+msgstr "Tester les sites et les bases de données"
+
+msgid "Networks, Wi-Fi and calls"
+msgstr "Réseaux, Wi-Fi et appels"
+
+msgid "Check how strong passwords are"
+msgstr "Vérifier la solidité des mots de passe"
+
+msgid "See how far an intruder gets"
+msgstr "Voir jusqu'où irait un intrus"
+
+msgid "Recover and study traces"
+msgstr "Récupérer et étudier les traces"
+
+msgid "Take programs and viruses apart"
+msgstr "Décortiquer programmes et virus"
+
+msgid "Handy tools and reports"
+msgstr "Outils pratiques et rapports"
+
+msgid "Ready: %1 · %2 tools"
+msgstr "Prêts : %1 · %2 outils"
+
+msgid "All tools"
+msgstr "Tous les outils"
+
+msgid "Ready to use"
+msgstr "Prêts à utiliser"
+
+msgid "More tools"
+msgstr "Autres outils"
+
+msgid "Reconnaissance"
+msgstr "Reconnaissance"
+
+msgid "OSINT"
+msgstr "OSINT"
+
+msgid "Vulnerabilities"
+msgstr "Vulnérabilités"
+
+msgid "Websites"
+msgstr "Sites web"
+
+msgid "Databases"
+msgstr "Bases de données"
+
+msgid "Network analysis"
+msgstr "Analyse réseau"
+
+msgid "Wireless"
+msgstr "Sans-fil"
+
+msgid "VoIP"
+msgstr "VoIP"
+
+msgid "Exploitation"
+msgstr "Exploitation"
+
+msgid "Post-exploitation"
+msgstr "Post-exploitation"
+
+msgid "Social engineering"
+msgstr "Ingénierie sociale"
+
+msgid "Active Directory"
+msgstr "Active Directory"
+
+msgid "Reverse engineering"
+msgstr "Rétro-ingénierie"
+
+msgid "Malware analysis"
+msgstr "Analyse de malwares"
+
+msgid "Fuzzing"
+msgstr "Fuzzing"
+
+msgid "Hardware"
+msgstr "Matériel"
+
+msgid "Reports"
+msgstr "Rapports"
