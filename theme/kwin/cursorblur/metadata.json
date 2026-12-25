@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Category": "Appearance",
+        "Description": "A soft streak follows the pointer when it moves fast, with the Motion blur cursor add-on",
+        "Description[fr]": "Une traînée floue suit le pointeur quand il bouge vite, avec le module Flou de mouvement du curseur",
+        "EnabledByDefault": true,
+        "Name": "Motion blur cursor",
+        "Name[fr]": "Flou de mouvement du curseur"
+    },
+    "org.kde.kwin.effect": {
+        "internal": true
+    }
+}

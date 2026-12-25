@@ -96,6 +96,16 @@ PageScaffold {
         onToggled: addons.systemMonitor = checked
     }
 
+    NavCard {
+        objectName: "mouseSettingsCard"
+        Layout.fillWidth: true
+        iconName: "org.rift.settings-addons"
+        iconFallback: "preferences-desktop"
+        title: i18nc("@title", "Mouse settings")
+        description: i18nc("@info", "Turn on the motion blur cursor and change the other mouse options")
+        target: "devices/mouse#cursor-motion-blur"
+    }
+
     Text {
         Layout.fillWidth: true
         text: i18nc("@info", "Desktop entry animations follow the reduced-motion setting and stay off when animation effects are disabled. Animated Wallpapers keeps playing because it is an explicit choice.")

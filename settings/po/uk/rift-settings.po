@@ -11851,6 +11851,22 @@ msgctxt "@title"
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
+msgctxt "@title"
+msgid "Motion blur cursor"
+msgstr "Розмиття курсора в русі"
+
+msgctxt "@info"
+msgid "A soft streak follows the pointer when it moves fast"
+msgstr "М’який слід тягнеться за вказівником, коли він рухається швидко"
+
+msgctxt "@title"
+msgid "Mouse settings"
+msgstr "Параметри миші"
+
+msgctxt "@info"
+msgid "Turn on the motion blur cursor and change the other mouse options"
+msgstr "Увімкнути розмиття курсора в русі та змінити інші параметри миші"
+
 msgctxt "@info"
 msgid "Turn the taskbar, Start and the menus into clear liquid glass: their edges bend what is behind them and catch the light. Needs Transparency effects"
 msgstr "Перетворює панель завдань, «Пуск» і меню на прозоре рідке скло: їхні краї заломлюють тло й ловлять світло. Потрібні ефекти прозорості"

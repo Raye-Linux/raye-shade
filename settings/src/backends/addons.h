@@ -8,6 +8,7 @@
 //   Glassy                  Liquid Glass: clear glass that bends what is behind it (default off)
 //   FloatingTaskbar         the taskbar floats off the screen edge (default off)
 //   SystemMonitor           CPU, GPU and memory use on the taskbar (default on)
+//   CursorMotionBlur        a soft streak behind the pointer; its switch is in Mouse (default off)
 //   FrutigerAero            glossy theme wallpaper; no switch: seven clicks on
 //                           the version in System > About (default off)
 #pragma once
@@ -27,6 +28,7 @@ class AddonsSettings : public QObject
     Q_PROPERTY(bool glassy READ glassy WRITE setGlassy NOTIFY changed)
     Q_PROPERTY(bool floatingTaskbar READ floatingTaskbar WRITE setFloatingTaskbar NOTIFY changed)
     Q_PROPERTY(bool systemMonitor READ systemMonitor WRITE setSystemMonitor NOTIFY changed)
+    Q_PROPERTY(bool cursorMotionBlur READ cursorMotionBlur WRITE setCursorMotionBlur NOTIFY changed)
     Q_PROPERTY(bool frutigerAero READ frutigerAero WRITE setFrutigerAero NOTIFY changed)
 
 public:
@@ -46,6 +48,8 @@ public:
     void setFloatingTaskbar(bool on);
     bool systemMonitor() const;
     void setSystemMonitor(bool on);
+    bool cursorMotionBlur() const;
+    void setCursorMotionBlur(bool on);
     bool frutigerAero() const;
     void setFrutigerAero(bool on);
 

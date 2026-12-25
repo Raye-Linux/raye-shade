@@ -34,8 +34,9 @@ export PYTHONDONTWRITEBYTECODE = 1
 #   session/polkit  admin prompt                       -> rift-polkit-agent
 #   kwin/launchfeedback  ring beside the pointer while an app starts -> rift-shell
 #   kwin/liquidglass  lens at the edges of glass surfaces (add-on) -> rift-shell
+#   kwin/cursorblur   motion blur behind the pointer (add-on) -> rift-shell
 #   hyprland      the Rift session on Hyprland             -> rift-hyprland
-RIFT_TREES := style qml shell session/polkit kwin/launchfeedback kwin/liquidglass hyprland
+RIFT_TREES := style qml shell session/polkit kwin/launchfeedback kwin/liquidglass kwin/cursorblur hyprland
 RIFT_TREES_NOT_READY ?=
 TREES := $(filter-out $(RIFT_TREES_NOT_READY),\
 	$(patsubst %/CMakeLists.txt,%,$(wildcard $(addsuffix /CMakeLists.txt,$(RIFT_TREES)))))

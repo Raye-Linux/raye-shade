@@ -118,6 +118,9 @@ private Q_SLOTS:
             addons.setSystemMonitor(false);
             QCOMPARE(changed.count(), 7);
             QVERIFY(!addons.systemMonitor());
+            QVERIFY(!addons.cursorMotionBlur());
+            addons.setCursorMotionBlur(true);
+            QCOMPARE(changed.count(), 8);
             QVERIFY(addons.floatingTaskbar());
             QVERIFY(addons.animatedWallpaper());
             QCOMPARE(KConfig(file, KConfig::SimpleConfig).group(QStringLiteral("Addons")).readEntry("Glassy", false), true);
@@ -141,6 +144,7 @@ private Q_SLOTS:
             QVERIFY(again.floatingTaskbar());
             QVERIFY(!again.systemMonitor());
             QVERIFY(again.frutigerAero());
+            QVERIFY(again.cursorMotionBlur());
             QVERIFY(!again.glassy());
             QVERIFY(!again.animatedWallpaper());
             QCOMPARE(KConfig(file, KConfig::SimpleConfig).group(QStringLiteral("Addons"))

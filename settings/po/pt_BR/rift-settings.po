@@ -11778,6 +11778,22 @@ msgctxt "@title"
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
+msgctxt "@title"
+msgid "Motion blur cursor"
+msgstr "Desfoque de movimento do cursor"
+
+msgctxt "@info"
+msgid "A soft streak follows the pointer when it moves fast"
+msgstr "Um rastro suave segue o ponteiro quando ele se move rápido"
+
+msgctxt "@title"
+msgid "Mouse settings"
+msgstr "Configurações do mouse"
+
+msgctxt "@info"
+msgid "Turn on the motion blur cursor and change the other mouse options"
+msgstr "Ative o desfoque de movimento do cursor e altere as outras opções do mouse"
+
 msgctxt "@info"
 msgid "Turn the taskbar, Start and the menus into clear liquid glass: their edges bend what is behind them and catch the light. Needs Transparency effects"
 msgstr "Transforma a barra de tarefas, o Iniciar e os menus em vidro líquido transparente: as bordas distorcem o que está atrás e refletem a luz. Requer os Efeitos de transparência"
