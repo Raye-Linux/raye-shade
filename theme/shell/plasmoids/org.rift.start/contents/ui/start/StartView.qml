@@ -27,13 +27,19 @@ FocusScope {
     property string page: "pinned"
     property bool allWanted: false
     property bool securityWanted: false
+    // the family the catalog opens on, "" for all of them
+    property string securityGroup: ""
     readonly property string layout: ShellSettings.startLayout
     readonly property int extraTileHeight: grid.cellHeight - Menu.cellHeight
-    readonly property int pinnedRows: Menu.pinnedRows(height - 4 * extraTileHeight, layout)
+    // the cybersecurity row takes the place of a row of pins, or of
+    // recommendations when the layout keeps two rows of pins
+    readonly property int layoutRows: Menu.pinnedRows(height - 4 * extraTileHeight, layout)
+    readonly property int pinnedRows: Math.max(2, layoutRows - 1)
     // recent files, new apps and most used each have their own key; the
     // section goes when all three are off
-    readonly property int recommendedCount: Menu.recommendedCount(height - pinnedRows * extraTileHeight, layout,
+    readonly property int recommendedCount: Math.max(0, Menu.recommendedCount(height - pinnedRows * extraTileHeight, layout,
         ShellSettings.startRecommended || ShellSettings.startRecentApps || ShellSettings.startMostUsed)
+        - (layoutRows > 2 ? 0 : 2))
     readonly property int sidePadding: 32
 
     // Start opens on Pinned, page one, every time
@@ -49,6 +55,11 @@ FocusScope {
         grid.forceActiveFocus()
     }
 
+    function openSecurity(group) {
+        securityGroup = group
+        page = "security"
+    }
+
     function showMenu(id, inPinned, globalPoint) {
         const p = view.mapFromGlobal(globalPoint.x, globalPoint.y)
         appMenu.openFor(id, inPinned, p)
@@ -58,7 +69,7 @@ FocusScope {
     function focusChain() {
         const chain = [searchBox]
         if (page === "pinned") {
-            chain.push(grid)
+            chain.push(...securityRow.buttons(), grid)
             if (recommended.visible)
                 chain.push(recommended)
         } else if (page === "all") {
@@ -140,14 +151,29 @@ FocusScope {
             Behavior on x { NumberAnimation { duration: ShellTokens.durationNormal; easing: Motion.entrance } }
             Behavior on opacity { NumberAnimation { duration: ShellTokens.durationFast; easing: Motion.pointToPoint } }
 
+            // Cybersecurity first: this is what the system is for
+            SectionHeader {
+                id: securityRowHeader
+                width: parent.width
+                title: i18nd("rift_shell_start", "Cybersecurity")
+                buttonText: i18nd("rift_shell_start", "All tools")
+                onButtonClicked: view.openSecurity("")
+            }
+            SecurityGroups {
+                id: securityRow
+                objectName: "securityRow"
+                anchors { top: securityRowHeader.bottom; topMargin: 4; left: parent.left; right: parent.right }
+                compact: true
+                onPicked: group => view.openSecurity(group)
+            }
+
             SectionHeader {
                 id: pinnedHeader
+                anchors { top: securityRow.bottom; topMargin: 8 }
                 width: parent.width
                 title: i18nd("rift_shell_start", "Pinned")
                 buttonText: i18nd("rift_shell_start", "All apps")
                 onButtonClicked: view.page = "all"
-                secondButtonText: i18nd("rift_shell_start", "Cybersecurity")
-                onSecondButtonClicked: view.page = "security"
             }
 
             PinnedGrid {
@@ -254,10 +280,10 @@ FocusScope {
             SectionHeader {
                 id: securityHeader
                 width: parent.width
-                title: i18nd("rift_shell_start", "Cybersecurity")
+                title: securityLoader.item ? securityLoader.item.title : i18nd("rift_shell_start", "Cybersecurity")
                 buttonText: i18nd("rift_shell_start", "Back")
                 buttonBack: true
-                onButtonClicked: view.page = "pinned"
+                onButtonClicked: if (!securityLoader.item || !securityLoader.item.back()) view.page = "pinned"
                 secondButtonText: i18nd("rift_shell_start", "All apps")
                 onSecondButtonClicked: view.page = "all"
             }
@@ -270,7 +296,7 @@ FocusScope {
                     backend: view.backend
                     focus: true
                 }
-                onLoaded: if (view.page === "security") item.focusSearch()
+                onLoaded: if (view.page === "security") item.openGroup(view.securityGroup)
             }
         }
     }
@@ -283,7 +309,7 @@ FocusScope {
         if (page === "all" && allLoader.item)
             allLoader.item.forceActiveFocus()
         else if (page === "security" && securityLoader.item)
-            securityLoader.item.focusSearch()
+            securityLoader.item.openGroup(securityGroup)
         else if (page === "pinned")
             grid.forceActiveFocus()
     }

@@ -312,10 +312,10 @@ FocusScope {
         SectionHeader {
             id: securityHeader
             anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 16; rightMargin: 16; topMargin: 8 }
-            title: i18nd("rift_shell_start", "Cybersecurity")
+            title: securityLoader.item ? securityLoader.item.title : i18nd("rift_shell_start", "Cybersecurity")
             buttonText: i18nd("rift_shell_start", "Back")
             buttonBack: true
-            onButtonClicked: view.securityShown = false
+            onButtonClicked: if (!securityLoader.item || !securityLoader.item.back()) view.securityShown = false
         }
         Loader {
             id: securityLoader

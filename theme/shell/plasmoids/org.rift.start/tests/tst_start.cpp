@@ -1184,6 +1184,12 @@ private Q_SLOTS:
             QVERIFY(!got.property(u"icon"_s).toString().isEmpty());
         }
 
+        // the eight families hold every category once
+        QCOMPARE(m_catalog.evaluate(u"groups.length"_s).toInt(), 8);
+        QCOMPARE(m_catalog.evaluate(u"categories.every(c => groups.filter(g => g.categories.includes(c)).length === 1)"_s).toBool(), true);
+        QCOMPARE(m_catalog.evaluate(u"groups.reduce((n, g) => n + g.categories.length, 0) === categories.length"_s).toBool(), true);
+        QCOMPARE(m_catalog.evaluate(u"groupOf('Wireless').id"_s).toString(), u"network"_s);
+
         QCOMPARE(m_catalog.evaluate(u"filter('', '').length"_s).toInt(), total);
         QCOMPARE(m_catalog.evaluate(u"availableTools().length"_s).toInt(), 25);
         QCOMPARE(m_catalog.evaluate(u"availableTools()[0].id"_s).toString(), u"nmap"_s);
@@ -1207,11 +1213,13 @@ private Q_SLOTS:
         QObject *start = v->item->property("view").value<QObject *>();
         QVERIFY(start);
 
+        // the eight families are on the first page, above the pins
+        QCOMPARE(visibleNamed(v->item, u"securityGroup"_s).size(), 8);
         QQuickItem *catalogButton = nullptr;
-        for (QQuickItem *b : visibleNamed(v->item, u"sectionSecondButton"_s))
-            if (b->property("text").toString() == u"Cybersecurity"_s)
+        for (QQuickItem *b : visibleNamed(v->item, u"sectionButton"_s))
+            if (b->property("text").toString() == u"All tools"_s)
                 catalogButton = b;
-        QVERIFY2(catalogButton, "Cybersecurity link is not in the Pinned header");
+        QVERIFY2(catalogButton, "All tools is not on the first page");
         click(v.get(), catalogButton);
         QTRY_COMPARE(start->property("page").toString(), u"security"_s);
         QTRY_COMPARE(visibleNamed(v->item, u"securityView"_s).size(), 1);
@@ -1227,14 +1235,13 @@ private Q_SLOTS:
         QCOMPARE(noticeText->property("text").toString(),
                  u"Use these tools only on systems and networks you own or have explicit permission to assess."_s);
 
-        QQuickItem *chips = child(page, u"securityCategoryChips"_s);
+        // the first page: the families, then only what is ready to use
         QQuickItem *list = child(page, u"securityToolList"_s);
         QQuickItem *field = child(page, u"securitySearchField"_s);
-        QVERIFY(chips && list && field);
-        QTRY_VERIFY(chips->height() >= 24);
-        QVERIFY(list->mapToItem(page, QPointF(0, 0)).y()
-                >= chips->mapToItem(page, QPointF(0, chips->height())).y());
-        QTRY_COMPARE(list->property("count").toInt(), m_catalog.evaluate(u"toolCount"_s).toInt());
+        QVERIFY(list && field);
+        QTRY_COMPARE(list->property("count").toInt(), 25);
+        QTRY_COMPARE(visibleNamed(page, u"securityGroup"_s).size(), 8);
+        QVERIFY(visibleNamed(page, u"securityCategoryChip"_s).isEmpty());
         QTRY_VERIFY(field->hasActiveFocus());
 
         // typing finds Socat; its row is live and opens the local launcher
@@ -1257,7 +1264,7 @@ private Q_SLOTS:
 
         // a catalog-only tool says so, has no action and does not launch
         QMetaObject::invokeMethod(page, "reset");
-        QTRY_COMPARE(list->property("count").toInt(), m_catalog.evaluate(u"toolCount"_s).toInt());
+        QTRY_COMPARE(list->property("count").toInt(), 25);
         field->forceActiveFocus();
         QTRY_VERIFY(field->hasActiveFocus());
         for (const char c : {'G', 'h', 'i', 'd', 'r', 'a'})
@@ -1274,9 +1281,26 @@ private Q_SLOTS:
         QTest::qWait(50);
         QCOMPARE(int(backendCalls(v.get()).size()), before);
 
-        // the category chips filter the catalog, and search narrows within one
+        // a family opens on its tools, the ready ones first; its categories
+        // narrow it, and the search leaves it to look through everything
         QMetaObject::invokeMethod(page, "reset");
-        QTRY_COMPARE(list->property("count").toInt(), m_catalog.evaluate(u"toolCount"_s).toInt());
+        QTRY_COMPARE(list->property("count").toInt(), 25);
+        QQuickItem *network = nullptr;
+        QTRY_COMPARE(visibleNamed(page, u"securityGroup"_s).size(), 8);
+        for (QQuickItem *g : visibleNamed(page, u"securityGroup"_s))
+            if (g->property("groupId").toString() == u"network"_s)
+                network = g;
+        QVERIFY(network);
+        click(v.get(), network);
+        QCOMPARE(page->property("group").toString(), u"network"_s);
+        QTRY_COMPARE(list->property("count").toInt(), m_catalog.evaluate(
+            u"tools.filter(t => ['Network Analysis', 'Wireless', 'VoIP'].includes(t.category)).length"_s).toInt());
+        QCOMPARE(page->property("readyCount").toInt(), 4);
+        // the categories are in sight above the tools
+        QTRY_COMPARE(list->property("contentY").toReal(), list->property("originY").toReal());
+        QTRY_VERIFY(!visibleNamed(page, u"securityCategoryChip"_s).isEmpty());
+        QTRY_VERIFY(!visibleNamed(page, u"securityToolName"_s).isEmpty());
+        QCOMPARE(visibleNamed(page, u"securityToolName"_s).first()->property("text").toString(), u"Wireshark"_s);
         QQuickItem *wirelessChip = nullptr;
         for (QQuickItem *c : visibleNamed(page, u"securityCategoryChip"_s))
             if (c->property("categoryName").toString() == u"Wireless"_s)
@@ -1293,18 +1317,25 @@ private Q_SLOTS:
         QVERIFY(noticeTitle->isVisible());
         field->forceActiveFocus();
         QTRY_VERIFY(field->hasActiveFocus());
-        for (const char c : {'k', 'i', 's', 'm', 'e', 't'})
+        for (const char c : {'s', 'o', 'c', 'a', 't'})
             QTest::keyClick(v->window, c);
         QTRY_COMPARE(list->property("count").toInt(), 1);
         QTRY_COMPARE(visibleNamed(page, u"securityToolName"_s).size(), 1);
-        QCOMPARE(visibleNamed(page, u"securityToolName"_s).first()->property("text").toString(), u"Kismet"_s);
+        QCOMPARE(visibleNamed(page, u"securityToolName"_s).first()->property("text").toString(), u"Socat"_s);
 
-        // Back returns to Pinned; reopening Start resets the catalog filters
+        // Back goes one step at a time: the family, the families, Pinned;
+        // reopening Start resets the catalog filters
         QQuickItem *back = nullptr;
         for (QQuickItem *b : visibleNamed(v->item, u"sectionButton"_s))
             if (b->property("text").toString() == u"Back"_s)
                 back = b;
         QVERIFY(back);
+        click(v.get(), back);
+        QCOMPARE(page->property("query").toString(), QString());
+        QCOMPARE(page->property("group").toString(), u"network"_s);
+        click(v.get(), back);
+        QCOMPARE(page->property("group").toString(), QString());
+        QCOMPARE(start->property("page").toString(), u"security"_s);
         click(v.get(), back);
         QTRY_COMPARE(start->property("page").toString(), u"pinned"_s);
         QTRY_COMPARE(visibleNamed(v->item, u"pinnedTile"_s).size(), 3);
@@ -1312,6 +1343,12 @@ private Q_SLOTS:
         QCOMPARE(start->property("page").toString(), u"pinned"_s);
         QCOMPARE(page->property("query").toString(), QString());
         QCOMPARE(page->property("category").toString(), QString());
+
+        // a family of the first page opens straight on its tools
+        QTRY_COMPARE(visibleNamed(v->item, u"securityGroup"_s).size(), 8);
+        click(v.get(), visibleNamed(v->item, u"securityGroup"_s).at(1));
+        QTRY_COMPARE(start->property("page").toString(), u"security"_s);
+        QCOMPARE(page->property("group").toString(), u"web"_s);
     }
 
     // The catalog in the Windows 10 Start: in the rail, over the list and
@@ -1332,7 +1369,7 @@ private Q_SLOTS:
         QQuickItem *field = child(page, u"securitySearchField"_s);
         QVERIFY(list && field);
         QVERIFY(child(page, u"securityNoticeTitle"_s)->isVisible());
-        QTRY_COMPARE(list->property("count").toInt(), m_catalog.evaluate(u"toolCount"_s).toInt());
+        QTRY_COMPARE(list->property("count").toInt(), 25);
         QTRY_VERIFY(field->hasActiveFocus());
         for (const char c : {'s', 'o', 'c', 'a', 't'})
             QTest::keyClick(v->window, c);
@@ -1347,6 +1384,7 @@ private Q_SLOTS:
             if (b->property("text").toString() == u"Back"_s)
                 back = b;
         QVERIFY(back);
+        click(v.get(), back); // out of the search
         click(v.get(), back);
         QTRY_VERIFY(visibleNamed(v->item, u"securityView"_s).isEmpty());
         QCOMPARE(v->item->property("mode").toString(), u"start"_s);

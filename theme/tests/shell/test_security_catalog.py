@@ -70,6 +70,8 @@ def js_array(name):
     text = LIBRARY.read_text(encoding="utf-8")
     if name == "categories":
         pattern = r"^var categories = (\[.*?\])\n\n"
+    elif name == "groups":
+        pattern = r"^var groups = (\[.*?\n\])\n\n"
     else:
         pattern = r"^var tools = (\[.*?\])\n\nfunction normalize"
     found = re.search(pattern, text, re.S | re.M)
@@ -209,10 +211,18 @@ def test_catalog_page_keeps_the_notice_and_truthful_actions():
         "No tools match your search.",
     ):
         assert f'i18nd("rift_shell_start", "{message}")' in text, message
-    # Prompts and status are plain text; catalog data stays untranslated.
+    # Prompts and status are plain text; tool names and descriptions stay
+    # untranslated, the families and categories have words of their own.
     assert "textFormat: Text.PlainText" in text
     assert "text: row.modelData.name" in text
-    assert "text: row.modelData.category" in text
+    assert "text: names.category(row.modelData.category)" in text
+    names = (VIEW.parent / "SecurityNames.qml").read_text(encoding="utf-8")
+    groups = js_array("groups")
+    assert len(groups) == 8
+    for group in groups:
+        assert names.count(f'case "{group["id"]}"') == 2, group["id"]
+        for category in group["categories"]:
+            assert f'case "{category}"' in names, category
     assert "text: row.modelData.description" in text
     # Only an available catalog entry with a launcherId can reach the backend.
     assert "if (tool && tool.launcherId !== \"\" && view.backend)" in text

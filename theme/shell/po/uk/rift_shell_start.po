@@ -330,3 +330,138 @@ msgstr "Включено до цього ISO"
 
 msgid "No tools match your search."
 msgstr "Жоден інструмент не відповідає вашому запиту."
+
+msgid "Scanning"
+msgstr "Розвідка"
+
+msgid "Web"
+msgstr "Веб"
+
+msgid "Passwords"
+msgstr "Паролі"
+
+msgid "Attack"
+msgstr "Атака"
+
+msgid "Forensics"
+msgstr "Експертиза"
+
+msgid "Malware"
+msgstr "Віруси"
+
+msgid "Utilities"
+msgstr "Утиліти"
+
+msgid "Find devices, people and weak points"
+msgstr "Знайти пристрої, людей і вразливості"
+
+msgid "Test websites and databases"
+msgstr "Перевірити сайти та бази даних"
+
+msgid "Networks, Wi-Fi and calls"
+msgstr "Мережі, Wi-Fi і дзвінки"
+
+msgid "Check how strong passwords are"
+msgstr "Перевірити надійність паролів"
+
+msgid "See how far an intruder gets"
+msgstr "Дізнатися, як далеко зайде зловмисник"
+
+msgid "Recover and study traces"
+msgstr "Відновити й вивчити сліди"
+
+msgid "Take programs and viruses apart"
+msgstr "Розібрати програми та віруси"
+
+msgid "Handy tools and reports"
+msgstr "Корисні інструменти та звіти"
+
+msgid "Ready: %1 · %2 tools"
+msgstr "Готово: %1 · усього: %2"
+
+msgid "All tools"
+msgstr "Усі інструменти"
+
+msgid "Ready to use"
+msgstr "Готові до роботи"
+
+msgid "More tools"
+msgstr "Інші інструменти"
+
+msgid "Reconnaissance"
+msgstr "Рекогносцировка"
+
+msgid "OSINT"
+msgstr "OSINT"
+
+msgid "Vulnerabilities"
+msgstr "Вразливості"
+
+msgid "Websites"
+msgstr "Сайти"
+
+msgid "Databases"
+msgstr "Бази даних"
+
+msgid "Network analysis"
+msgstr "Аналіз мережі"
+
+msgid "Wireless"
+msgstr "Бездротові мережі"
+
+msgid "VoIP"
+msgstr "VoIP"
+
+msgid "Exploitation"
+msgstr "Експлуатація"
+
+msgid "Post-exploitation"
+msgstr "Постексплуатація"
+
+msgid "Social engineering"
+msgstr "Соціальна інженерія"
+
+msgid "Active Directory"
+msgstr "Active Directory"
+
+msgid "Reverse engineering"
+msgstr "Зворотна розробка"
+
+msgid "Malware analysis"
+msgstr "Аналіз вірусів"
+
+msgid "Fuzzing"
+msgstr "Фазинг"
+
+msgid "Hardware"
+msgstr "Обладнання"
+
+msgid "Reports"
+msgstr "Звіти"
+
+msgid "Working…"
+msgstr "Виконується…"
+
+msgid "Installed"
+msgstr "Встановлено"
+
+msgid "Not installed"
+msgstr "Не встановлено"
+
+msgid "Unsupported"
+msgstr "Не підтримується"
+
+msgid "Requires hardware, driver or service"
+msgstr "Потрібен пристрій, драйвер або служба"
+
+msgid "Installed but failing"
+msgstr "Встановлено, але не працює"
+
+msgid "Available from the Ubuntu archive when the tools helper is installed."
+msgstr "Доступно в архіві Ubuntu, якщо встановлено помічник інструментів."
+
+msgid "Install"
+msgstr "Встановити"
+
+msgid "Repair"
+msgstr "Виправити"
