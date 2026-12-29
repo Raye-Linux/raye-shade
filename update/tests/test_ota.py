@@ -493,7 +493,7 @@ def test_ota_manifest_parses_and_marks_pending_entries():
     assert meta["latestVersion"] == "2.0.1" and meta["available"] is True
     assert meta["packages"] == 1 and meta["notes"] == "Faster"
     assert pending == [{
-        "name": "rift-desktop", "from": "2.0.0", "to": "2.0.1", "origin": "Rift OTA",
+        "name": "rift-desktop", "from": "2.0.0", "to": "2.0.1", "origin": "Raye Shade OTA",
         "kind": "system", "restart": True, "ota": True,
         "file": "rift-desktop_2.0.1_amd64.deb",
         "sha256": data["packages"][0]["sha256"],
@@ -634,7 +634,7 @@ def test_check_reads_the_signed_github_release(ota):
     pending = release_pending(st)
     assert set(pending) == {"rift-desktop", "rift-settings"}
     for name, entry in pending.items():
-        assert entry["ota"] is True and entry["origin"] == "Rift OTA"
+        assert entry["ota"] is True and entry["origin"] == "Raye Shade OTA"
         assert entry["restart"] is True and entry["to"] == "2.0.1"
         assert entry["tag"] == "v2.0.1" and entry["from"] == "2.0.0"
         filename = f"{name}_2.0.1_{ru.NATIVE_ARCH}.deb"
@@ -1096,7 +1096,7 @@ def test_download_combines_ota_and_apt_bytes_and_progress(ota, monkeypatch):
 # --- pending-set helpers -------------------------------------------------------
 
 def entry(name, version, ota=False):
-    e = {"name": name, "from": "1.0", "to": version, "origin": "Rift OTA" if ota else "Ubuntu",
+    e = {"name": name, "from": "1.0", "to": version, "origin": "Raye Shade OTA" if ota else "Ubuntu",
          "kind": "system"}
     if ota:
         e.update({"ota": True, "file": f"{name}_{version}.deb", "sha256": "a" * 64,

@@ -22,6 +22,8 @@ def quiet_check(monkeypatch, tmp_path_factory):
     # never GitHub Releases or the machine's own staging folder: OTA tests
     # switch OTA_API back on and set up their own server and paths
     monkeypatch.setattr(ru, "OTA_API", "")
+    # never the pins the machine running the tests may hold
+    monkeypatch.setattr(ru, "HOLDS", str(tmp_path_factory.mktemp("holds") / "no-downgrade.pref"))
     monkeypatch.setattr(ru, "OTA_DIR", str(tmp_path_factory.mktemp("ota")))
 
 

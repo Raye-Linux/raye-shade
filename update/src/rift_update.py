@@ -185,6 +185,16 @@ PHASING = ["-o", "APT::Get::Never-Include-Phased-Updates=true"]
 APT_OPTS = ["-q", "-o", "DPkg::Lock::Timeout=120",
             "-o", "Dpkg::Options::=--force-confdef",
             "-o", "Dpkg::Options::=--force-confold", *PHASING]
+# apt preferences that keep a package where it is when apt would replace it
+# with an OLDER version (written by hold_downgrades, gone when none is left)
+HOLDS = "/var/lib/rift-update/no-downgrade.pref"
+
+
+def apt_opts():
+    """APT_OPTS, and the packages no upgrade may take back to an older version."""
+    return [*APT_OPTS, "-o", f"Dir::Etc::Preferences={HOLDS}"] if os.path.exists(HOLDS) else APT_OPTS
+
+
 # installs only take what is downloaded: a package that turned up since, or
 # whose file is missing, waits for the next round instead of failing them
 FROM_CACHE = ["--no-download", "--fix-missing"]
@@ -613,7 +623,7 @@ def rift_kernel_followups():
     followups = kernel_followups(images, _installed("linux-headers-*-rift"), available)
     # one that cannot install (not all published yet) would fail the whole
     # upgrade: it waits for the next check instead
-    if followups and run(["apt-get", "-s", *APT_OPTS, "install", *followups])[0] != 0:
+    if followups and run(["apt-get", "-s", *apt_opts(), "install", *followups])[0] != 0:
         log(f"rift-update: {' '.join(followups)} cannot install yet, it waits")
         return []
     return followups
@@ -650,6 +660,49 @@ def parse_simulation(output):
                         "origin": (security or origins or [""])[0],
                         "kind": classify(name, origins)})
     return pending
+
+
+def downgrades(output, pending):
+    """The entries of `pending` that apt's simulation says go back to an older version."""
+    m = re.search(r"^The following packages will be DOWNGRADED:\n((?:[ \t]+.*\n?)+)", output, re.M)
+    names = set(m.group(1).split()) if m else set()
+    return [p for p in pending if p["name"] in names and p["from"]]
+
+
+def hold_downgrades(entries, path=None, base="/etc/apt/preferences"):
+    """Keep these packages at the version they have. True when any is held.
+
+    apt refuses a whole upgrade when a single package of it would go back
+    (`-y was used without --allow-downgrades`), security updates included.
+    The held ones stay as they are and everything else goes in. Worked out
+    again at every check."""
+    path = path or HOLDS
+    if not entries:
+        with contextlib.suppress(FileNotFoundError):
+            os.unlink(path)
+        return False
+    try:
+        with open(base) as f:
+            theirs = f.read().rstrip("\n") + "\n\n"
+    except OSError:
+        theirs = ""
+    # first: apt keeps the first line that fits a package
+    text = "".join(f"Package: {p['name']}\nPin: version {p['from']}\nPin-Priority: 1003\n\n"
+                   for p in entries) + theirs
+    try:
+        with open(path) as f:
+            if f.read() == text:
+                return True
+    except OSError:
+        pass
+    os.makedirs(os.path.dirname(path), mode=0o755, exist_ok=True)
+    with open(path + ".new", "w") as f:
+        f.write(text)
+    os.chmod(path + ".new", 0o644)
+    os.replace(path + ".new", path)
+    log("rift-update: kept at their version, an update would take them back to an older one: "
+        + ", ".join(f"{p['name']} ({p['from']}, offered {p['to']})" for p in entries))
+    return True
 
 
 def parse_print_uris(output):
@@ -692,7 +745,8 @@ def classify_error(text):
                  # what "server" says. "Something went wrong" says nothing.
                  r"The repository '", t):
         return "server"
-    if re.search(r"unmet dependencies|held broken packages|Unable to correct problems", t):
+    if re.search(r"unmet dependencies|held broken packages|Unable to correct problems|"
+                 r"Packages were downgraded", t):
         return "broken"
     return "unknown"
 
@@ -808,8 +862,12 @@ def parse_failed_sources(text, configured):
 # as one quiet "unsigned" line and a beta that never receives a fix. Measured
 # on apt 3.0.3: all three print "The repository '...' is not signed", exit
 # 100, and nothing else.
-ARCHIVE_SOURCE = "/etc/apt/sources.list.d/rift.sources"
-ARCHIVE_MIRRORS = "/etc/apt/mirrors/rift.list"
+#
+# The image is Raye Linux with Raye Shade on top, so its archive is Raye
+# Linux's (raye.sources, which names its own mirror list). rift.sources is
+# the one of images built from iso/.
+ARCHIVE_SOURCES = ("/etc/apt/sources.list.d/raye.sources", "/etc/apt/sources.list.d/rift.sources")
+ARCHIVE_SOURCE = next((p for p in ARCHIVE_SOURCES if os.path.exists(p)), ARCHIVE_SOURCES[0])
 
 # ⏳ PROVISIONAL, and empty on purpose: the key that will sign the archive
 # does not exist yet -- the owner makes it and keeps it. The day it does,
@@ -1000,7 +1058,7 @@ def archive_notes(cfg, pinned=None, release=False):
 
 
 # Raye Shade Insider: the update channel. Stable is the archive's own suite in
-# rift.sources, a conffile of rift-archive-keyring that this file never
+# raye.sources, a conffile of raye-archive-keyring that this file never
 # writes. Each Insider channel includes its own suite and all less experimental
 # Insider suites, using the same mirrors and key. apt then takes the newest
 # version of each package across those suites and Stable, so leaving a channel
@@ -1701,10 +1759,16 @@ def list_updates(on_percent=None, timeout=3600):
         # no repository explains this: let it be seen rather than waved
         # through because the simulation happens to answer
         return None, broken, err or out
+    # without the holds: a package may have stopped needing one
     rc, out, err = run(["apt-get", "-s", *APT_OPTS, *upgrade_args()])
     if rc != 0:
         return None, broken, err or out
     pending = parse_simulation(out)
+    if hold_downgrades(downgrades(out, pending)):
+        rc, out, err = run(["apt-get", "-s", *apt_opts(), *upgrade_args()])
+        if rc != 0:
+            return None, broken, err or out
+        pending = parse_simulation(out)
     if not configured and not pending and any_source_failed(text):
         # apt could not even say which repositories it has, so the count
         # above could not run: finding nothing may simply mean that nothing
@@ -1827,13 +1891,13 @@ def remove_obsolete():
     if not args:
         return False
     allowed = {n for e in OBSOLETE for n in e["remove"]}
-    rc, out, err = run(["apt-get", "-s", *APT_OPTS, "--no-download", "install", *args])
+    rc, out, err = run(["apt-get", "-s", *apt_opts(), "--no-download", "install", *args])
     removals = parse_removals(out or "")
     if rc != 0 or not set(removals) <= allowed:
         log("rift-update: left the old packages alone, apt would remove more: %s"
             % " ".join(sorted(set(removals) - allowed) or [(err or out or "")[-200:]]))
         return False
-    rc, out, err = run(["apt-get", *APT_OPTS, "-y", "--no-download", "install", *args])
+    rc, out, err = run(["apt-get", *apt_opts(), "-y", "--no-download", "install", *args])
     if rc != 0:
         log("rift-update: could not remove the old packages: %s" % (out + err)[-400:])
         return False
@@ -1892,7 +1956,7 @@ def swap_left_over(swap=True):
     args = obsolete_plan()
     if not args:
         return False
-    run(["apt-get", *APT_OPTS, "-y", "-d", "install", *args])
+    run(["apt-get", *apt_opts(), "-y", "-d", "install", *args])
     if not swap or old_wine_running():
         return False
     return remove_obsolete()
@@ -1901,14 +1965,14 @@ def swap_left_over(swap=True):
 def bytes_to_download():
     # the same options as the simulation: a phased update counted here and
     # left out there would be "still to download" forever
-    rc, out, _ = run(["apt-get", "--print-uris", *APT_OPTS, "-qq", *upgrade_args()])
+    rc, out, _ = run(["apt-get", "--print-uris", *apt_opts(), "-qq", *upgrade_args()])
     return parse_print_uris(out) if rc == 0 else 0
 
 
 def cached_set_plan():
     """What apt would install at start-up from what is downloaded. The
     lists may have been read again since the pending set was saved."""
-    rc, out, _ = run(["apt-get", "-s", *APT_OPTS, *FROM_CACHE, *upgrade_args()])
+    rc, out, _ = run(["apt-get", "-s", *apt_opts(), *FROM_CACHE, *upgrade_args()])
     return parse_simulation(out) if rc == 0 else []
 
 
@@ -1919,7 +1983,7 @@ def cached_set(pending):
     apt = [p for p in pending if p.get("ota") is not True]
     ota = [p for p in pending if p.get("ota") is True]
     if apt or not ota:
-        rc, out, _ = run(["apt-get", "-s", *APT_OPTS, *FROM_CACHE, *upgrade_args()])
+        rc, out, _ = run(["apt-get", "-s", *apt_opts(), *FROM_CACHE, *upgrade_args()])
         if rc != 0:
             return None
         have = {(p["name"], p["to"]) for p in parse_simulation(out)}
@@ -3277,7 +3341,7 @@ def download(state, gaming=None, asked=False, timeout=None):
     swap = obsolete_plan({p["name"].split(":", 1)[0] for p in state.pending})
     if swap:
         # what replaces the old packages, ready for the offline install
-        run(["apt-get", *APT_OPTS, "-y", "-d", "install", *swap])
+        run(["apt-get", *apt_opts(), "-y", "-d", "install", *swap])
     if state.firmware and not download_firmware(state.firmware):
         # the packages are ready; the firmware is tried again at the next check
         log("rift-update: a firmware update could not be downloaded")
@@ -3308,7 +3372,7 @@ def _fetch(state, total, timeout, base=0):
             last[0], last[1] = percent, now
             save_run(state)
     try:
-        cmd = ["apt-get", *APT_OPTS, "-y", "-d", *upgrade_args()]
+        cmd = ["apt-get", *apt_opts(), "-y", "-d", *upgrade_args()]
         # a time limit only for a look right before a restart
         return run_with_status(cmd, on_status, timeout=timeout) if timeout else \
             run_with_status(cmd, on_status)
@@ -3377,7 +3441,7 @@ def package_sources(names):
     if not names:
         return {}
     # the options after the names: the same apt the simulations ask
-    _, out, _ = run(["apt-cache", "show", "--no-all-versions", *sorted(names), *APT_OPTS],
+    _, out, _ = run(["apt-cache", "show", "--no-all-versions", *sorted(names), *apt_opts()],
                     timeout=120)
     sources = {}
     for para in (out or "").split("\n\n"):
@@ -3453,7 +3517,7 @@ def whole_rift_sources(pending, offline, cached=False, extra=()):
                    if p["name"] in offline and _base(p["name"]) in sources}
         try:
             with pins_file(pending, offline) as pins:
-                rc, out, _ = run(["apt-get", "-s", *APT_OPTS, *pins,
+                rc, out, _ = run(["apt-get", "-s", *apt_opts(), *pins,
                                   *(FROM_CACHE if cached else ()), *UPGRADE, *extra])
         except OSError:
             return offline
@@ -3568,12 +3632,14 @@ def version_newer(a, b):
         return False
 
 
-def live_pins(pending, base="/etc/apt/preferences", offline=None):
+def live_pins(pending, base=None, offline=None):
     """apt preferences that keep every update that needs a restart where it
     is, so a plain upgrade takes the rest, and holds back whatever would
     drag one of them in."""
     if offline is None:
         offline = offline_names(pending)
+    if base is None:
+        base = HOLDS if os.path.exists(HOLDS) else "/etc/apt/preferences"
     try:
         with open(base) as f:
             text = f.read().rstrip("\n") + "\n\n"
@@ -3621,7 +3687,7 @@ def live_set(pending, pins=None, offline=None, cached=False):
                 return live_set(pending, own, offline, cached)
         except OSError:
             return set()
-    rc, out, _ = run(["apt-get", "-s", *APT_OPTS, *pins, *(FROM_CACHE if cached else ()), *UPGRADE])
+    rc, out, _ = run(["apt-get", "-s", *apt_opts(), *pins, *(FROM_CACHE if cached else ()), *UPGRADE])
     if rc != 0 or re.search(r"^Remv ", out, re.M):
         return set()
     sim = parse_simulation(out)
@@ -3806,7 +3872,7 @@ def _install_live(state, pins, offline, now):
     if point:
         APT_ENV["DISABLE_APT_SNAPSHOT"] = "yes"
     try:
-        rc, out = run_with_status(["apt-get", *APT_OPTS, *pins, "-y", *FROM_CACHE,
+        rc, out = run_with_status(["apt-get", *apt_opts(), *pins, "-y", *FROM_CACHE,
                                    *UPGRADE], on_status)
     finally:
         APT_ENV.pop("DISABLE_APT_SNAPSHOT", None)
@@ -3823,7 +3889,7 @@ def _install_live(state, pins, offline, now):
     clear_marks(state)
     # what the cache can still install: the restart takes it. What turned up
     # since the download is not part of it; the next check finds it.
-    rc_sim, sim, _ = run(["apt-get", "-s", *APT_OPTS, *FROM_CACHE, *upgrade_args()])
+    rc_sim, sim, _ = run(["apt-get", "-s", *apt_opts(), *FROM_CACHE, *upgrade_args()])
     if rc_sim == 0:
         apt_left = {(p["name"], p["to"]) for p in parse_simulation(sim)}
         left = [p for p in state.pending
@@ -4104,7 +4170,7 @@ def still_pending(pending):
     apt = [p for p in pending if p.get("ota") is not True]
     left = set()
     if apt:
-        rc, out, _ = run(["apt-get", "-s", *APT_OPTS, *upgrade_args()])
+        rc, out, _ = run(["apt-get", "-s", *apt_opts(), *upgrade_args()])
         if rc != 0:
             return []
         left = {(p["name"], p["to"]) for p in parse_simulation(out)}
@@ -4145,12 +4211,12 @@ def install_packages(on_percent, followups=None, on_item=None):
     plan, held = start_up_holds(followups)
     with contextlib.ExitStack() as stack:
         pins = stack.enter_context(pins_file(plan, held)) if held else []
-        cmd = ["apt-get", *APT_OPTS, *pins, "-y", *FROM_CACHE, *upgrade_args(followups)]
+        cmd = ["apt-get", *apt_opts(), *pins, "-y", *FROM_CACHE, *upgrade_args(followups)]
         rc, out = run_with_status(cmd, on_status)
         if rc != 0:
             # apt's own recovery, then one more try
             run(["dpkg", "--configure", "-a", "--force-confdef", "--force-confold"])
-            run(["apt-get", *APT_OPTS, *pins, "-y", *FROM_CACHE, "-f", "install"])
+            run(["apt-get", *apt_opts(), *pins, "-y", *FROM_CACHE, "-f", "install"])
             rc, out = run_with_status(cmd, on_status)
     if rc == 0:
         settle_rift_kernels(followups)
@@ -4224,7 +4290,7 @@ def install_ota_packages(pending, on_percent, on_item=None):
             last.append(int(percent))
             on_percent(int(percent))
 
-    cmd = ["apt-get", *APT_OPTS, "-o", f"Dir::Cache::archives={archive}",
+    cmd = ["apt-get", *apt_opts(), "-o", f"Dir::Cache::archives={archive}",
            "-y", *FROM_CACHE, "install", *paths]
     try:
         rc, out = run_with_status(cmd, on_status)
@@ -4245,7 +4311,7 @@ def start_up_holds(followups=()):
     download ended): a Raye Shade source of which only part of the newest version
     is downloaded waits whole, never installed in part (the rule of
     whole_rift_sources, at start-up too). Nothing held when nothing needs it."""
-    rc, out, _ = run(["apt-get", "-s", *APT_OPTS, *upgrade_args(followups)])
+    rc, out, _ = run(["apt-get", "-s", *apt_opts(), *upgrade_args(followups)])
     plan = parse_simulation(out) if rc == 0 else []
     if not any(is_rift(p) for p in plan):
         return plan, set()

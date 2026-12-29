@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Rift OS 1.0 runs the Rift kernel. The first start after the update
+"""Rift OS 1.0 runs the Raye Shade kernel. The first start after the update
 (or any start until it is done) switches: with Secure Boot on, the Rift key
 is queued for the firmware and the console shows the six-digit code and the
 steps of the blue screen BEFORE the restart; without Secure Boot the kernel
@@ -176,7 +176,7 @@ def test_without_secure_boot_the_kernel_goes_in_and_the_pc_restarts(world, monke
     # the kernel may have to be downloaded: the network first
     assert s.names().index("nm-online -q") < s.names().index(f"{ru.KERNEL_SETUP} enroll")
     [text] = world["shown"]
-    assert "Rift kernel" in text and "code" not in text.lower()
+    assert "Raye Shade kernel" in text and "code" not in text.lower()
     assert world["keys"]["waited"] == []
     assert world["tools"]["power"] == ["restart"]
 
@@ -219,7 +219,7 @@ def test_the_boot_unit_comes_before_the_sign_in_screen():
 
 
 def test_kernel_updates_come_with_linux_rift_once_it_is_published(monkeypatch):
-    # By name, a newer Rift kernel would go in before its key is enrolled
+    # By name, a newer Raye Shade kernel would go in before its key is enrolled
     # (a PC of the beta runs a kernel the earlier key signed): once the
     # archive has linux-rift, kernel updates come through it and
     # rift-kernel-setup installs it after the key is in.
@@ -247,5 +247,5 @@ def test_the_kernel_went_in_on_this_start_restart_into_it(world, monkeypatch):
     assert ru.kernel_switch() == "trial"
     assert not any(c[:2] == [ru.KERNEL_SETUP, "enroll"] for c in s.calls)
     [text] = world["shown"]
-    assert "Rift kernel" in text
+    assert "Raye Shade kernel" in text
     assert world["tools"]["power"] == ["restart"] and tries(world) == 0
