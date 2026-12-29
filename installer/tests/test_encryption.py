@@ -167,8 +167,8 @@ ENTRIES = (
     b"luks-swap             UUID=99999999-1111-2222-3333-444455556666 none \n"
     b"\tluks-odd\tUUID=x\tnone\tluks,discard\n"
 )
-NEW_HEADER = (b"# Encrypted disks Rift opens at startup (see crypttab(5)).\n"
-              b"# Written by the Rift installer.\n")
+NEW_HEADER = (b"# Encrypted disks Raye Shade opens at startup (see crypttab(5)).\n"
+              b"# Written by the Raye Shade installer.\n")
 
 
 def write_crypttab(tmp_path, data):

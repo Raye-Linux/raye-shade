@@ -169,8 +169,8 @@ NTFS_REMEDIES = {
 # The Store's statuses are feminine because they agree with
 # "application" -- that agreement must not be carried over here.
 FEMININE_SLIPS = (
-    (r"Rift[^.]{0,80}\belle\b", "Rift is masculine in French (Rift est installé)"),
-    (r"\bRift [^.]{0,40}install[eé]e\b", "Rift is masculine: installé, not installée"),
+    (r"Raye Shade[^.]{0,80}\belle\b", "Raye Shade is masculine in French (Raye Shade est installé)"),
+    (r"\bRaye Shade [^.]{0,40}install[eé]e\b", "Raye Shade is masculine: installé, not installée"),
 )
 
 
@@ -449,10 +449,10 @@ class FrenchAgreement(unittest.TestCase):
     def test_the_masculine_form_is_the_one_in_use(self):
         """Prove the rule from the catalogue, not from this file's opinion."""
         fr = language_block("fr")
-        masculine = [k for k, v in fr.items() if re.search(r"Rift[^.]{0,30}installé\b", v)]
+        masculine = [k for k, v in fr.items() if re.search(r"Raye Shade[^.]{0,30}installé\b", v)]
         self.assertGreaterEqual(
             len(masculine), 2,
-            "no French string says 'Rift ... installé' any more: the agreement "
+            "no French string says 'Raye Shade ... installé' any more: the agreement "
             f"this class enforces is no longer evidenced. found: {masculine}")
 
 

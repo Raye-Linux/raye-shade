@@ -194,9 +194,9 @@ def test_notice_says_nothing_is_kept_in_english(world, notify):
     run_helper(world, "notice")
     args = notify.read_text().splitlines()
     text = " ".join(args)
-    assert "You're trying Rift OS" in args
+    assert "You're trying Raye Shade" in args
     assert "restart" in text and "read-only" in text
-    assert "--action=install=Install Rift OS" in args
+    assert "--action=install=Install Raye Shade" in args
     assert "--wait" in args and "--urgency=critical" in args
     assert "!" not in text and "Wine" not in text
 
@@ -205,8 +205,8 @@ def test_notice_in_french(world, notify):
     run_helper(world, "notice", LANG="fr_CA.UTF-8")
     args = notify.read_text().splitlines()
     text = " ".join(args)
-    assert "Vous essayez Rift OS" in args
-    assert "--action=install=Installer Rift OS" in args
+    assert "Vous essayez Raye Shade" in args
+    assert "--action=install=Installer Raye Shade" in args
     # French punctuation keeps its no-break space
     assert " :" not in text and " ?" not in text
     assert " :" in text

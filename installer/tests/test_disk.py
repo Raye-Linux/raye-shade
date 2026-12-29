@@ -138,7 +138,7 @@ def test_other_systems_are_looked_for_at_boot():
         return
     text = grub.read_text()
     assert "GRUB_DISABLE_OS_PROBER=false" in text
-    assert 'GRUB_DISTRIBUTOR="Rift OS"' in text
+    assert 'GRUB_DISTRIBUTOR="Raye Shade"' in text
 
 
 # ------------------------------------------------------- btrfs, set up right

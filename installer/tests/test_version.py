@@ -22,9 +22,9 @@ BRANDING = ROOT / "etc/calamares/branding/rift/branding.desc"
 # what that upload was, so it may name the release (checked below)
 CHANGELOG = pathlib.Path("debian/changelog")
 
-PRODUCT = "Rift OS"
+PRODUCT = "Raye Shade"
 RELEASE = r"\d+(?:\.\d+)+ B[eê]ta(?: \d+)?"
-SHORT_PRODUCT = "Rift"
+SHORT_PRODUCT = "Raye Shade"
 # directories with nothing the installer says out loud
 SKIP_DIRS = {".git", "tests", "art", "assets", "__pycache__"}
 SKIP_SUFFIXES = {".png", ".jpg", ".jpeg", ".svg", ".gz", ".pyc", ".qm"}
@@ -58,7 +58,7 @@ def release_name():
     """The name iso/release-names gives this release, or None without a
     sibling iso. Read by iso's own parser (tools/release_name.py), which is
     also what wrote branding.desc."""
-    tool = ROOT.parent / "iso" / "tools" / "release_name.py"
+    tool = ROOT.parent / "packaging" / "raye-iso" / "tools" / "release_name.py"
     if not tool.is_file():
         return None
     import importlib.util
@@ -139,7 +139,7 @@ def test_mirrors_the_iso_version():
     compares for real there. A lone clone has no sibling: the check says
     so out loud rather than passing in silence.
     """
-    source = ROOT.parent / "iso" / "VERSION"
+    source = ROOT.parent / "packaging" / "raye-iso" / "VERSION"
     if not source.is_file():
         print(f"no sibling {source}: cross-check skipped, ./VERSION not compared")
         return
