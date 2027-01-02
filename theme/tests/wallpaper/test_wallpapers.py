@@ -1,5 +1,6 @@
 # The Raye Shade wallpapers: the Dark and Light defaults are 4K masters of the
-# supplied artwork (3840x2160.png), Contour is the exact file (1672x941.png),
+# supplied artwork (3840x2160.png), Contour and Outline are the exact files (1672x941.png,
+# 1671x941.png),
 # and the remaining Rift-* wallpapers are drawn by art/wallpapers.py.
 import hashlib
 import json
@@ -24,6 +25,9 @@ SUPPLIED = {
     "Rift-Contour": ("1672x941.png",
                      "1a545e71979827539d6e361e87f1f4a5390f8f028ea7dd9ed8ff101569a72013",
                      (1672, 941)),
+    "Rift-Outline": ("1671x941.png",
+                     "cdd617c8ae26fe606403a2fd620f07815170be2f090e34c5763efe0c74433ab1",
+                     (1671, 941)),
 }
 GENERATED = [p for p in FIXED if p.name not in SUPPLIED]
 
