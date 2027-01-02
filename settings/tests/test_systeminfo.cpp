@@ -42,7 +42,7 @@ private Q_SLOTS:
     // what the Rift kernel card says, from uname -r and the helper
     void kernelState()
     {
-        QCOMPARE(SystemInfo::kernelState(QStringLiteral("7.0.0-rift"), QStringLiteral("enrolled\n")), QStringLiteral("running"));
+        QCOMPARE(SystemInfo::kernelState(QStringLiteral("7.0.0-raye"), QStringLiteral("enrolled\n")), QStringLiteral("running"));
         QCOMPARE(SystemInfo::kernelState(QStringLiteral("7.0.0-42-generic"), QStringLiteral("enrolled\n")), QStringLiteral("enrolled"));
         QCOMPARE(SystemInfo::kernelState(QStringLiteral("7.0.0-42-generic"), QStringLiteral("pending")), QStringLiteral("pending"));
         QCOMPARE(SystemInfo::kernelState(QStringLiteral("7.0.0-42-generic"), QStringLiteral("not-enrolled")), QStringLiteral("off"));
@@ -53,7 +53,7 @@ private Q_SLOTS:
         // NVIDIA's prebuilt modules only load on the standard kernel: the
         // switch is refused, and the page says why instead of a button
         QCOMPARE(SystemInfo::kernelState(QStringLiteral("7.0.0-42-generic"), QStringLiteral("nvidia\n")), QStringLiteral("nvidia"));
-        QCOMPARE(SystemInfo::kernelState(QStringLiteral("7.0.0-rift"), QStringLiteral("trial")), QStringLiteral("running"));
+        QCOMPARE(SystemInfo::kernelState(QStringLiteral("7.0.0-raye"), QStringLiteral("trial")), QStringLiteral("running"));
         // the helper is not installed, or says something unexpected
         QCOMPARE(SystemInfo::kernelState(QStringLiteral("7.0.0-42-generic"), QString()), QStringLiteral("unavailable"));
         QCOMPARE(SystemInfo::kernelState(QStringLiteral("7.0.0-42-generic"), QStringLiteral("garbage")), QStringLiteral("unavailable"));

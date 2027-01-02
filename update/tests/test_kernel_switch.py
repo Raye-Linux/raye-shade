@@ -221,18 +221,18 @@ def test_the_boot_unit_comes_before_the_sign_in_screen():
 def test_kernel_updates_come_with_linux_rift_once_it_is_published(monkeypatch):
     # By name, a newer Raye Shade kernel would go in before its key is enrolled
     # (a PC of the beta runs a kernel the earlier key signed): once the
-    # archive has linux-rift, kernel updates come through it and
+    # archive has linux-raye, kernel updates come through it and
     # rift-kernel-setup installs it after the key is in.
     calls = []
 
     def run(cmd, timeout=0):
         calls.append(cmd)
-        if cmd[:3] == ["apt-cache", "show", "linux-rift"]:
-            return 0, "Package: linux-rift\n", ""
+        if cmd[:3] == ["apt-cache", "show", "linux-raye"]:
+            return 0, "Package: linux-raye\n", ""
         if cmd[0] == "dpkg-query":
-            return 0, "linux-image-7.0.0-40-rift install ok installed\n", ""
+            return 0, "linux-image-7.0.0-40-raye install ok installed\n", ""
         if cmd[:2] == ["apt-cache", "pkgnames"]:
-            return 0, "linux-image-7.0.0-40-rift\nlinux-image-7.0.14-44r4-rift\n", ""
+            return 0, "linux-image-7.0.0-40-rift\nlinux-image-7.0.14-44r4-raye\n", ""
         return 0, "", ""
     monkeypatch.setattr(ru, "run", run)
     monkeypatch.setattr(ru, "FOLLOW_RIFT_KERNEL", True)

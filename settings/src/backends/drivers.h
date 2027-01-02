@@ -101,7 +101,7 @@ public:
     // the entries the page shows, from all ubuntu-drivers lists and the
     // installed names and the running kernel's release; sets
     // otherInstalled and riftKernel
-    // available: the linux-modules-nvidia-*-rift packages apt knows
+    // available: the linux-modules-nvidia-*-raye packages apt knows
     static QList<DriverEntry> offered(const QList<DriverEntry> &all, const QStringList &installed,
                                       const QString &kernel = QString(), const QStringList &available = {},
                                       const QStringList &nvidiaGpus = {});

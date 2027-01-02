@@ -84,20 +84,20 @@ gpu 1 0x1002 amdgpu DP-1 HDMI-A-1
 says "AMD card on Ubuntu's kernel: the desktop draws the pointer" "$ON"
 covered "AMD card driven by amdgpu is covered" 0
 
-machine 7.0.14-rift 7.0.0-43.43+rift2
+machine 7.0.14-raye 7.0.0-43.43+raye2
 gpu 1 0x1002 amdgpu DP-1
 says "Rift kernel without the fix: same" "$ON"
 
-machine 7.0.14-rift 7.0.0-43.43+rift3
+machine 7.0.14-raye 7.0.0-43.43+raye3
 gpu 1 0x1002 amdgpu DP-1
 says "Rift kernel with the fix: nothing is set" ""
 covered "the GPU is still covered (for the boot menu reset)" 0
 
-machine 7.0.14-rift 7.0.0-44.44+rift1
+machine 7.0.14-raye 7.0.0-44.44+raye1
 gpu 1 0x1002 amdgpu DP-1
 says "a later Rift kernel keeps the fix" ""
 
-machine 7.0.14-rift ""
+machine 7.0.14-raye ""
 gpu 1 0x1002 amdgpu DP-1
 says "a Rift kernel dpkg does not know: treated as unfixed" "$ON"
 

@@ -252,12 +252,12 @@ def test_the_restart_install_never_splits_a_source_it_has_only_in_part(rift_apt,
 def test_a_new_rift_kernel_is_not_held_at_the_restart(rift_apt, repo, installs):
     """The newer Rift kernel is named with the upgrade (a new package, no
     meta package): the grouping must see it as part of the plan."""
-    archive = V2 + [("linux-image-7.1-rift", "1", "linux-rift", "")]
+    archive = V2 + [("linux-image-7.1-raye", "1", "linux-raye", "")]
     rift_apt(INSTALLED, archive)
-    ru.run(["apt-get", *ru.APT_OPTS, "-y", "-d", "install", "linux-image-7.1-rift", "hello"])
+    ru.run(["apt-get", *ru.APT_OPTS, "-y", "-d", "install", "linux-image-7.1-raye", "hello"])
     ru.download(ru.check(ru.State(), NOW))
-    ok, _ = ru.install_packages(lambda pct: None, followups=["linux-image-7.1-rift"])
-    assert ok and ("linux-image-7.1-rift", "1") in installs[0]
+    ok, _ = ru.install_packages(lambda pct: None, followups=["linux-image-7.1-raye"])
+    assert ok and ("linux-image-7.1-raye", "1") in installs[0]
 
 
 # --- right before the PC restarts ---------------------------------------------------

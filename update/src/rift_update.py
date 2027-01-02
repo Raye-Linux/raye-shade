@@ -201,11 +201,11 @@ FROM_CACHE = ["--no-download", "--fix-missing"]
 # never removes a package: new dependencies (a new kernel ABI) come in,
 # anything that would need a removal waits for a person to decide
 UPGRADE = ["upgrade", "--with-new-pkgs"]
-# Each Raye Shade kernel version is a package of its own (linux-image-7.0.15-rift)
+# Each Raye Shade kernel version is a package of its own (linux-image-7.0.15-raye)
 # that no meta package points at, so a plain upgrade never sees it: on a PC
 # that has one, the newest is named with the upgrade. Off in the tests.
 FOLLOW_RIFT_KERNEL = True
-_RIFT_IMAGE = re.compile(r"^linux-image-(\d+(?:\.\d+)*)(?:-[\w.]+)?-rift$")
+_RIFT_IMAGE = re.compile(r"^linux-image-(\d+(?:\.\d+)*)(?:-[\w.]+)?-raye$")
 # The one exception: packages an earlier Raye Shade installed itself and a later
 # one replaced. They go at the start-up install, or at the next check when
 # that install had nothing to put in their place, once what replaces them
@@ -590,7 +590,7 @@ def kernel_followups(images, headers, available):
     image = max(newer, key=_kernel_key)
     out = [image]
     header = "linux-headers-" + image[len("linux-image-"):]
-    if any(h.startswith("linux-headers-") and h.endswith("-rift") for h in headers) and header in available:
+    if any(h.startswith("linux-headers-") and h.endswith("-raye") for h in headers) and header in available:
         out.append(header)
     return out
 
@@ -606,21 +606,21 @@ def rift_kernel_followups():
     """kernel_followups() for this PC, from dpkg and the apt indexes."""
     if not FOLLOW_RIFT_KERNEL:
         return []
-    # once linux-rift is published, kernel updates come through it, and
+    # once linux-raye is published, kernel updates come through it, and
     # rift-kernel-setup installs it only after the key that signs it is in:
     # by name, the kernel of the 1.0 release would go in on a PC of the
     # beta, signed with a key it does not have yet
-    if run(["apt-cache", "show", "linux-rift"])[0] == 0:
+    if run(["apt-cache", "show", "linux-raye"])[0] == 0:
         return []
-    images = _installed("linux-image-*-rift")
+    images = _installed("linux-image-*-raye")
     if not images:
         return []
     available = []
     for prefix in ("linux-image-", "linux-headers-"):
         rc, out, _ = run(["apt-cache", "pkgnames", prefix])
         if rc == 0:
-            available += [n for n in out.split() if n.endswith("-rift")]
-    followups = kernel_followups(images, _installed("linux-headers-*-rift"), available)
+            available += [n for n in out.split() if n.endswith("-raye")]
+    followups = kernel_followups(images, _installed("linux-headers-*-raye"), available)
     # one that cannot install (not all published yet) would fail the whole
     # upgrade: it waits for the next check instead
     if followups and run(["apt-get", "-s", *apt_opts(), "install", *followups])[0] != 0:
@@ -641,7 +641,7 @@ def settle_rift_kernels(followups):
     takes the older ones away."""
     if not followups:
         return
-    mine = _installed("linux-image-*-rift") + _installed("linux-headers-*-rift")
+    mine = _installed("linux-image-*-raye") + _installed("linux-headers-*-raye")
     if mine:
         run(["apt-mark", "auto", *mine])
 

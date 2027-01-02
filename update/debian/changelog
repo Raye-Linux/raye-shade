@@ -5,6 +5,7 @@ rift-update (1.0.8+rift5) resolute; urgency=medium
     update, security updates included.
   * Read the archive's configuration from raye.sources, the file the image
     has: the archive check and Insider found nothing under rift.sources.
+  * Follow Raye Linux's kernel, the one Raye Shade runs.
 
  -- Rift OS Maintainers <maintainers@rift.example>  Tue, 29 Dec 2026 00:00:00 +0000
 

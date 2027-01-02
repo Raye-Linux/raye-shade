@@ -145,15 +145,15 @@ private Q_SLOTS:
         e.package = QStringLiteral("nvidia-driver-595-open");
         e.modules = QStringLiteral("linux-modules-nvidia-595-open-generic-hwe-26.04");
         e.recommended = true;
-        QCOMPARE(DriverUpdates::stateOf(DriverUpdates::offered({e}, {}, QStringLiteral("7.0.14-rift")).at(0)),
+        QCOMPARE(DriverUpdates::stateOf(DriverUpdates::offered({e}, {}, QStringLiteral("7.0.14-raye")).at(0)),
                  QStringLiteral("kernel"));
         QCOMPARE(DriverUpdates::stateOf(DriverUpdates::offered({e}, {}, QStringLiteral("7.0.0-44-generic")).at(0)),
                  QStringLiteral("installable"));
         // with the modules Rift signed for its kernel in the repository, it installs with them
-        const DriverEntry rift = DriverUpdates::offered({e}, {}, QStringLiteral("7.0.14-44r4-rift"),
-                                                        {QStringLiteral("linux-modules-nvidia-595-open-rift")}).at(0);
+        const DriverEntry rift = DriverUpdates::offered({e}, {}, QStringLiteral("7.0.14-44r4-raye"),
+                                                        {QStringLiteral("linux-modules-nvidia-595-open-raye")}).at(0);
         QCOMPARE(DriverUpdates::stateOf(rift), QStringLiteral("installable"));
-        QVERIFY(DriverUpdates::packagesOf(rift).contains(QStringLiteral("linux-modules-nvidia-595-open-rift")));
+        QVERIFY(DriverUpdates::packagesOf(rift).contains(QStringLiteral("linux-modules-nvidia-595-open-raye")));
     }
 
     void withoutARecommendationTheNewestBranch()
@@ -192,7 +192,7 @@ private Q_SLOTS:
             "01:00.0 VGA compatible controller [0300]: NVIDIA Corporation GK208B [GeForce GT 730] [10de:1287] (rev a1)\n");
         const QStringList gpus = DriverUpdates::parseNvidiaLspci(lspciOut);
         QCOMPARE(gpus, QStringList{QStringLiteral("NVIDIA Corporation GK208B [GeForce GT 730]")});
-        const QList<DriverEntry> shown = DriverUpdates::offered({}, {}, QStringLiteral("7.0.14-44r4-rift"), {}, gpus);
+        const QList<DriverEntry> shown = DriverUpdates::offered({}, {}, QStringLiteral("7.0.14-44r4-raye"), {}, gpus);
         QCOMPARE(shown.size(), 1);
         QCOMPARE(DriverUpdates::stateOf(shown.at(0)), QStringLiteral("legacy"));
         QVERIFY(shown.at(0).builtin);

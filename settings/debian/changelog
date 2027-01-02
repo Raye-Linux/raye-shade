@@ -1,3 +1,10 @@
+rift-settings (2.0.1+rift2) resolute; urgency=medium
+
+  * Raye Linux's kernel is the one Raye Shade runs: About, Drivers and the
+    NVIDIA modules recognise it.
+
+ -- Vivihi01 <285834645+Vivihi01@users.noreply.github.com>  Tue, 29 Dec 2026 23:00:00 +0000
+
 rift-settings (2.0.1+rift1) resolute; urgency=medium
 
   * Restore the matching Raye icon theme when switching back from Breeze.

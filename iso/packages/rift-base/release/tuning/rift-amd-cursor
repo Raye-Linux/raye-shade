@@ -21,7 +21,7 @@
 set -u
 
 sys=${RIFT_SYS:-/sys}
-fixed_from=7.0.0-43.43+rift3
+fixed_from=7.0.0-43.43+raye3
 
 # 0 when card $1 (a PCI device folder) is bound to driver $2
 bound_to() {
@@ -53,7 +53,7 @@ older_path() {
 kernel_fixed() {
     rel=$(uname -r 2>/dev/null) || return 1
     case $rel in
-    *-rift)
+    *-raye)
         v=$(dpkg-query -W -f='${Version}' "linux-image-$rel" 2>/dev/null) || return 1
         [ -n "$v" ] && dpkg --compare-versions "$v" ge "$fixed_from" ;;
     *) return 1 ;;

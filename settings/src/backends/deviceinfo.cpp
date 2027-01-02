@@ -507,7 +507,7 @@ QString DeviceInfo::penAndTouch() const
 
 QString DeviceInfo::kernelKind() const
 {
-    return m_facts.kernelRelease.endsWith(QLatin1String("-rift")) ? QStringLiteral("rift") : QStringLiteral("standard");
+    return m_facts.kernelRelease.endsWith(QLatin1String("-raye")) ? QStringLiteral("rift") : QStringLiteral("standard");
 }
 
 QString DeviceInfo::specificationsText(const QString &deviceName) const

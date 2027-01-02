@@ -16,22 +16,22 @@ def test_ubuntu_kernel_comes_with_the_upgrade():
 
 
 def test_newer_rift_kernel_is_added():
-    images = ["linux-image-7.0.14-rift"]
-    available = ["linux-image-7.0.14-rift", "linux-image-7.0.15-rift", "linux-image-7.0.9-rift",
-                 "linux-image-7.0.15-rift-dbg", "linux-headers-7.0.15-rift"]
-    assert ru.kernel_followups(images, [], available) == ["linux-image-7.0.15-rift"]
+    images = ["linux-image-7.0.14-raye"]
+    available = ["linux-image-7.0.14-raye", "linux-image-7.0.15-raye", "linux-image-7.0.9-raye",
+                 "linux-image-7.0.15-raye-dbg", "linux-headers-7.0.15-raye"]
+    assert ru.kernel_followups(images, [], available) == ["linux-image-7.0.15-raye"]
     # its headers too when the old ones are there (DKMS needs them)
-    assert ru.kernel_followups(images, ["linux-headers-7.0.14-rift"], available) == \
-        ["linux-image-7.0.15-rift", "linux-headers-7.0.15-rift"]
-    assert ru.upgrade_args(["linux-image-7.0.15-rift"]) == \
-        ["upgrade", "--with-new-pkgs", "linux-image-7.0.15-rift"]
+    assert ru.kernel_followups(images, ["linux-headers-7.0.14-raye"], available) == \
+        ["linux-image-7.0.15-raye", "linux-headers-7.0.15-raye"]
+    assert ru.upgrade_args(["linux-image-7.0.15-raye"]) == \
+        ["upgrade", "--with-new-pkgs", "linux-image-7.0.15-raye"]
 
 
 def test_nothing_without_a_rift_kernel_or_a_newer_one():
-    assert ru.kernel_followups([], [], ["linux-image-7.0.15-rift"]) == []
-    assert ru.kernel_followups(["linux-image-7.0.15-rift"], [], ["linux-image-7.0.15-rift"]) == []
+    assert ru.kernel_followups([], [], ["linux-image-7.0.15-raye"]) == []
+    assert ru.kernel_followups(["linux-image-7.0.15-raye"], [], ["linux-image-7.0.15-raye"]) == []
     # numbers, not letters: 7.0.9 is older than 7.0.14
-    assert ru.kernel_followups(["linux-image-7.0.14-rift"], [], ["linux-image-7.0.9-rift"]) == []
+    assert ru.kernel_followups(["linux-image-7.0.14-raye"], [], ["linux-image-7.0.9-raye"]) == []
 
 
 class Apt:
@@ -55,11 +55,11 @@ class Apt:
 
 
 def test_reads_the_system(monkeypatch):
-    apt = Apt(["linux-image-7.0.14-rift", "linux-image-7.0.0-43-generic"],
-              ["linux-image-7.0.14-rift", "linux-image-7.0.16-rift"])
+    apt = Apt(["linux-image-7.0.14-raye", "linux-image-7.0.0-43-generic"],
+              ["linux-image-7.0.14-raye", "linux-image-7.0.16-raye"])
     monkeypatch.setattr(ru, "run", apt.run)
     monkeypatch.setattr(ru, "FOLLOW_RIFT_KERNEL", True)
-    assert ru.rift_kernel_followups() == ["linux-image-7.0.16-rift"]
+    assert ru.rift_kernel_followups() == ["linux-image-7.0.16-raye"]
     # published but not installable yet: the upgrade goes on without it
     apt.installable = False
     assert ru.rift_kernel_followups() == []
@@ -68,12 +68,12 @@ def test_reads_the_system(monkeypatch):
 def test_old_rift_kernels_left_to_apt(monkeypatch):
     # named on the command line they would stay "manual" forever; marked
     # automatic, apt's kernel rule keeps the running one and the newest two
-    apt = Apt(["linux-image-7.0.14-rift", "linux-image-7.0.16-rift", "linux-headers-7.0.16-rift"], [])
+    apt = Apt(["linux-image-7.0.14-raye", "linux-image-7.0.16-raye", "linux-headers-7.0.16-raye"], [])
     monkeypatch.setattr(ru, "run", apt.run)
-    ru.settle_rift_kernels(["linux-image-7.0.16-rift"])
+    ru.settle_rift_kernels(["linux-image-7.0.16-raye"])
     marks = [c for c in apt.calls if c[:2] == ["apt-mark", "auto"]]
-    assert marks == [["apt-mark", "auto", "linux-image-7.0.14-rift", "linux-image-7.0.16-rift",
-                      "linux-headers-7.0.16-rift"]]
+    assert marks == [["apt-mark", "auto", "linux-image-7.0.14-raye", "linux-image-7.0.16-raye",
+                      "linux-headers-7.0.16-raye"]]
     apt.calls.clear()
     ru.settle_rift_kernels([])
     assert apt.calls == []
