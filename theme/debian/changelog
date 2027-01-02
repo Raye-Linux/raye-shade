@@ -2,6 +2,7 @@ rift-theme (1.0.19+rift1) resolute; urgency=medium
 
   * Restore the system tray when switching taskbar layouts if the old bar
     no longer has a tray applet.
+  * New wallpaper: Raye Shade Outline, the supplied picture as it is.
   * New boot animation: clean black screen, centred monochrome Windows 11 mark
     morphing into the centred grayscale Raye Shade mark; no lettering, no
     halo, no loop, and a hand-up forces the final mark.
