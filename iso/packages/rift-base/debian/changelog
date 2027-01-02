@@ -1,3 +1,13 @@
+rift-base (1.0.27+rift2) resolute; urgency=high
+
+  * Raye Shade runs Raye Linux's kernel. The switch looked for a kernel under
+    a name nothing is published under, so every installed system stayed on
+    Ubuntu's. rift-kernel-setup now hands over to raye-kernel-setup, and the
+    NVIDIA, Broadcom, TPM and boot menu tools know that kernel.
+  * rift-system accepts the Raye kernel alone, once Ubuntu's is retired.
+
+ -- Vivihi01 <285834645+Vivihi01@users.noreply.github.com>  Tue, 29 Dec 2026 23:00:00 +0000
+
 rift-base (1.0.27+rift1) resolute; urgency=medium
 
   * From Raye Linux 3.0.1: an audio plugin's installer is known by what it

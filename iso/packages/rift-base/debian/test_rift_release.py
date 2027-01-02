@@ -868,11 +868,7 @@ def test_firmware_updates_can_reach_the_uefi_flasher():
 
 # pairs that name each other's files and keep working without them; each
 # with the reason it is safe. Never add one to make the test pass.
-TOLERATED = {
-    # rift-kernel-setup runs rift-tpm "quietly; 127 when it is not
-    # installed"; rift-system already depends on rift-kernel.
-    ("rift-kernel", "rift-system"),
-}
+TOLERATED = set()
 SAME_VERSION = re.compile(r"\((?:>=|=) \$\{(?:source|binary):Version\}\)")
 
 

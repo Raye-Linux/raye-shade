@@ -260,7 +260,7 @@ QString SystemInfo::kernelState(const QString &uname, const QString &setupStatus
                                       QStringLiteral("nvidia")};
     if (!known.contains(status))
         return QStringLiteral("unavailable");
-    if (uname.endsWith(QLatin1String("-rift")))
+    if (uname.endsWith(QLatin1String("-raye")))
         return QStringLiteral("running");
     // the states the page shows as they are; the others mean "not in use"
     if (status == QLatin1String("enrolled") || status == QLatin1String("pending")

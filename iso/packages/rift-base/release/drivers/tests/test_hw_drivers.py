@@ -9,7 +9,7 @@ from pathlib import Path
 DRIVERS = Path(__file__).resolve().parents[1]
 SCRIPT = DRIVERS / "rift-hw-drivers"
 INDEX = DRIVERS / "rift-modules.index"
-RIFT = "7.0.14-44r4-rift"
+RIFT = "7.0.14-44r4-raye"
 BCM4360 = "pci:v000014E4d000043A0sv0000106Bsd00000117bc02sc80i00"
 INTEL_NIC = "pci:v00008086d00001533sv00008086sd00000001bc02sc00i00"
 
@@ -60,9 +60,9 @@ def test_script_is_valid_sh():
 
 def test_the_index_ships_the_broadcom_cards_the_tree_cannot_drive():
     rows = [l.split("\t") for l in INDEX.read_text().splitlines() if l and not l.startswith("#")]
-    assert ["pci:v000014E4d000043A0sv*sd*bc*sc*i*", "linux-modules-broadcom-sta-rift", "wl"] in rows
+    assert ["pci:v000014E4d000043A0sv*sd*bc*sc*i*", "linux-modules-broadcom-sta-raye", "wl"] in rows
     for pattern, pkg, module in rows:
-        assert pkg.startswith("linux-modules-") and pkg.endswith("-rift") and "dkms" not in pkg
+        assert pkg.startswith("linux-modules-") and pkg.endswith("-raye") and "dkms" not in pkg
 
 
 def test_a_broadcom_card_gets_rift_s_signed_module_and_it_loads(tmp_path):
@@ -71,7 +71,7 @@ def test_a_broadcom_card_gets_rift_s_signed_module_and_it_loads(tmp_path):
     r = pc.run()
     assert r.returncode == 0, r.stderr
     [install] = pc.apt_installs()
-    assert install.endswith("install -y -q --no-install-recommends linux-modules-broadcom-sta-rift")
+    assert install.endswith("install -y -q --no-install-recommends linux-modules-broadcom-sta-raye")
     assert pc.calls("modprobe") == ["modprobe wl"]
 
 
@@ -83,7 +83,7 @@ def test_nothing_to_do_without_such_a_device_and_no_network_asked(tmp_path):
 
 
 def test_already_installed_is_left_alone(tmp_path):
-    pc = PC(tmp_path, installed="linux-modules-broadcom-sta-rift\n")
+    pc = PC(tmp_path, installed="linux-modules-broadcom-sta-raye\n")
     assert pc.run("--needed").returncode == 1
     pc.run()
     assert pc.apt_installs() == []
@@ -99,7 +99,7 @@ def test_never_on_ubuntu_s_kernel(tmp_path):
 def test_never_a_dkms_package_even_if_an_index_names_one(tmp_path):
     bad = tmp_path / "bad.index"
     bad.write_text("pci:v000014E4d000043A0sv*sd*bc*sc*i*\tbroadcom-sta-dkms\twl\n"
-                   "pci:v000014E4d000043A0sv*sd*bc*sc*i*\tlinux-modules-foo-dkms-rift\tfoo\n")
+                   "pci:v000014E4d000043A0sv*sd*bc*sc*i*\tlinux-modules-foo-dkms-raye\tfoo\n")
     pc = PC(tmp_path)
     assert pc.run("--needed", index=bad).returncode == 1
     pc.run(index=bad)
@@ -126,7 +126,7 @@ def test_a_failed_install_is_not_retried_at_every_start_but_settings_retries(tmp
 def test_list_names_the_device_for_settings(tmp_path):
     pc = PC(tmp_path)
     r = pc.run("--list")
-    assert r.stdout == "linux-modules-broadcom-sta-rift\twl\t0000:01:00.0\n"
+    assert r.stdout == "linux-modules-broadcom-sta-raye\twl\t0000:01:00.0\n"
 
 
 def test_plugged_in_devices_and_the_settings_check_run_it():

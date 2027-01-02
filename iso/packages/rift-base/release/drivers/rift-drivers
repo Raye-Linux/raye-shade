@@ -30,11 +30,11 @@ hardware_file=$state/drivers-hardware
 panel_file=$state/drivers-nvidia-panel
 # Ubuntu's signed NVIDIA modules are built for Ubuntu's kernel and never
 # load on the Raye Shade kernel: there the driver comes with the modules Raye Shade
-# built and signed for it (linux-modules-nvidia-<branch>-rift, which also
+# built and signed for it (linux-modules-nvidia-<branch>-raye, which also
 # stands in for NVIDIA's DKMS package). Until Raye Shade has them for the driver
 # this PC needs, nothing is installed and the next start looks again.
 release=${RIFT_UNAME_R:-$(uname -r)}
-on_rift_kernel() { case $release in *-rift) return 0 ;; esac; return 1; }
+on_rift_kernel() { case $release in *-raye) return 0 ;; esac; return 1; }
 
 # the graphics cards of this PC, "vendor:device" one per line, sorted
 cards() {
@@ -124,7 +124,7 @@ if on_rift_kernel; then
         finish "skipped $recommended (DKMS)" ;;
     esac
     apt-get update -q || exit 75
-    modules=linux-modules-nvidia-${recommended#nvidia-driver-}-rift
+    modules=linux-modules-nvidia-${recommended#nvidia-driver-}-raye
     if ! apt-cache show "$modules" >/dev/null 2>&1; then
         preferred=
         case $recommended in *-open) preferred=-open ;; esac
@@ -136,7 +136,7 @@ if on_rift_kernel; then
                 flavour = branch ~ /-open$/ ? "-open" : ""
                 print branch + 0, flavour == preferred ? 1 : 0, branch
             }' | sort -k1,1nr -k2,2nr | while read -r number match branch; do
-                if apt-cache show "linux-modules-nvidia-$branch-rift" >/dev/null 2>&1; then
+                if apt-cache show "linux-modules-nvidia-$branch-raye" >/dev/null 2>&1; then
                     echo "nvidia-driver-$branch"
                     break
                 fi
@@ -147,7 +147,7 @@ if on_rift_kernel; then
         fi
         echo "rift-drivers: selected $fallback because $recommended has no Raye Shade kernel modules" >&2
         recommended=$fallback
-        modules=linux-modules-nvidia-${recommended#nvidia-driver-}-rift
+        modules=linux-modules-nvidia-${recommended#nvidia-driver-}-raye
     else
         echo "rift-drivers: selected recommended $recommended with Raye Shade kernel modules" >&2
     fi

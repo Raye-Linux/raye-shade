@@ -1,7 +1,7 @@
 [Unit]
 Description=Seal the encrypted disk to the TPM again after a firmware or boot update
 # only on the start that follows "rift-tpm suspend"
-ConditionPathExists=/var/lib/rift-tpm/suspended
+ConditionPathExists=/var/lib/raye-tpm/suspended
 After=local-fs.target
 Before=rift-kernel-finish.service
 

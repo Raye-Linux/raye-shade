@@ -33,7 +33,7 @@ measured, then removes that binding.
     rift-tpm status [--json]             per disk: which bindings open it now
     rift-tpm prune                       remove bindings no kernel can use
 
-K is "rift" or "ubuntu", B is "sha256" or "sha1". On any doubt (the
+K is "raye" or "ubuntu", B is "sha256" or "sha1". On any doubt (the
 log does not replay to the TPM's value, an event it cannot recompute)
 nothing is changed and the disk asks its password once, as before.
 
@@ -60,8 +60,8 @@ import uuid
 EVENT_LOG = "/sys/kernel/security/tpm0/binary_bios_measurements"
 EFIVARS = "/sys/firmware/efi/efivars"
 SYSFS_PCR = "/sys/class/tpm/tpm0/pcr-{bank}/{index}"
-STATE_DIR = "/var/lib/rift-tpm"
-RIFT_CERT = "/usr/share/rift/kernel/rift-boot.der"
+STATE_DIR = "/var/lib/raye-tpm"
+RIFT_CERT = "/usr/share/raye/kernel/raye-boot.der"
 CRYPTTAB = "/etc/crypttab"
 BOOT_ID = "/proc/sys/kernel/random/boot_id"
 
@@ -115,7 +115,7 @@ SECURE_BOOT_VARIABLES = {
     ("dbr", EFI_IMAGE_SECURITY_GUID),
 }
 
-KERNELS = ("rift", "ubuntu")
+KERNELS = ("raye", "ubuntu")
 
 
 class LogError(Exception):
@@ -397,7 +397,7 @@ def predicted_events(events, kernel, efivars, cert, learned=None):
             continue  # put back below, only for the Rift kernel
         else:
             out.append(e)
-    if kernel == "rift":
+    if kernel == "raye":
         if not cert:
             raise Refused("the Rift boot certificate is missing")
         if secure_boot_on(efivars):
@@ -425,7 +425,7 @@ class System:
     """Everything that touches the machine; the tests replace it."""
 
     def __init__(self, event_log=EVENT_LOG, efivars=EFIVARS, state_dir=STATE_DIR,
-                 cert=RIFT_CERT, crypttab=CRYPTTAB, boot_glob="/boot/vmlinuz-*-rift",
+                 cert=RIFT_CERT, crypttab=CRYPTTAB, boot_glob="/boot/vmlinuz-*-raye",
                  sysfs_pcr=SYSFS_PCR, boot_id=BOOT_ID):
         self.event_log = event_log
         self.efivars = efivars
@@ -468,12 +468,12 @@ class System:
             return None
 
     def running_kernel(self):
-        return "rift" if os.uname().release.endswith("-rift") else "ubuntu"
+        return "raye" if os.uname().release.endswith("-raye") else "ubuntu"
 
     def installed_kernels(self):
         kernels = ["ubuntu"]
         if glob.glob(self.boot_glob):
-            kernels.insert(0, "rift")
+            kernels.insert(0, "raye")
         return kernels
 
     def boot_id(self):
@@ -597,7 +597,7 @@ def save_state(state_dir, state):
 
 def load_learned(state_dir):
     try:
-        with open(os.path.join(state_dir, "rift-authority.bin"), "rb") as f:
+        with open(os.path.join(state_dir, "raye-authority.bin"), "rb") as f:
             data = f.read()
     except OSError:
         return None
@@ -606,7 +606,7 @@ def load_learned(state_dir):
 
 def save_learned(state_dir, data):
     os.makedirs(state_dir, mode=0o700, exist_ok=True)
-    path = os.path.join(state_dir, "rift-authority.bin")
+    path = os.path.join(state_dir, "raye-authority.bin")
     try:
         with open(path, "rb") as f:
             if f.read() == data:

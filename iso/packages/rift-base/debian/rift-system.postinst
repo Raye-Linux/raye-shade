@@ -98,8 +98,8 @@ if [ "$1" = configure ]; then
         saved=$(grub-editenv - list 2>/dev/null | sed -n 's/^saved_entry=//p')
         newest=$(ls /boot/vmlinuz-* 2>/dev/null | sed 's|.*/vmlinuz-||' | sort -V | tail -n 1)
         case $saved in
-        *-rift-*)
-            if [ ! -e /var/lib/rift-kernel/trial ] && [ "${newest%-rift}" != "$newest" ]; then
+        *-raye-*)
+            if [ ! -e /var/lib/raye-kernel/trial ] && [ "${newest%-raye}" != "$newest" ]; then
                 grub-set-default 0 || true
             fi ;;
         esac

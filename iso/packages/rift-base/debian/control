@@ -35,7 +35,7 @@ Description: Rift OS release files
 Package: rift-system
 Architecture: amd64
 Depends: raye-release,
-         linux-generic-hwe-26.04 | rift-kernel-image,
+         linux-generic-hwe-26.04 | raye-kernel-image,
          linux-firmware, firmware-sof-signed, alsa-ucm-conf,
          intel-microcode, amd64-microcode,
          shim-signed, grub-efi-amd64-signed, grub-efi-amd64-bin, grub-pc-bin, efibootmgr, os-prober,
@@ -187,10 +187,8 @@ Description: Open Windows programs with a double click
 
 Package: rift-kernel
 Architecture: all
-Depends: mokutil, shim-signed, ${misc:Depends}
-Description: Switch to the Rift kernel safely
- The Rift kernel is Ubuntu's kernel with the Rift crash screen, signed
- with the Rift key. This package holds the public key and the steps
- that enroll it before the kernel is installed, so Secure Boot never
- meets a kernel it does not know. Ubuntu's signed kernel stays as the
- fallback.
+Depends: raye-kernel, mokutil, shim-signed, ${misc:Depends}
+Description: Switch to the Raye kernel safely
+ Raye Shade runs Raye Linux's kernel. raye-kernel enrolls its key and puts
+ it in; this package lets the installer, Settings and Raye Update of Raye
+ Shade use it.

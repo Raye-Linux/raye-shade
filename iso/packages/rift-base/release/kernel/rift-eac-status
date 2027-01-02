@@ -64,9 +64,9 @@ if [ -n "$(ls "$R"/sys/kernel/iommu_groups 2>/dev/null)" ]; then
 fi
 line "iommu-no-passthrough" "$io"
 
-# the kernel that runs: a Raye Shade or Ubuntu signed kernel
+# the kernel that runs: the Raye or Ubuntu signed kernel
 k=no
-case "$(uname -r)" in *-rift|*-generic) [ "$sb" = ok ] && k=ok ;; esac
+case "$(uname -r)" in *-raye|*-generic) [ "$sb" = ok ] && k=ok ;; esac
 line "signed-kernel" "$k"
 
 if [ "$all" = ok ]; then echo "eac-v2: ready"; exit 0; fi

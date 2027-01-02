@@ -190,11 +190,11 @@ class PredictTest(Folder):
 
     def test_same_kernel_nothing_changed(self):
         self.check("stock", "ubuntu", efivars("stock"), "stock")
-        self.check("mok", "rift", efivars("mok"), "mok")
+        self.check("mok", "raye", efivars("mok"), "mok")
 
     def test_switch_to_a_kernel_verified_with_moklist(self):
         # the bind-next --kernel rift case: built from the certificate only
-        self.check("stock", "rift", efivars("mok"), "mok")
+        self.check("stock", "raye", efivars("mok"), "mok")
 
     def test_switch_back_to_the_vendor_kernel(self):
         self.check("mok", "ubuntu", efivars("stock"), "stock")
@@ -211,13 +211,13 @@ class PredictTest(Folder):
 
     def test_learned_bytes_win(self):
         learned = rt.learn_rift_authority(fixture_events("mok"), CERT)
-        self.check("stock", "rift", efivars("stock"), "mok", learned=learned)
+        self.check("stock", "raye", efivars("stock"), "mok", learned=learned)
 
     def test_no_rift_event_without_secure_boot(self):
         varsdir = self.copy_vars("mok")
         write_var(varsdir, "SecureBoot", rt.EFI_GLOBAL_GUID, b"\x00")
         events = fixture_events("stock")
-        rift = rt.predicted_events(events, "rift", varsdir, CERT)
+        rift = rt.predicted_events(events, "raye", varsdir, CERT)
         ubuntu = rt.predicted_events(events, "ubuntu", varsdir, CERT)
         self.assertEqual([e.data for e in rift], [e.data for e in ubuntu])
 
@@ -225,7 +225,7 @@ class PredictTest(Folder):
         varsdir = self.copy_vars("mok")
         write_var(varsdir, "MokSBStateRT", rt.SHIM_LOCK_GUID, b"\x01")
         events = fixture_events("stock")
-        self.assertEqual(len(rt.predicted_events(events, "rift", varsdir, CERT)),
+        self.assertEqual(len(rt.predicted_events(events, "raye", varsdir, CERT)),
                          len(rt.predicted_events(events, "ubuntu", varsdir, CERT)))
 
     def test_missing_variable_is_measured_empty(self):
@@ -238,7 +238,7 @@ class PredictTest(Folder):
 
     def test_rift_kernel_needs_the_certificate(self):
         with self.assertRaises(rt.Refused):
-            rt.predict(fixture_events("stock"), "rift", "sha256", efivars("mok"), None)
+            rt.predict(fixture_events("stock"), "raye", "sha256", efivars("mok"), None)
 
     def test_unknown_variable_measurement_is_refused(self):
         tuples = as_tuples(fixture_events("stock"))
@@ -309,12 +309,12 @@ class FakeMachine(rt.System):
                 f.write(fixture_log(log))
         super().__init__(event_log=logfile, efivars=efivars(varsname), state_dir=state,
                          cert=certfile, crypttab=os.path.join(tmp, "crypttab"),
-                         boot_glob=os.path.join(tmp, "boot", "vmlinuz-*-rift"),
+                         boot_glob=os.path.join(tmp, "boot", "vmlinuz-*-raye"),
                          sysfs_pcr=os.path.join(tmp, "nope", "{bank}", "{index}"),
                          boot_id=os.path.join(tmp, "boot_id"))
         os.makedirs(os.path.join(tmp, "boot"))
         if rift_installed:
-            open(os.path.join(tmp, "boot", "vmlinuz-7.0.0-42-rift"), "w").close()
+            open(os.path.join(tmp, "boot", "vmlinuz-7.0.0-42-raye"), "w").close()
         self.tmp = tmp
         self.kernel = kernel
         self.set_boot("boot-1")
@@ -425,9 +425,9 @@ class CommandTest(Folder):
 
     def test_predict_prints_the_next_value(self):
         m = self.machine(varsname="mok")
-        rc, out, _ = self.run_tool(m, "predict", "--kernel", "rift")
+        rc, out, _ = self.run_tool(m, "predict", "--kernel", "raye")
         self.assertEqual((rc, out.strip()), (0, "sha256 " + fixture_pcr("mok")["sha256"].hex()))
-        rc, out, _ = self.run_tool(m, "predict", "--kernel", "rift", "--bank", "sha1")
+        rc, out, _ = self.run_tool(m, "predict", "--kernel", "raye", "--bank", "sha1")
         self.assertEqual(out.strip(), "sha1 " + fixture_pcr("mok")["sha1"].hex())
 
     def test_bad_arguments_are_an_error_not_a_refusal(self):
@@ -442,14 +442,14 @@ class CommandTest(Folder):
         self.assertIn("no TPM event log", err)
 
     def test_predict_refused_when_log_does_not_replay(self):
-        rc, _, err = self.run_tool(self.machine(live="mok"), "predict", "--kernel", "rift")
+        rc, _, err = self.run_tool(self.machine(live="mok"), "predict", "--kernel", "raye")
         self.assertEqual(rc, rt.EXIT_REFUSED)
         self.assertIn("nothing was changed", err)
 
     # -- bind-next
     def test_bind_next_then_boot_opens_without_password(self):
         m = self.machine(varsname="mok")
-        rc, out, _ = self.run_tool(m, "bind-next", "--kernel", "rift")
+        rc, out, _ = self.run_tool(m, "bind-next", "--kernel", "raye")
         self.assertEqual(rc, 0, out)
         self.assertEqual(len(m.binds), 1)
         argv, data = m.binds[0]
@@ -459,19 +459,19 @@ class CommandTest(Folder):
         self.assertNotIn("=", cfg["pcr_digest"])
         self.assertEqual(data, b"pass-one\n")
         self.assertEqual(self.slots_state(m)["2"]["role"], "predicted")
-        self.assertEqual(self.slots_state(m)["2"]["kernel"], "rift")
+        self.assertEqual(self.slots_state(m)["2"]["kernel"], "raye")
         # the next boot is the Rift kernel: the new binding opens the disk
-        m.reboot("mok", "rift", "boot-2")
+        m.reboot("mok", "raye", "boot-2")
         rc, out, _ = self.run_tool(m, "status", "--json")
         report = json.loads(out)
         slots = {s["slot"]: s for s in report["disks"][0]["slots"]}
         self.assertTrue(slots[2]["opens"])
         self.assertFalse(slots[1]["opens"])
-        self.assertEqual(report["kernel"], "rift")
+        self.assertEqual(report["kernel"], "raye")
 
     def test_the_key_never_touches_the_disk(self):
         m = self.machine(varsname="mok")
-        self.run_tool(m, "bind-next", "--kernel", "rift")
+        self.run_tool(m, "bind-next", "--kernel", "raye")
         for root, _, files in os.walk(m.state_dir):
             for f in files:
                 with open(os.path.join(root, f), "rb") as fh:
@@ -483,8 +483,8 @@ class CommandTest(Folder):
 
     def test_bind_next_twice_binds_once(self):
         m = self.machine(varsname="mok")
-        self.run_tool(m, "bind-next", "--kernel", "rift")
-        rc, out, _ = self.run_tool(m, "bind-next", "--kernel", "rift")
+        self.run_tool(m, "bind-next", "--kernel", "raye")
+        rc, out, _ = self.run_tool(m, "bind-next", "--kernel", "raye")
         self.assertEqual(rc, 0)
         self.assertIn("already bound", out)
         self.assertEqual(len(m.binds), 1)
@@ -499,7 +499,7 @@ class CommandTest(Folder):
 
     def test_bind_next_refused_changes_nothing(self):
         m = self.machine(live="mok", varsname="mok")
-        rc, _, err = self.run_tool(m, "bind-next", "--kernel", "rift")
+        rc, _, err = self.run_tool(m, "bind-next", "--kernel", "raye")
         self.assertEqual(rc, rt.EXIT_REFUSED)
         self.assertEqual(m.binds, [])
         self.assertIn("refused", err)
@@ -507,7 +507,7 @@ class CommandTest(Folder):
     def test_bind_next_without_a_working_binding(self):
         m = self.machine(varsname="mok")
         m.slots[1]["sealed"] = ("sha256", bytes(32))
-        rc, _, err = self.run_tool(m, "bind-next", "--kernel", "rift")
+        rc, _, err = self.run_tool(m, "bind-next", "--kernel", "raye")
         self.assertEqual(rc, rt.EXIT_FAILED)
         self.assertEqual(m.binds, [])
         self.assertIn("password stays needed", err)
@@ -515,14 +515,14 @@ class CommandTest(Folder):
     def test_bind_next_when_clevis_fails(self):
         m = self.machine(varsname="mok")
         m.bind_ok = False
-        rc, _, err = self.run_tool(m, "bind-next", "--kernel", "rift")
+        rc, _, err = self.run_tool(m, "bind-next", "--kernel", "raye")
         self.assertEqual(rc, rt.EXIT_FAILED)
         self.assertIn("could not bind", err)
 
     def test_bind_next_without_a_tpm_disk(self):
         m = self.machine()
         m.slots = {}
-        rc, out, _ = self.run_tool(m, "bind-next", "--kernel", "rift")
+        rc, out, _ = self.run_tool(m, "bind-next", "--kernel", "raye")
         self.assertEqual(rc, rt.EXIT_NOTHING)
         self.assertIn("nothing to do", out)
 
@@ -530,7 +530,7 @@ class CommandTest(Folder):
         m = self.machine(varsname="mok")
         m.slots[1]["cfg"]["pcr_bank"] = "sha1"
         m.slots[1]["sealed"] = ("sha1", m.pcr["sha1"])
-        self.run_tool(m, "bind-next", "--kernel", "rift")
+        self.run_tool(m, "bind-next", "--kernel", "raye")
         cfg = json.loads(m.binds[0][0][9])
         self.assertEqual(cfg["pcr_bank"], "sha1")
         digest = base64.urlsafe_b64decode(cfg["pcr_digest"] + "=")
@@ -559,7 +559,7 @@ class CommandTest(Folder):
                         if "pcr_digest" in json.loads(a[9]))
         self.assertEqual(len(sealed), 2)
         kernels = sorted(r["kernel"] for r in self.slots_state(m).values() if r["role"] == "predicted")
-        self.assertEqual(kernels, ["rift", "ubuntu"])
+        self.assertEqual(kernels, ["raye", "ubuntu"])
         # after the dbx update, the ubuntu binding opens the disk
         m.reboot("dbx", "ubuntu", "boot-2", log="dbx")
         rc, out, _ = self.run_tool(m, "status", "--json")
@@ -689,7 +689,7 @@ class CommandTest(Folder):
         self.assertEqual(self.slots_state(m)[str(new[0])]["role"], "ubuntu-kernel")
         # the Rift kernel was predicted for the new dbx as well
         kernels = {r["kernel"] for r in self.slots_state(m).values() if r["role"] == "predicted"}
-        self.assertEqual(kernels, {"rift"})
+        self.assertEqual(kernels, {"raye"})
         # and the start after opens with a PCR 7 binding, no suspension left
         m.reboot("dbx", "ubuntu", "boot-3", log="dbx")
         self.assertEqual(self.opening_slots(m), new)
@@ -840,22 +840,22 @@ class CommandTest(Folder):
     # -- record and prune
     def test_record_promotes_the_predicted_binding(self):
         m = self.machine(varsname="mok")
-        self.run_tool(m, "bind-next", "--kernel", "rift")
-        m.reboot("mok", "rift", "boot-2", log="mok")
+        self.run_tool(m, "bind-next", "--kernel", "raye")
+        m.reboot("mok", "raye", "boot-2", log="mok")
         rc, out, _ = self.run_tool(m, "record")
         self.assertEqual(rc, 0)
         s = self.slots_state(m)
-        self.assertEqual(s["2"]["role"], "rift-kernel")
+        self.assertEqual(s["2"]["role"], "raye-kernel")
         self.assertEqual(s["2"]["last_opened"], "boot-2")
         self.assertEqual(s["1"]["role"], "ubuntu-kernel")
         self.assertEqual(s["1"]["missed_boots"], 1)
         # the Rift kernel's real authority event is kept for later
-        self.assertTrue(os.path.exists(os.path.join(m.state_dir, "rift-authority.bin")))
+        self.assertTrue(os.path.exists(os.path.join(m.state_dir, "raye-authority.bin")))
 
     def test_record_counts_a_boot_once(self):
         m = self.machine(varsname="mok")
         self.run_tool(m, "record")
-        self.run_tool(m, "bind-next", "--kernel", "rift")
+        self.run_tool(m, "bind-next", "--kernel", "raye")
         m.reboot("stock", "ubuntu", "boot-2")
         for _ in range(3):
             self.run_tool(m, "record")
@@ -863,7 +863,7 @@ class CommandTest(Folder):
 
     def test_prune_keeps_both_kernels_bindings(self):
         m = self.machine(varsname="mok", rift_installed=True)
-        self.run_tool(m, "bind-next", "--kernel", "rift")
+        self.run_tool(m, "bind-next", "--kernel", "raye")
         for n in range(2, 7):
             m.reboot("stock", "ubuntu", "boot-%d" % n)
             rc, _, _ = self.run_tool(m, "prune")
@@ -872,7 +872,7 @@ class CommandTest(Folder):
 
     def test_prune_removes_a_binding_no_kernel_uses(self):
         m = self.machine(varsname="dbx")
-        self.run_tool(m, "bind-next", "--kernel", "rift")  # rift kernel never installed
+        self.run_tool(m, "bind-next", "--kernel", "raye")  # rift kernel never installed
         self.assertEqual(sorted(m.slots), [1, 2])
         m.efivars = efivars("stock")
         for n, expect in ((2, [1, 2]), (3, [1, 2]), (4, [1])):
@@ -897,7 +897,7 @@ class CommandTest(Folder):
 
     def test_prune_does_nothing_when_the_log_does_not_replay(self):
         m = self.machine(varsname="dbx")
-        self.run_tool(m, "bind-next", "--kernel", "rift")
+        self.run_tool(m, "bind-next", "--kernel", "raye")
         m.efivars = efivars("stock")
         for n in range(2, 7):
             m.reboot("stock", "ubuntu", "boot-%d" % n)
@@ -910,7 +910,7 @@ class CommandTest(Folder):
 
     def test_prune_forgets_slots_removed_by_hand(self):
         m = self.machine(varsname="mok")
-        self.run_tool(m, "bind-next", "--kernel", "rift")
+        self.run_tool(m, "bind-next", "--kernel", "raye")
         del m.slots[2]
         self.run_tool(m, "record")
         self.assertEqual(list(self.slots_state(m)), ["1"])

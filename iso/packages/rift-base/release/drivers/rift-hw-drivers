@@ -29,7 +29,7 @@ tried=$state/hw-drivers-tried
 release=${RIFT_UNAME_R:-$(uname -r)}
 
 # the out-of-tree modules are built for the Raye Shade kernel only
-case $release in *-rift) ;; *) [ "${1:-}" = --list ] || exit 1 ;; esac
+case $release in *-raye) ;; *) [ "${1:-}" = --list ] || exit 1 ;; esac
 [ -r "$index" ] || exit 1
 
 # every device: "modalias TAB sysfs path" (PCI, USB interfaces, SDIO)
@@ -57,10 +57,10 @@ installed() {
     dpkg-query -W -f='${db:Status-Abbrev}\n' "$1" 2>/dev/null | grep -q '^ii'
 }
 
-# the packages to install now, one per line; only Raye Shade's signed modules
+# the packages to install now, one per line; only modules signed with the Raye key
 wanted() {
     matches | cut -f 1 | sort -u | while read -r pkg; do
-        case $pkg in linux-modules-*-rift) ;; *) continue ;; esac
+        case $pkg in linux-modules-*-raye) ;; *) continue ;; esac
         case $pkg in *dkms*) continue ;; esac
         installed "$pkg" && continue
         if [ "${again:-}" != yes ] && [ -e "$tried" ] && grep -qx "$pkg" "$tried"; then continue; fi

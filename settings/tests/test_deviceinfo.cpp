@@ -70,7 +70,7 @@ void makeLaptop(const QString &r)
     put(r, QStringLiteral("proc/cpuinfo"), laptopCpuinfo);
     put(r, QStringLiteral("proc/meminfo"), "MemTotal:       16114848 kB\nMemFree:  100 kB\n");
     put(r, QStringLiteral("proc/bus/input/devices"), touchscreen);
-    put(r, QStringLiteral("proc/sys/kernel/osrelease"), "7.0.14-2-rift\n");
+    put(r, QStringLiteral("proc/sys/kernel/osrelease"), "7.0.14-2-raye\n");
     put(r, QStringLiteral("etc/machine-id"), "3f2a9c1e0b7d4e8f9a6b5c4d3e2f1a0b\n");
     put(r, QStringLiteral("etc/os-release"),
         "PRETTY_NAME=\"Rift OS 2.0\"\nNAME=\"Rift OS\"\nVERSION_ID=\"2.0\"\nVERSION=\"2.0\"\nID=rift\n");
@@ -254,7 +254,7 @@ private Q_SLOTS:
         QCOMPARE(f.deviceId, QStringLiteral("3F2A9C1E-0B7D-4E8F-9A6B-5C4D3E2F1A0B"));
         QCOMPARE(f.edition, QStringLiteral("Rift OS"));
         QCOMPARE(f.version, QStringLiteral("2.0"));
-        QCOMPARE(f.kernelRelease, QStringLiteral("7.0.14-2-rift"));
+        QCOMPARE(f.kernelRelease, QStringLiteral("7.0.14-2-raye"));
         QVERIFY(f.installedOn.isValid());
     }
 

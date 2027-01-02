@@ -166,7 +166,7 @@ def test_the_panel_file_still_brings_the_panel_alone(tmp_path):
     assert install.endswith("nvidia-settings")
 
 
-RIFT = "7.0.14-44r4-rift"
+RIFT = "7.0.14-44r4-raye"
 
 
 def rift_archive(pc, *packages):
@@ -181,11 +181,11 @@ def test_on_the_rift_kernel_nvidia_comes_with_the_rift_kernel_s_own_modules(tmp_
     # kernel, with the modules Rift built and signed for it (never DKMS,
     # never Ubuntu's modules, which do not load on this kernel)
     pc = PC(tmp_path)
-    rift_archive(pc, "linux-modules-nvidia-595-rift")
+    rift_archive(pc, "linux-modules-nvidia-595-raye")
     assert pc.drivers("--needed", release=RIFT).returncode == 0
     assert pc.drivers(release=RIFT).returncode == 0
     [install] = pc.apt_installs()
-    assert "nvidia-driver-595 linux-modules-nvidia-595-rift nvidia-settings" in install
+    assert "nvidia-driver-595 linux-modules-nvidia-595-raye nvidia-settings" in install
     assert "generic" not in install and "dkms" not in install
     assert (pc.state / "drivers-done").exists()
     assert pc.calls("ubuntu-drivers") == ["ubuntu-drivers devices"]
@@ -193,7 +193,7 @@ def test_on_the_rift_kernel_nvidia_comes_with_the_rift_kernel_s_own_modules(tmp_
 
 def test_on_the_rift_kernel_without_its_modules_nothing_yet(tmp_path):
     pc = PC(tmp_path)
-    rift_archive(pc, "linux-modules-nvidia-580-server-rift")
+    rift_archive(pc, "linux-modules-nvidia-580-server-raye")
     assert pc.drivers(release=RIFT).returncode == 0
     assert pc.apt_installs() == []
     # looked at again at the next start, once Rift has built them
@@ -217,11 +217,11 @@ driver : nvidia-driver-615-open - distro non-free
 def test_rift_falls_back_to_the_best_compatible_branch(tmp_path, devices, available, expected):
     pc = PC(tmp_path)
     (tmp_path / "devices").write_text(devices)
-    rift_archive(pc, *(f"linux-modules-nvidia-{branch}-rift" for branch in available))
+    rift_archive(pc, *(f"linux-modules-nvidia-{branch}-raye" for branch in available))
     result = pc.drivers(release=RIFT)
     assert result.returncode == 0
     [install] = pc.apt_installs()
-    assert install.endswith(f"nvidia-driver-{expected} linux-modules-nvidia-{expected}-rift nvidia-settings")
+    assert install.endswith(f"nvidia-driver-{expected} linux-modules-nvidia-{expected}-raye nvidia-settings")
     assert f"nvidia-driver-{expected}" in result.stderr
 
 
@@ -243,7 +243,7 @@ def test_rift_retries_only_old_nvidia_skips_without_an_installed_driver(tmp_path
         assert pc.drivers(release=RIFT).returncode == 0
         assert not marker.exists()
         assert pc.drivers("--needed", release=RIFT).returncode == 0
-        rift_archive(pc, "linux-modules-nvidia-580-rift")
+        rift_archive(pc, "linux-modules-nvidia-580-raye")
         assert pc.drivers(release=RIFT).returncode == 0
         assert "installed nvidia-driver-580" in marker.read_text()
         assert pc.drivers("--needed", release=RIFT).returncode == 1

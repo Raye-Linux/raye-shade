@@ -14,7 +14,7 @@
 namespace {
 constexpr char kernelSetup[] = "/usr/libexec/rift-kernel-setup";
 // left by the boot check when a TPM disk was opened with its password
-constexpr char needsPasswordFlag[] = "/var/lib/rift-tpm/needs-password";
+constexpr char needsPasswordFlag[] = "/var/lib/raye-tpm/needs-password";
 // a disk password is a line typed at start-up, not a file
 constexpr qsizetype maxPassword = 4096;
 // pkexec: the prompt was dismissed, or the user may not do this

@@ -183,7 +183,7 @@ QStringList DriverUpdates::parseNvidiaLspci(const QString &output)
 QList<DriverEntry> DriverUpdates::offered(const QList<DriverEntry> &all, const QStringList &installed, const QString &kernel,
                                           const QStringList &available, const QStringList &nvidiaGpus)
 {
-    const bool riftKernel = kernel.endsWith(QLatin1String("-rift"));
+    const bool riftKernel = kernel.endsWith(QLatin1String("-raye"));
     // the NVIDIA branch to show for each device: the recommended one, or
     // the newest when ubuntu-drivers recommends none
     QHash<QString, QString> recommended;
@@ -212,9 +212,9 @@ QList<DriverEntry> DriverUpdates::offered(const QList<DriverEntry> &all, const Q
             if (branch.isEmpty() || branch != wanted)
                 continue;
             e.otherInstalled = nvidiaIn;
-            // on the Rift kernel the driver comes with the modules Rift signed
+            // on the Raye kernel the driver comes with the modules Raye signed
             // for it, as rift-drivers installs it, when the repository has them
-            const QString rift = QStringLiteral("linux-modules-nvidia-%1%2-rift")
+            const QString rift = QStringLiteral("linux-modules-nvidia-%1%2-raye")
                                      .arg(branch, e.package.endsWith(QLatin1String("-open")) ? QStringLiteral("-open") : QString());
             if (riftKernel && available.contains(rift))
                 e.modules = rift;

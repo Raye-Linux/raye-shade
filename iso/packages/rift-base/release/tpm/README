@@ -38,7 +38,7 @@ How it works
    value in unpadded base64url (what clevis decodes with `jose b64 dec`).
    The existing key comes from `clevis luks pass` on a binding that
    opens the disk now and goes to clevis on a pipe, never to a file.
-4. Record the binding's role in /var/lib/rift-tpm/bindings.json
+4. Record the binding's role in /var/lib/raye-tpm/bindings.json
    (predicted, ubuntu-kernel, rift-kernel) with its bank and PCR 7
    value. No secret is ever written there.
 
@@ -51,7 +51,7 @@ suspends the TPM protection for one start, the way BitLocker does:
 
 1. `suspend` adds a clevis tpm2 binding with no PCR policy, keyed like
    the others, records it as "suspended" and leaves the flag
-   /var/lib/rift-tpm/suspended.
+   /var/lib/raye-tpm/suspended.
 2. The next start opens the disk with it, or with a binding predicted
    after the variables were written (Rift Update calls
    prepare-firmware again once fwupd is done).
@@ -86,10 +86,10 @@ The Rift kernel's event
 Shim 15.8 logs a MokList certificate as an EV_EFI_VARIABLE_AUTHORITY
 event named "MokListRT" (shim's GUID) whose value is the certificate's
 MokList entry: owner GUID (16 bytes) then the DER certificate. rift-tpm
-builds it from /usr/share/rift/kernel/rift-boot.der and the owner found
+builds it from /usr/share/raye/kernel/raye-boot.der and the owner found
 in the MokListRT variable (shim's GUID when it is not there yet, which
 is what mokutil uses). The first time the Rift kernel really runs, the
-bytes it logged are kept in /var/lib/rift-tpm/rift-authority.bin and win
+bytes it logged are kept in /var/lib/raye-tpm/raye-authority.bin and win
 from then on.
 
 Commands
