@@ -58,15 +58,26 @@ Flyout {
 
     TimeZoneModel { id: zones }
 
+    function applySearch() {
+        searchDelay.stop()
+        zones.filter = search.text
+        list.currentIndex = zones.count > 0 ? 0 : -1
+        list.positionViewAtBeginning()
+    }
+
+    function acceptSearch() {
+        // A pending filter still points at the previous list. Apply it before
+        // accepting a row, even when Enter is pressed immediately after typing.
+        if (searchDelay.running)
+            applySearch()
+        choose(list.currentIndex)
+    }
+
     // a short pause after typing, so the list does not jump at every key
     Timer {
         id: searchDelay
         interval: 120
-        onTriggered: {
-            zones.filter = search.text
-            list.currentIndex = zones.count > 0 ? 0 : -1
-            list.positionViewAtBeginning()
-        }
+        onTriggered: picker.applySearch()
     }
 
     contentItem: Column {
@@ -82,8 +93,8 @@ Flyout {
             onTextEdited: searchDelay.restart()
             Keys.onDownPressed: list.incrementCurrentIndex()
             Keys.onUpPressed: list.decrementCurrentIndex()
-            Keys.onReturnPressed: { searchDelay.stop(); zones.filter = search.text; picker.choose(Math.max(0, list.currentIndex)) }
-            Keys.onEnterPressed: { searchDelay.stop(); zones.filter = search.text; picker.choose(Math.max(0, list.currentIndex)) }
+            Keys.onReturnPressed: picker.acceptSearch()
+            Keys.onEnterPressed: picker.acceptSearch()
         }
 
         Item {
@@ -120,7 +131,10 @@ Flyout {
                     Accessible.selected: chosen
                     onClicked: picker.choose(index)
 
-                    contentItem: Column {
+                    contentItem: Item {
+                      Column {
+                        width: parent.width
+                        anchors.verticalCenter: parent.verticalCenter
                         spacing: 2
                         Text {
                             width: parent.width
@@ -139,6 +153,7 @@ Flyout {
                             elide: Text.ElideRight
                             Accessible.ignored: true
                         }
+                      }
                     }
                     background: Item {
                         Rectangle {
